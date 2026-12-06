@@ -180,13 +180,55 @@
     }
   },
   "tilts": [
-    { "id": "usa", "block": "usa", "pp": -2, "grund": "US-Bewertungen (CAPE rund 38, MSCI-World-PE 21) liegen klar über Europa, Japan und den Schwellenländern." },
-    { "id": "europa", "block": "europaRest", "pp": 1, "grund": "Europa ist günstiger als die USA; der Zuschlag bleibt klein, weil Energieinflation und Geopolitik gegen ein kräftiges Übergewicht sprechen." },
-    { "id": "japan", "block": "japan", "pp": 2, "grund": "Günstiger als die USA, mittlere Bewertung in der eigenen Geschichte, dazu die Normalisierung der japanischen Geldpolitik." },
-    { "id": "em", "block": "em", "pp": 1, "grund": "Schwellenländer sind günstiger (EM-PE 12, CAPE 20.5), nach dem Herbstrücksetzer. Der Zuschlag bleibt klein wegen Zöllen und China-Risiko." },
-    { "id": "qualitaet", "block": "qualitaet", "pp": 1, "grund": "Erhöhte, aber nicht extreme Nervosität (VIX 21.7) und hohe Konzentration in US-Grosskonzernen." },
-    { "id": "schweiz", "block": "schweiz", "pp": 0, "grund": "Kein Lagebild-Tilt; der Schweiz-Anteil folgt der Heimmarkt-Präferenz (Konzept: Richtwert 20 %)." }
+    {
+      "id": "usa",
+      "block": "usa",
+      "pp": -2,
+      "grund": "US-Bewertungen (CAPE rund 38, MSCI-World-PE 21) liegen klar über Europa, Japan und den Schwellenländern."
+    },
+    {
+      "id": "europa",
+      "block": "europaRest",
+      "pp": 1,
+      "grund": "Europa ist günstiger als die USA; der Zuschlag bleibt klein, weil Energieinflation und Geopolitik gegen ein kräftiges Übergewicht sprechen."
+    },
+    {
+      "id": "japan",
+      "block": "japan",
+      "pp": 2,
+      "grund": "Günstiger als die USA, mittlere Bewertung in der eigenen Geschichte, dazu die Normalisierung der japanischen Geldpolitik."
+    },
+    {
+      "id": "em",
+      "block": "em",
+      "pp": 1,
+      "grund": "Schwellenländer sind günstiger (EM-PE 12, CAPE 20.5), nach dem Herbstrücksetzer. Der Zuschlag bleibt klein wegen Zöllen und China-Risiko."
+    },
+    {
+      "id": "qualitaet",
+      "block": "qualitaet",
+      "pp": 1,
+      "grund": "Erhöhte, aber nicht extreme Nervosität (VIX 21.7) und hohe Konzentration in US-Grosskonzernen."
+    },
+    {
+      "id": "schweiz",
+      "block": "schweiz",
+      "pp": 0,
+      "grund": "Kein Lagebild-Tilt; der Schweiz-Anteil folgt der Heimmarkt-Präferenz (Konzept: Richtwert 20 %)."
+    },
+    {
+      "id": "gold",
+      "block": "gold",
+      "pp": 1,
+      "konfidenz": 0.4,
+      "art": "Einschätzung",
+      "grund": "Geopolitische Risiken (Handelskonflikte, Taiwan/China, Russland-Ukraine, Nahost) und eine erhöhte, aber nicht extreme Nervosität (VIX im Lagebild) stützen ein leichtes, begrenztes Gold-Übergewicht innerhalb des Konzeptbands 0–10 %. Einschätzung, kein Fakt. Der Tilt greift nur, wenn Gold nicht auf 0 % gesetzt ist, und wird mit der Taktik-Lust skaliert."
+    }
   ],
   "tiltHinweis": "Tilts sind Einschätzungen in Prozentpunkten gegenüber der marktkapitalisierten Neutralposition, begrenzt auf −5 bis +5. Die Taktik-Lust skaliert sie (keine = 0, leicht = 0.5, kräftig = 1.0), danach wird auf 100 % normiert und gekappt.",
-  "taktikFaktor": { "keine": 0, "leicht": 0.5, "kraeftig": 1 }
+  "taktikFaktor": {
+    "keine": 0,
+    "leicht": 0.5,
+    "kraeftig": 1
+  }
 }

@@ -1269,6 +1269,37 @@
       "groesseUnter1Mrd": false,
       "kriterienOk": true,
       "aktiv": true
+    },
+    {
+      "id": "rohstoffe-wisdomtree",
+      "baustein": "rohstoffe",
+      "name": "WisdomTree Broad Commodities UCITS ETF USD Unhedged Acc",
+      "isin": "IE00BKY4W127",
+      "ticker": "PCOM",
+      "sixCcy": "USD",
+      "six": [
+        {
+          "ccy": "USD",
+          "ticker": "PCOM"
+        }
+      ],
+      "ter": 0.19,
+      "groesseChfMio": 355,
+      "groesseChfHinweis": "Fondsgrösse CHF 355 Mio. gemäss justETF EN, abgerufen 06.12.2026 (Angabe «as of 12/2026»). Der Emittent nennt ein Vermögen von 414'753'204 USD per 03.12.2026 (WisdomTree-Produktseite); umgerechnet mit USD/CHF 0.8539 (EZB, frankfurter.dev, 04.12.2026) rund CHF 354 Mio., also konsistent.",
+      "ertrag": "thesaurierend",
+      "replikation": "hybrid (physische Edelmetalle, Swaps für Energie, Agrar und Industriemetalle)",
+      "domizil": "Irland",
+      "fondswhg": "USD",
+      "waehrungsgesichert": false,
+      "index": "Bloomberg Commodity Total Return",
+      "anbieter": "WisdomTree",
+      "hinweis": "Breiter Rohstoff-UCITS, an der SIX nur in USD. Günstige TER (0.19 %). Fondsgrösse unter 1 Mrd. CHF, daher als optionale Satellitenlinie und standardmässig aus. Hybrid hinterlegt: physisches Gold und Silber, Total-Return-Swaps für die übrigen Indexteile. Überlappt teilweise mit dem Gold-Baustein. UCITS, Irland. Quelle: justETF und WisdomTree, 06.12.2026.",
+      "quelle": "justETF EN-Profil IE00BKY4W127, abgerufen 06.12.2026; SIX-Kotierung und TER bestätigt dort sowie WisdomTree-Factsheet (Dokumentdatum 30.09.2026) und WisdomTree-CH-Produktseite (AUM 03.12.2026).",
+      "saxo": "SIX-kotiert, wahrscheinlich",
+      "verifiziert": true,
+      "groesseUnter1Mrd": true,
+      "kriterienOk": true,
+      "aktiv": true
     }
   ]
 }

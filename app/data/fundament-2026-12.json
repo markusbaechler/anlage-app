@@ -1,0 +1,177 @@
+{
+  "schema": "anlage-app-fundament",
+  "version": 1,
+  "id": "2026-12",
+  "stand": "06.12.2026",
+  "titel": "Fundament Dezember 2026: Prognosen, Zyklus, Kosten",
+  "disclaimer": "Keine Anlageberatung und keine Prognosegarantie. Haus-Annahmen unterscheiden sich in Horizont, Währung, Index und Methodik; sie werden als Spanne gezeigt, nicht zu einer Scheingenauigkeit verrechnet. Was nicht aus einer primären Quelle gelesen werden konnte, ist gekennzeichnet.",
+  "prognosen": {
+    "hinweis": "Langfristige Kapitalmarktannahmen grosser Häuser, jeweils mit Stand, Horizont und Währung. Für Europa und Japan veröffentlichen nicht alle Häuser eine eigene Zahl; dann bleibt die Zelle leer, statt eine Zahl zu erfinden. Die Spanne je Block ist das Minimum und Maximum der vorliegenden, vergleichbaren USD-Nominalwerte. Das Modell intern bleibt auf Research Affiliates (30.11.2026) geeicht; die Häuser-Spanne dient der Einordnung und den Szenarien Basis/Bull/Bär.",
+    "haeuser": [
+      {
+        "id": "ra",
+        "name": "Research Affiliates",
+        "stand": "30.11.2026",
+        "publiziert": "30.11.2026",
+        "horizont": "10 Jahre, annualisiert",
+        "waehrung": "USD, nominal",
+        "methode": "CAPE-basiertes Allokationsmodell (Asset Allocation Interactive / CAPE-Forschungsmodell)",
+        "quelle": "Research Affiliates, wiedergegeben bei Portfolio Lab (Global CAPE Valuations), Stand 30.11.2026",
+        "url": "https://www.portfoliolab.app/tools/global-cape-valuations",
+        "art": "Fakt",
+        "renditen": {
+          "usa": { "punkt": 3.8, "cape": 38.0, "reihe": "US Large", "art": "Fakt" },
+          "europaRest": { "punkt": 7.87, "art": "Annäherung", "hinweis": "Gewichtete Annäherung aus Europa ex UK 7.93, UK 7.87, Developed ex US Large 7.68 mit ACWI-Teilgewichten 30.11.2026 (siehe bl-annahmen)." },
+          "japan": { "punkt": 6.94, "cape": 26.2, "reihe": "Japan", "art": "Fakt" },
+          "em": { "punkt": 7.32, "cape": 20.5, "reihe": "Emerging Markets", "art": "Fakt" },
+          "schweiz": { "punkt": 7.16, "art": "Annäherung", "hinweis": "Kein veröffentlichtes Schweizer 10-Jahres-Szenario in der CAPE-Komposittabelle; interpoliert (siehe bl-annahmen)." },
+          "acwi": { "punkt": 5.13, "cape": 29.9, "reihe": "All Country", "art": "Fakt" },
+          "dmExUs": { "punkt": 7.68, "reihe": "Developed ex US Large", "art": "Fakt" }
+        }
+      },
+      {
+        "id": "vanguard",
+        "name": "Vanguard Capital Markets Model",
+        "stand": "30.09.2026",
+        "publiziert": "21.10.2026",
+        "horizont": "10 Jahre, annualisiert, Wahrscheinlichkeits-Spanne (nicht Punktprognose)",
+        "waehrung": "USD, nominal, vor Inflation, Steuern und Kosten",
+        "methode": "Vanguard Capital Markets Model (VCMM), 10'000 Simulationen",
+        "quelle": "Vanguard, «Vanguard Capital Markets Model forecasts», aktualisiert 21.10.2026, Modelllauf 30.09.2026",
+        "url": "https://corporate.vanguard.com/content/corporatesite/us/en/corp/vemo/vemo-return-forecasts.html",
+        "art": "Fakt",
+        "renditen": {
+          "usa": { "min": 4.8, "max": 6.8, "reihe": "U.S. equities (MSCI US Broad Market)", "art": "Fakt" },
+          "dmExUs": { "min": 5.3, "max": 7.3, "reihe": "Developed markets ex-U.S. equities, unhedged", "art": "Fakt", "hinweis": "Keine separate Vanguard-Zahl nur für Europa oder nur für Japan in dieser Veröffentlichung." },
+          "em": { "min": 3.7, "max": 5.7, "reihe": "Emerging markets equities, unhedged", "art": "Fakt" }
+        }
+      },
+      {
+        "id": "jpm",
+        "name": "J.P. Morgan Long-Term Capital Market Assumptions 2026",
+        "stand": "2026-Ausgabe",
+        "publiziert": "20.10.2025",
+        "horizont": "10–15 Jahre, annualisiert",
+        "waehrung": "USD, sofern angegeben",
+        "methode": "J.P. Morgan Asset Management LTCMA, 30. Ausgabe",
+        "quelle": "J.P. Morgan Asset Management, Pressemitteilung «J.P. Morgan Releases 2026 Long-Term Capital Market Assumptions», 20.10.2025",
+        "url": "https://am.jpmorgan.com/us/en/asset-management/adv/about-us/media/press-releases/jp-morgan-releases-2026-long-term-capital-market-assumptions/",
+        "art": "Fakt",
+        "hinweis": "Die 2026er-Ausgabe erschien am 20.10.2025. In der Pressemitteilung sind US Large Cap, globale Aktien und Schwellenländer genannt, nicht aber eine eigene Zahl für Europa, Japan oder die Schweiz – diese Zellen bleiben leer.",
+        "renditen": {
+          "usa": { "punkt": 6.7, "reihe": "U.S. large cap equities", "art": "Fakt" },
+          "acwi": { "punkt": 7.0, "reihe": "Global equities (USD)", "art": "Fakt" },
+          "em": { "punkt": 7.8, "reihe": "Emerging markets equities (USD)", "art": "Fakt" },
+          "gold": { "punkt": 5.5, "reihe": "Gold", "art": "Fakt" },
+          "rohstoffe": { "punkt": 4.6, "reihe": "Broad basket commodities", "art": "Fakt" }
+        }
+      },
+      {
+        "id": "blackrock",
+        "name": "BlackRock Capital Market Assumptions",
+        "stand": "30.06.2026",
+        "publiziert": "August 2026",
+        "horizont": "10 Jahre, Starting-point-Szenario",
+        "waehrung": "USD, ungesichert (Starting point)",
+        "methode": "BlackRock Investment Institute, Szenarien: Starting point, AI productivity boom, Global risk premia rise",
+        "quelle": "Portfolio Lab, «BlackRock Capital Market Assumptions 2026», 10-Jahres-Starting-point-Spalte des August-2026-Workbooks, Daten per 30.06.2026 (Seite aktualisiert 24.11.2026)",
+        "url": "https://www.portfoliolab.app/capital-market-assumptions/blackrock",
+        "art": "Fakt",
+        "hinweis": "Die Zahlen stammen aus der August-2026-Starting-point-Spalte, wiedergegeben bei Portfolio Lab, nicht aus einem selbst gelesenen BlackRock-Workbook. Die offizielle BlackRock-Seite wurde am 16.11.2026 aktualisiert (Daten per 30.09.2026) und beschreibt dieselben drei Szenarien, nennt in der öffentlich lesbaren Seite aber keine extrahierbaren regionalen Punktwerte. Deshalb bleiben die November-Zahlen hier bewusst leer, statt sie zu schätzen.",
+        "offizielleAktualisierung": {
+          "publiziert": "16.11.2026",
+          "datenstand": "30.09.2026",
+          "url": "https://www.blackrock.com/us/financial-professionals/insights/capital-market-assumptions",
+          "szenarien": ["Starting point", "AI productivity boom", "Global risk premia rise"]
+        },
+        "renditen": {
+          "usa": { "punkt": 9.0, "reihe": "US equities (MSCI USA), 10y Starting point", "art": "Fakt" },
+          "dmExUs": { "punkt": 7.8, "reihe": "International developed equities", "art": "Fakt" },
+          "em": { "punkt": 8.8, "reihe": "Emerging-market equities", "art": "Fakt" }
+        }
+      }
+    ]
+  },
+  "zyklus": {
+    "stand": "06.12.2026",
+    "hinweis": "Die Phase je Region ist eine Einschätzung auf Basis datierter Indikatoren (PMI, Zinskurve, OECD-CLI). Gewinnrevisionen lagen in diesem Lauf nicht als prüfbare, aktuelle Zeitreihe vor und fliessen deshalb nicht als Zahl ein. Tilts aus der Zykluslage bleiben klein und begrenzt; sie ergänzen das Lagebild, ersetzen es nicht.",
+    "indikatorenFehlend": "Gewinnrevisionen (earnings revisions) und ein aktueller, geprüfter Schweizer PMI konnten in diesem Lauf nicht verifiziert werden.",
+    "regionen": {
+      "usa": {
+        "phase": "Mittlere Expansion",
+        "artPhase": "Einschätzung",
+        "begruendung": "Die Einkaufsmanagerindizes liegen klar über 50, die Treasury-Kurve 10J–2J ist nicht invertiert, der OECD-CLI liegt leicht über dem Trend. Das spricht für eine laufende Expansion, nicht für eine kontraktive Spätphase. Hohe Bewertungen (US-CAPE 38) und eine straffere Geldpolitik sind Spätzyklus-Risiken, ändern aber die Indikatorlage nicht in «Spätzyklus/Abschwung».",
+        "tilts": [
+          { "block": "qualitaet", "pp": 1, "grund": "Hohe US-Bewertung und geopolitische Unsicherheit rechtfertigen einen kleinen Qualitäts-Tilt, nicht aber einen starken Minimum-Volatility-Schwenk, weil der Zyklus noch expansiv ist." }
+        ],
+        "indikatoren": [
+          { "id": "ism-mfg", "name": "ISM Manufacturing PMI", "wert": 55.4, "periode": "November 2026", "stand": "04.12.2026", "quelle": "SignalDock Macro-Übersicht, Stand 4. Dezember 2026, 15:39 ET (ISM November)", "url": "https://www.signaldock.app/macro", "art": "Fakt" },
+          { "id": "ism-svc", "name": "ISM Services PMI", "wert": 55.8, "periode": "November 2026", "stand": "04.12.2026", "quelle": "SignalDock Macro-Übersicht, 4. Dezember 2026", "url": "https://www.signaldock.app/macro", "art": "Fakt" },
+          { "id": "curve-10y2y", "name": "US-Zinskurve 10J minus 2J", "wert": 0.22, "einheit": "Prozentpunkte", "periode": "04.12.2026", "stand": "04.12.2026", "hinweis": "Nicht invertiert.", "quelle": "Liquidity Dashboard, 10-year minus 2-year yield curve, 4. Dezember 2026", "url": "https://liquiditydashboard.net/indicators/yield-curve-10y-2y", "art": "Fakt" },
+          { "id": "oecd-cli-us", "name": "OECD Composite Leading Indicator USA", "wert": 100.96, "periode": "Oktober 2026", "stand": "04.12.2026", "hinweis": "Leicht über 100 (Trend). Vormonat 100.93.", "quelle": "SignalDock, OECD CLI US, Oktober 2026; OECD-CLI-Datensatz, Aktualisierung 7. Dezember 2026", "url": "https://www.oecd.org/en/data/datasets/oecd-composite-leading-indicators-clis.html", "art": "Fakt" },
+          { "id": "gdp-q3", "name": "US-BIP Q3, annualisiert (Revision)", "wert": 4.3, "einheit": "%", "periode": "Q3 2026", "quelle": "BNP Paribas EcoNews, 30.11.2026 (Revision von 3.4 % auf 4.3 %)", "url": "https://economic-research.bnpparibas.com/html/en-US/EcoNews-30-November-2026-11/30/2026,54005", "art": "Fakt" }
+        ]
+      },
+      "europaRest": {
+        "phase": "Frühe bis mittlere Expansion",
+        "artPhase": "Einschätzung",
+        "begruendung": "Der eurozonale Composite-PMI liegt nur knapp über 50, die Industrie etwas fester als die Dienstleistungen. Das ist eine milde Expansion, kein Boom und keine Kontraktion. Der Lagebild-Tilt von +1 Pp auf Europa bleibt in dieser Lage angemessen und wird nicht verstärkt.",
+        "tilts": [],
+        "indikatoren": [
+          { "id": "ez-comp", "name": "Eurozone Composite PMI", "wert": 51.9, "periode": "flash / 3.12.2026", "stand": "03.12.2026", "quelle": "SignalDock Macro, 4. Dezember 2026 (Wert zum 3. Dezember 2026, erwartet 51.7, zuvor 51.7)", "url": "https://www.signaldock.app/macro", "art": "Fakt" },
+          { "id": "ez-mfg", "name": "Eurozone Manufacturing PMI", "wert": 53.0, "periode": "01.12.2026", "quelle": "SignalDock Macro, 4. Dezember 2026", "url": "https://www.signaldock.app/macro", "art": "Fakt" },
+          { "id": "ez-svc", "name": "Eurozone Services PMI", "wert": 51.4, "periode": "03.12.2026", "quelle": "SignalDock Macro, 4. Dezember 2026", "url": "https://www.signaldock.app/macro", "art": "Fakt" }
+        ]
+      },
+      "japan": {
+        "phase": "Milde Expansion, Dienstleistungen kühler",
+        "artPhase": "Einschätzung",
+        "begruendung": "Das verarbeitende Gewerbe liegt klar über 50, die Dienstleistungen nur noch knapp. BNP Paribas nennt einen Composite von 51.5 im November, den tiefsten Stand seit Mai. Das bleibt expansiv, aber ungleich. Kein zusätzlicher Regionen-Tilt über das Lagebild (+2 Pp) hinaus.",
+        "tilts": [],
+        "indikatoren": [
+          { "id": "jp-mfg", "name": "Japan Manufacturing PMI", "wert": 53.6, "periode": "30.11.2026", "quelle": "SignalDock Macro, 4. Dezember 2026", "url": "https://www.signaldock.app/macro", "art": "Fakt" },
+          { "id": "jp-svc", "name": "Japan Services PMI", "wert": 50.9, "periode": "02.12.2026", "quelle": "SignalDock Macro, 4. Dezember 2026 (Vormonat 51.7)", "url": "https://www.signaldock.app/macro", "art": "Fakt" }
+        ]
+      },
+      "schweiz": {
+        "phase": "Nicht eindeutig zuordenbar",
+        "artPhase": "Hinweis",
+        "begruendung": "In diesem Lauf lag kein geprüfter, aktueller Schweizer PMI oder CLI vor. Die Schweiz folgt der Heimmarkt-Regel, ohne einen Zyklus-Tilt.",
+        "tilts": [],
+        "indikatoren": []
+      },
+      "em": {
+        "phase": "Nicht als Block vereinheitlicht",
+        "artPhase": "Hinweis",
+        "begruendung": "Schwellenländer sind zu heterogen für eine einzige Zyklusphase ohne geprüfte Teilindikatoren. Es bleibt der Lagebild-Tilt von +1 Pp (Bewertung, mit China- und Zollrisiko begrenzt).",
+        "tilts": [],
+        "indikatoren": []
+      }
+    }
+  },
+  "kosten": {
+    "stand": "06.12.2026",
+    "hinweis": "TER stammt aus justETF (06.12.2026). Saxo-Kommission und Devisenmarge sind Listenpreise der Saxo Bank Schweiz. Die Umsatzabgabe ist gesetzlich. Der Spread an der SIX ist in diesem Lauf nicht gemessen und steht als änderbare Annahme im Rechner.",
+    "saxoCommissionPct": 0.08,
+    "saxoCommissionMinChf": 3,
+    "saxoCommissionQuelle": "Saxo Bank Schweiz, ETF-Konditionen Classic an der SIX: 0.08 % des Ordervolumens, mindestens 3 CHF. Wiedergegeben auf der französischen Produktsseite «Trading et investissement en ETFs» (home.saxo/fr-ch/products/etf), abgerufen 06.12.2026. Die englische Konditionenübersicht nennt als Einstieg «Commissions from 0.03 % on ETFs» – das gilt typischerweise für höhere Kontostufen (Platinum/VIP). Der Rechner startet mit Classic und ist änderbar.",
+    "saxoCommissionUrl": "https://www.home.saxo/fr-ch/products/etf",
+    "saxoFxPct": 0.25,
+    "saxoFxQuelle": "Saxo Bank Schweiz, Commissions, Charges and Margin Schedule: Währungsumrechnung zum Mid-Preis ± 0.25 %, nicht mehr. Abgerufen 06.12.2026. Entfällt, wenn die Handelswährung der ETF-Linie der Konto-Basiswährung (CHF) entspricht.",
+    "saxoFxUrl": "https://www.home.saxo/en-ch/rates-and-conditions/commissions-charges-and-margin-schedule",
+    "saxoCustody": 0,
+    "saxoCustodyQuelle": "Saxo Bank Schweiz, dieselbe Konditionenseite: no custody fees. Abgerufen 06.12.2026.",
+    "autoInvestHinweis": "Saxo wirbt mit provisionfreiem Kauf von über 100 ETFs via AutoInvest. Ob eine konkrete ISIN teilnimmt, ist ohne Login nicht geprüft. Der Schalter im Rechner ist deshalb eine Annahme, die du selbst setzen musst.",
+    "autoInvestUrl": "https://www.home.saxo/en-ch/products/etf",
+    "stampChPct": 0.075,
+    "stampForeignPct": 0.15,
+    "stampQuelle": "Eidgenössische Umsatzabgabe auf den Effektenhandel: 0.075 % auf inländische und 0.15 % auf ausländische Urkunden, jeweils beim Kauf und beim Verkauf, erhoben durch einen inländischen Effektenhändler (darunter Saxo Bank Schweiz). Gesetzliche Abgabe, kein Produktpreis von Saxo.",
+    "spreadOneWayPct": 0.08,
+    "spreadArt": "Annahme",
+    "spreadQuelle": "Der Geld-Brief-Spread an der SIX wurde in diesem Lauf nicht gemessen (die App weist das seit dem Universum so aus). Als Startwert dient 0.08 % pro Seite für liquide Kern-ETFs – eine Annahme, im Rechner änderbar. Vor dem Kauf in der Saxo-Maske prüfen.",
+    "defaultOrderChf": 5000,
+    "defaultPurchasesPerYear": 12,
+    "defaultHorizonYears": 20,
+    "defaultAutoInvest": false
+  }
+}

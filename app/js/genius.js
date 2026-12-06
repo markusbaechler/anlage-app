@@ -54,6 +54,9 @@ export const DEFAULT_PREFS = {
   rhythmus: 'monatlich',
   taktik: 'leicht',
   obligationen: false,
+  goldAnteil: 5,
+  rohstoffe: false,
+  geniusMigratedTo: 9,
 };
 
 export function migrateView(v, key) {
@@ -93,6 +96,87 @@ export function normalizePrefs(p = {}) {
     obligationen: !!p.obligationen,
     ankerGdp: Math.max(0, Math.min(100, Number(p.ankerGdp ?? d.ankerGdp ?? 50))),
     maxRegion: Math.max(20, Math.min(80, Number(p.maxRegion ?? d.maxRegion ?? 45))),
+    goldAnteil: [0, 5, 10].includes(Number(p.goldAnteil)) ? Number(p.goldAnteil) : d.goldAnteil,
+    rohstoffe: p.rohstoffe === true || p.rohstoffe === 'ja' || p.rohstoffe === 'true',
+    geniusMigratedTo: Number(p.geniusMigratedTo) || 0,
+  };
+}
+
+/** Erkennung typischer Gewichts-Schnappschüsse aus dem alten Welt-plus-Schweiz-Mix (USA rund 58.5 %). */
+export const LEGACY_WEIGHT_BANDS = {
+  usa: [54, 62],
+  europa: [12, 19],
+  japan: [4, 12],
+  em: [-0.01, 0.05],
+};
+
+/**
+ * Migriert gespeicherte Präferenzen aus v6/v7 (alte Sichten, manuelle Overrides um 58 % USA).
+ * Ein einmaliges Lösen typischer Alt-Overrides, damit eine gesetzte Sicht (unter/über) wieder greift.
+ */
+export function migrateGeniusState(raw) {
+  const notes = [];
+  const src = raw && typeof raw === 'object' ? { ...raw } : {};
+  const g = { ...(src.regionGewichte && typeof src.regionGewichte === 'object' ? src.regionGewichte : {}) };
+  const cleared = [];
+  const already = Number(src.geniusMigratedTo) || 0;
+  if (already < 9) {
+    for (const [key, band] of Object.entries(LEGACY_WEIGHT_BANDS)) {
+      if (g[key] == null || g[key] === '') continue;
+      const n = Number(g[key]);
+      if (!Number.isFinite(n)) continue;
+      if (n >= band[0] && n <= band[1]) {
+        cleared.push({ key, value: n });
+        delete g[key];
+      }
+    }
+    src.regionGewichte = g;
+    src.geniusMigratedTo = 9;
+    if (cleared.length) {
+      const bits = cleared.map(c => {
+        const lab = { usa: 'USA', europa: 'Europa', japan: 'Japan', em: 'Schwellenländer' }[c.key] || c.key;
+        return `${lab} ${Number(c.value).toFixed(1).replace(/\.0$/, '')} %`;
+      }).join(', ');
+      notes.push({ typ: 'migration', text: `Manuelle Gewichte aus einer älteren Version wurden gelöst (${bits}). Die Sichten (unter/über/raus) gelten wieder. Du kannst ein Gewicht weiterhin selbst festlegen oder «Auf Modell zurücksetzen» nutzen.` });
+    }
+  }
+  const prefs = normalizePrefs(src);
+  prefs.geniusMigratedTo = Math.max(9, prefs.geniusMigratedTo || 0);
+  const changed = already < 9 || cleared.length > 0;
+  return { prefs, notes, cleared, changed };
+}
+
+export function resetOverrides(prefs) {
+  const p = normalizePrefs(prefs);
+  p.regionGewichte = {};
+  return p;
+}
+
+/** Gesamtportfolio-Hülsen: Basisplan, Gold, optionale Rohstoffe, Liquidität, Eigene Ideen. */
+export function totalAlloc(prefs, lage) {
+  const p = normalizePrefs(prefs);
+  let gold = p.goldAnteil;
+  const taktik = { keine: 0, leicht: 0.5, kraeftig: 1 }[p.taktik] ?? 0.5;
+  const gTilt = ((lage && lage.tilts) || []).find(t => t.block === 'gold');
+  let goldTiltPp = 0;
+  if (gold > 0 && gTilt && taktik && gTilt.pp) {
+    goldTiltPp = Number(gTilt.pp) * taktik;
+    gold = Math.max(0, Math.min(10, gold + goldTiltPp));
+  }
+  const rohstoffe = p.rohstoffe ? 5 : 0;
+  const ideen = 20;
+  const liq = 30 - gold; // Gold 0/5/10 → Liquidität 30/25/20, im Konzeptband 20–30
+  const basisEquity = 50 - rohstoffe;
+  return {
+    basis: 50,
+    basisEquity,
+    gold,
+    goldSoll: p.goldAnteil,
+    goldTiltPp,
+    rohstoffe,
+    ideen,
+    liq,
+    total: 100,
   };
 }
 
@@ -328,7 +412,7 @@ export function pickEtf(universum, baustein, prefs, opts = {}) {
     if (wantAcc && e.ertrag === 'thesaurierend') s += 15;
     if (wantDis && e.ertrag === 'ausschüttend') s += 15;
     if (!wantAcc && !wantDis) s += 5;
-    if (e.sixCcy === 'CHF') s += 12;
+    if (e.sixCcy === 'CHF') s += baustein === 'gold' ? 30 : 12;
     if ((e.domizil || '').toLowerCase() === 'irland' || (e.domizil || '').toLowerCase() === 'schweiz') s += 8;
     if (e.groesseUnter1Mrd) s -= 20;
     if (e.ter != null) s -= e.ter * 40; // 0.03 beats 0.07 beats 0.20
@@ -347,6 +431,7 @@ export function mapToEtfs(weights, universum, prefs) {
   const maxN = p.einfachheit === '2-3' ? 3 : p.einfachheit === '6-8' ? 8 : 6;
   const steps = [];
   const lines = [];
+  const pickNotes = [];
   const add = (block, wgt, baustein, note) => {
     if (wgt <= 0.005) {
       const name = block === 'europaRest' ? 'Europa-ETF' : `Block ${block}`;
@@ -361,6 +446,11 @@ export function mapToEtfs(weights, universum, prefs) {
     if (!etf) {
       steps.push({ typ: 'map', text: `Kein passender ETF im Universum für ${block}.` });
       return null;
+    }
+    const just = justifyPick(universum, baustein, etf, p);
+    if (just) {
+      pickNotes.push(just);
+      steps.push({ typ: 'map', text: just.text });
     }
     lines.push({ block, weight: wgt, etf, note });
     return etf;
@@ -424,7 +514,7 @@ export function mapToEtfs(weights, universum, prefs) {
     const largest = lines.slice().sort((a, b) => b.weight - a.weight)[0];
     largest.weight = round1(largest.weight + drift);
   }
-  return { lines, steps };
+  return { lines, steps, pickNotes };
 }
 
 export function mixWarnings(weights, prefs, lines) {
@@ -462,13 +552,49 @@ export function composeMix(prefs, lage, universum, opts = {}) {
   const mapped = mapToEtfs(bl.weights, universum, p);
   steps.push(...mapped.steps);
   const lines = mapped.lines;
+  const sleeves = totalAlloc(p, lage);
+  const capital = Number(opts.capital) || 0;
+  // Wenn der Aufrufer basisShare setzt, gilt er nur als Fallback; Gold-Frage steuert die Hülsen.
+  const basisShare = sleeves.basisEquity; // Aktien-Kern als Anteil am Gesamtvermögen
+  const basisChf = capital ? Math.round(capital * basisShare / 100) : 0;
+  for (const l of lines) l.chf = capital ? Math.round(basisChf * l.weight / 100) : null;
+
+  const goldEtf = sleeves.gold > 0.05 ? pickEtf(universum, 'gold', p) : null;
+  const rohEtf = sleeves.rohstoffe > 0.05 ? pickEtf(universum, 'rohstoffe', p) : null;
+  if (sleeves.gold > 0.05 && !goldEtf) steps.push({ typ: 'huelsen', text: 'Gold ist gewählt, aber im Universum wurde keine passende Linie gefunden.' });
+  if (p.rohstoffe && !rohEtf) steps.push({ typ: 'huelsen', text: 'Rohstoffe sind eingeschaltet, aber es wurde keine passende SIX-Linie gefunden.' });
+  if (goldEtf) {
+    steps.push({ typ: 'huelsen', text: `Gold ${fmtNum(sleeves.gold, 1)} % des Gesamtvermögens${sleeves.goldTiltPp ? ` (Soll ${fmtNum(sleeves.goldSoll, 0)} %, dazu ein begrenzter Lagebild-Tilt von ${sleeves.goldTiltPp > 0 ? '+' : ''}${fmtNum(sleeves.goldTiltPp, 1)} Pp, im Band 0–10 %)` : ' (deine Wahl, Konzept-Richtwert 5 %)'}: ${goldEtf.name} (${goldEtf.ticker}, ${goldEtf.isin}), TER ${fmtNum(goldEtf.ter, 2)} %, Handel an der SIX in ${goldEtf.sixCcy}.` });
+  } else if (sleeves.goldSoll === 0) {
+    steps.push({ typ: 'huelsen', text: 'Gold steht bei 0 % – der Baustein entfällt, die frei werdenden 5 Prozentpunkte gehen an die Liquidität (30 %). Ein Lagebild-Tilt hebt Gold nicht über 0, wenn du es ausgeschaltet hast.' });
+  }
+  if (rohEtf) {
+    steps.push({ typ: 'huelsen', text: `Breite Rohstoffe ${fmtNum(sleeves.rohstoffe, 0)} % des Gesamtvermögens (aus dem Basisplan-Anteil 50 %), standardmässig aus: ${rohEtf.name} (${rohEtf.ticker}, ${rohEtf.isin}), TER ${fmtNum(rohEtf.ter, 2)} %, SIX in ${rohEtf.sixCcy}. Fondsgrösse unter 1 Mrd. CHF, hybride Replikation (physische Edelmetalle plus Swaps), daher nur als optionale Satellitenlinie.` });
+  } else {
+    steps.push({ typ: 'huelsen', text: 'Breite Rohstoffe sind standardmässig aus. Im Universum steht der WisdomTree Broad Commodities UCITS ETF (PCOM, IE00BKY4W127) bereit: an der SIX in USD, TER 0.19 %, Fondsgrösse rund 355 Mio. CHF (justETF, 06.12.2026; unter 1 Mrd., deshalb mit Flag). Hybrid: physisches Gold und Silber, Swaps für Energie, Agrar und Industriemetalle. Überlappt teilweise mit dem Gold-Baustein über den Bloomberg-Commodity-Edelmetallanteil.' });
+  }
+
+  const sleeveLines = [];
+  if (basisShare > 0.05) sleeveLines.push({ block: 'basis', weight: basisShare, label: 'Basisplan (Aktien)', chf: capital ? basisChf : null });
+  if (goldEtf && sleeves.gold > 0.05) sleeveLines.push({ block: 'gold', weight: sleeves.gold, etf: goldEtf, label: 'Gold', chf: capital ? Math.round(capital * sleeves.gold / 100) : null });
+  if (rohEtf && sleeves.rohstoffe > 0.05) sleeveLines.push({ block: 'rohstoffe', weight: sleeves.rohstoffe, etf: rohEtf, label: 'Rohstoffe', chf: capital ? Math.round(capital * sleeves.rohstoffe / 100) : null });
+  sleeveLines.push({ block: 'liq', weight: sleeves.liq, label: 'Liquidität', chf: capital ? Math.round(capital * sleeves.liq / 100) : null });
+  sleeveLines.push({ block: 'ideen', weight: sleeves.ideen, label: 'Eigene Ideen', chf: capital ? Math.round(capital * sleeves.ideen / 100) : null });
+  // Rundungsdrift der Hülsen auf 100 % / Kapital
+  if (capital) {
+    const drift = capital - sleeveLines.reduce((s, l) => s + (l.chf || 0), 0);
+    if (drift) {
+      const liqL = sleeveLines.find(l => l.block === 'liq');
+      if (liqL) liqL.chf += drift;
+    }
+  }
+
   const wTer = weightedTerPct(lines);
   const region = regionBreakdown(lines, p);
-  const capital = Number(opts.capital) || 0;
-  const basisShare = Number(opts.basisShare) || 50;
-  const basisChf = capital * basisShare / 100;
-  for (const l of lines) l.chf = basisChf ? Math.round(basisChf * l.weight / 100) : null;
   const warnings = (bl.warnings || []).slice();
+  if (sleeves.gold > 7.5) warnings.push({ typ: 'band', block: 'gold', text: `Gold liegt bei ${fmtNum(sleeves.gold, 1)} %, nahe der oberen Bandgrenze von 10 %.` });
+  if (rohEtf && rohEtf.groesseUnter1Mrd) warnings.push({ typ: 'groesse', block: 'rohstoffe', text: 'Der Rohstoff-ETF liegt unter 1 Mrd. CHF Fondsgrösse (rund 355 Mio. CHF). Deshalb bleibt er standardmässig aus und ist als optionale Satellitenlinie gekennzeichnet.' });
+  if (rohEtf && goldEtf) warnings.push({ typ: 'overlap', block: 'rohstoffe', text: 'Der breite Rohstoff-Index enthält Edelmetalle – zusammen mit dem Gold-Baustein entsteht eine gewisse Gold-Überlappung.' });
   const wBase = BL.worldPlusChWeights(chEff);
   const statsBaseline = opts.annahmen ? BL.statsOf(wBase, opts.annahmen) : null;
   return {
@@ -479,6 +605,10 @@ export function composeMix(prefs, lage, universum, opts = {}) {
     wMein: bl.wMein,
     waterfall: bl.waterfall,
     lines,
+    sleeveLines,
+    sleeves,
+    goldEtf,
+    rohstoffeEtf: rohEtf || null,
     steps,
     warnings,
     bl,
@@ -487,6 +617,7 @@ export function composeMix(prefs, lage, universum, opts = {}) {
     basisShare,
     capital,
     basisChf,
+    goldChf: capital ? Math.round(capital * sleeves.gold / 100) : 0,
     stand: lage?.stand,
     stats: bl.stats,
     statsAnker: bl.statsAnker,
@@ -494,7 +625,12 @@ export function composeMix(prefs, lage, universum, opts = {}) {
     expectedReturns: bl.expectedReturns,
     gdpPct: bl.gdpPct,
     maxRegion: bl.maxRegion,
-    disclaimer: 'Keine Anlageberatung. Der Mix ist ein transparenter Modellvorschlag, kein Kaufauftrag und keine Prognose. Erwartete Rendite und Volatilität sind Modellschätzungen. Handel immer von Hand bei Saxo, Verfügbarkeit zuvor in der Saxo-Suche prüfen.',
+    cost: opts.fundament ? costReport(lines, sleeveLines, capital, opts.fundament, { expected: bl.stats && bl.stats.expectedValuation, assumptions: opts.costAssumptions }) : null,
+    scenarios: opts.fundament ? scenarioView(bl.weights, opts.fundament, bl) : null,
+    cmaSpanne: opts.fundament ? cmaRanges(opts.fundament) : null,
+    zyklus: opts.fundament ? (opts.fundament.zyklus || null) : null,
+    pickNotes: mapped.pickNotes || [],
+    disclaimer: 'Keine Anlageberatung. Der Mix ist ein transparenter Modellvorschlag, kein Kaufauftrag und keine Prognose. Erwartete Rendite und Volatilität sind Modellschätzungen. Die Häuser-Spannen sind keine Garantie. Handel immer von Hand bei Saxo, Verfügbarkeit zuvor in der Saxo-Suche prüfen.',
   };
 }
 
@@ -548,9 +684,11 @@ export function baselineWorld(universum, prefs, capital, basisShare) {
 }
 
 export function toBasisMix(result) {
-  return (result.lines || []).filter(l => l.etf && l.block !== 'gold').map(l => ({
+  const sleeves = result.sleeves || totalAlloc(result.prefs || {});
+  const equityShare = (sleeves.basisEquity || 50) / (sleeves.basis || 50);
+  const out = (result.lines || []).filter(l => l.etf && l.block !== 'gold' && l.block !== 'rohstoffe').map(l => ({
     key: l.etf.id,
-    weight: l.weight / 100,
+    weight: (l.weight / 100) * equityShare,
     isin: l.etf.isin,
     name: l.etf.name,
     ticker: l.etf.ticker,
@@ -558,12 +696,26 @@ export function toBasisMix(result) {
     ter: l.etf.ter,
     schweiz: l.block === 'schweiz' || l.etf.baustein === 'schweiz',
   }));
+  if (result.rohstoffeEtf && (sleeves.rohstoffe || 0) > 0.05) {
+    const e = result.rohstoffeEtf;
+    out.push({
+      key: e.id,
+      weight: (sleeves.rohstoffe / (sleeves.basis || 50)),
+      isin: e.isin,
+      name: e.name,
+      ticker: e.ticker,
+      whg: e.sixCcy,
+      ter: e.ter,
+      schweiz: false,
+    });
+  }
+  return out;
 }
 
 export function asAppEtf(e) {
   return {
     key: e.id,
-    rolle: e.baustein === 'gold' ? 'gold' : (e.baustein === 'obligationen' ? 'bond' : 'basis'),
+    rolle: e.baustein === 'gold' ? 'gold' : (e.baustein === 'obligationen' ? 'bond' : (e.baustein === 'rohstoffe' ? 'basis' : 'basis')),
     name: e.name, isin: e.isin, ticker: e.ticker, whg: e.sixCcy,
     ter: e.ter, groesse: e.groesseChfMio, quelle: e.quelle,
     verifiziert: !!e.verifiziert, kriterienOk: !!e.kriterienOk, aktiv: true,
@@ -621,6 +773,15 @@ export const QUESTIONS = [
     { value: 'leicht', label: 'Leicht folgen', teaser: 'Halbe Kraft, typisch für Buy-and-hold mit einem wachen Auge.' },
     { value: 'kraeftig', label: 'Kräftig folgen', teaser: 'Volle, aber immer begrenzte Tilts (höchstens 5 Prozentpunkte).' },
   ]},
+  { id: 'goldAnteil', titel: 'Wie viel Gold soll im Gesamtvermögen stehen?', text: 'Gold ist ein eigener Baustein neben dem Aktien-Basisplan, nicht Teil des Aktienmixes. Im Konzept liegt der Richtwert bei 5 %, das Band bei 0–10 %. Was du nicht in Gold steckst, bleibt in der Liquidität (20–30 %). Das Lagebild darf Gold nur leicht und nur innerhalb des Bands verschieben – und nicht über 0 heben, wenn du 0 % wählst.', options: [
+    { value: 0, label: '0 %', teaser: 'Kein Gold, Liquidität 30 %.' },
+    { value: 5, label: '5 %', teaser: 'Der Richtwert im Konzept.' },
+    { value: 10, label: '10 %', teaser: 'Obere Bandgrenze, Liquidität 20 %.' },
+  ]},
+  { id: 'rohstoffe', titel: 'Soll ein breiter Rohstoff-ETF dazu?', text: 'Standardmässig aus. Es gibt eine liquide, günstige, an der SIX kotierte UCITS-Linie: WisdomTree Broad Commodities (PCOM, TER 0.19 %), hybrid hinterlegt (physisches Gold und Silber, Swaps für die übrigen Rohstoffe). Die Fondsgrösse liegt unter 1 Mrd. CHF (rund 355 Mio., justETF 06.12.2026), der Handel ist in USD, und der Index überlappt teilweise mit dem Gold-Baustein. Wenn du ihn einschaltest, kommen 5 % des Vermögens aus dem Basisplan (Aktien-Kern dann 45 %).', options: [
+    { value: 'nein', label: 'Nein, ohne breite Rohstoffe', teaser: 'Empfohlen als Voreinstellung.' },
+    { value: 'ja', label: 'Ja, 5 % breite Rohstoffe', teaser: 'Satellitenlinie PCOM, aus dem Basisplan-Anteil.' },
+  ]},
 ];
 
 export function labelView(v) {
@@ -652,6 +813,183 @@ function floorAndRenorm(w, keys, target) {
   }
   const f = t / s;
   for (const k of keys) w[k] *= f;
+}
+
+
+export function justifyPick(universum, baustein, chosen, prefs) {
+  const list = (universum || []).filter(e => e.baustein === baustein && e.kriterienOk !== false && e.aktiv !== false && (e.six || []).length);
+  if (!chosen || !list.length) return null;
+  const liquid = list.filter(e => (e.groesseChfMio || 0) >= 300);
+  const pool = liquid.length ? liquid : list;
+  const cheapest = pool.slice().sort((a, b) => (a.ter ?? 99) - (b.ter ?? 99) || (b.groesseChfMio || 0) - (a.groesseChfMio || 0))[0];
+  if (!cheapest) return null;
+  if (cheapest.isin === chosen.isin) {
+    return { typ: 'billigst', baustein, chosen, cheapest, text: `${chosen.name} (${chosen.ticker}) ist unter den liquiden Linien dieses Bausteins die günstigste (TER ${fmtNum(chosen.ter, 2)} %)${chosen.sixCcy === 'CHF' ? ', mit Handel in CHF.' : '.'}` };
+  }
+  const dTer = (chosen.ter || 0) - (cheapest.ter || 0);
+  const reasons = [];
+  if (chosen.sixCcy === 'CHF' && cheapest.sixCcy !== 'CHF') reasons.push(`die gewählte Linie handelt an der SIX in CHF, die günstigere (${cheapest.ticker}, TER ${fmtNum(cheapest.ter, 2)} %) in ${cheapest.sixCcy} – die Saxo-Devisenmarge von 0.25 % entfällt damit bei jedem Kauf aus einem CHF-Konto`);
+  if ((chosen.groesseChfMio || 0) >= 1000 && (cheapest.groesseChfMio || 0) < 1000) reasons.push(`die gewählte Linie ist über 1 Mrd. CHF, die günstigere darunter`);
+  if (!reasons.length) reasons.push('die Rangfolge berücksichtigt neben der TER auch Handelswährung, Domizil und Fondsgrösse');
+  return { typ: 'abweichung', baustein, chosen, cheapest, dTer, text: `${chosen.name} (${chosen.ticker}, TER ${fmtNum(chosen.ter, 2)} %) ist nicht die absolut günstigste liquide Linie (${cheapest.ticker}, TER ${fmtNum(cheapest.ter, 2)} %, Differenz ${fmtNum(dTer, 2)} Pp), weil ${reasons.join('; ')}.` };
+}
+
+export function defaultCostAssumptions(fundament) {
+  const k = (fundament && fundament.kosten) || {};
+  return {
+    saxoCommissionPct: k.saxoCommissionPct ?? 0.08,
+    saxoCommissionMinChf: k.saxoCommissionMinChf ?? 3,
+    saxoFxPct: k.saxoFxPct ?? 0.25,
+    stampChPct: k.stampChPct ?? 0.075,
+    stampForeignPct: k.stampForeignPct ?? 0.15,
+    spreadOneWayPct: k.spreadOneWayPct ?? 0.08,
+    orderChf: k.defaultOrderChf ?? 5000,
+    purchasesPerYear: k.defaultPurchasesPerYear ?? 12,
+    horizonYears: k.defaultHorizonYears ?? 20,
+    autoInvest: !!k.defaultAutoInvest,
+  };
+}
+
+function isSwissDomicile(etf) {
+  return /schweiz|switzerland|ch\b/i.test(String(etf && etf.domizil || ''));
+}
+
+export function tradeCostPct(etf, a) {
+  if (!etf) return { commissionPct: 0, stampPct: 0, spreadPct: 0, fxPct: 0, oneWayPct: 0, commissionChf: 0 };
+  const order = Math.max(1, Number(a.orderChf) || 5000);
+  const commChf = a.autoInvest ? 0 : Math.max(Number(a.saxoCommissionMinChf) || 0, order * (Number(a.saxoCommissionPct) || 0) / 100);
+  const commissionPct = commChf / order * 100;
+  const stampPct = isSwissDomicile(etf) ? (Number(a.stampChPct) || 0) : (Number(a.stampForeignPct) || 0);
+  const spreadPct = Number(a.spreadOneWayPct) || 0;
+  const fxPct = etf.sixCcy && etf.sixCcy !== 'CHF' ? (Number(a.saxoFxPct) || 0) : 0;
+  const oneWayPct = commissionPct + stampPct + spreadPct + fxPct;
+  return { commissionPct, stampPct, spreadPct, fxPct, oneWayPct, commissionChf: commChf };
+}
+
+/** 20-Jahres-Effekt in CHF: TER plus transaktionsbedingter jährlicher Drag (Käufe). Rendite r ist eine Modellannahme. */
+export function twentyYearDrag(capital, terPct, annualTradePct, years, grossReturnPct) {
+  const cap = Math.max(0, Number(capital) || 0);
+  const n = Math.max(1, Number(years) || 20);
+  const r = (Number(grossReturnPct) || 0) / 100;
+  const ter = (Number(terPct) || 0) / 100;
+  const tr = (Number(annualTradePct) || 0) / 100;
+  const net = r - ter - tr;
+  const fvNet = cap * Math.pow(1 + net, n);
+  const fvGross = cap * Math.pow(1 + r, n);
+  return { fvNet, fvGross, dragChf: fvGross - fvNet, dragPctOfGross: fvGross ? (fvGross - fvNet) / fvGross * 100 : 0 };
+}
+
+export function costReport(lines, sleeveLines, capital, fundament, opts = {}) {
+  const a = { ...defaultCostAssumptions(fundament), ...(opts.assumptions || {}) };
+  const k = (fundament && fundament.kosten) || {};
+  const years = a.horizonYears;
+  const expected = opts.expected != null ? Number(opts.expected) : 6;
+  const equityLines = (lines || []).filter(l => l.etf);
+  const goldLine = (sleeveLines || []).find(l => l.block === 'gold' && l.etf);
+  const rohLine = (sleeveLines || []).find(l => l.block === 'rohstoffe' && l.etf);
+  const all = equityLines.map(l => ({ ...l, sleeve: 'basis', sleeveWeight: l.weight }))
+    .concat(goldLine ? [{ ...goldLine, sleeve: 'gold', sleeveWeight: 100 }] : [])
+    .concat(rohLine ? [{ ...rohLine, sleeve: 'rohstoffe', sleeveWeight: 100 }] : []);
+  const totalCap = Math.max(0, Number(capital) || all.reduce((s, l) => s + (l.chf || 0), 0));
+  const nBuy = Math.max(0, Number(a.purchasesPerYear) || 0);
+  const order = Math.max(0, Number(a.orderChf) || 0);
+  // Die Ordergrösse gilt für das ganze Vermögen, nicht als voller Betrag je Linie.
+  const tradeFraction = (totalCap > 0 && nBuy && order) ? nBuy * (Math.min(order, totalCap) / totalCap) : 0;
+  const rows = all.map(l => {
+    const c = tradeCostPct(l.etf, a);
+    const wCapital = l.chf != null ? l.chf : 0;
+    const annualTradePct = tradeFraction * c.oneWayPct;
+    const drag = twentyYearDrag(wCapital, l.etf.ter, annualTradePct, years, expected);
+    return {
+      block: l.block, name: l.etf.name, ticker: l.etf.ticker, isin: l.etf.isin,
+      sixCcy: l.etf.sixCcy, ter: l.etf.ter, chf: wCapital,
+      ...c, annualTradePct, years, drag,
+    };
+  });
+  const terW = weightedTerPct(equityLines);
+  const basisChf = equityLines.reduce((s, l) => s + (l.chf || 0), 0);
+  let mixAnnualTrade = 0;
+  if (basisChf > 0) {
+    for (const r of rows.filter(x => equityLines.some(l => l.etf && l.etf.isin === x.isin))) {
+      mixAnnualTrade += (r.chf / basisChf) * r.annualTradePct;
+    }
+  }
+  const mixDrag = twentyYearDrag(basisChf, terW, mixAnnualTrade, years, expected);
+  return {
+    assumptions: a,
+    quellen: {
+      ter: 'justETF, 06.12.2026',
+      commission: k.saxoCommissionQuelle,
+      fx: k.saxoFxQuelle,
+      stamp: k.stampQuelle,
+      spread: k.spreadQuelle,
+      autoInvest: k.autoInvestHinweis,
+    },
+    rows,
+    mix: { weightedTer: terW, annualTradePct: mixAnnualTrade, capital: basisChf, drag: mixDrag, expected, years },
+  };
+}
+
+export function cmaRanges(fundament) {
+  const houses = (fundament && fundament.prognosen && fundament.prognosen.haeuser) || [];
+  const keys = ['usa', 'europaRest', 'japan', 'schweiz', 'em', 'dmExUs', 'acwi', 'gold', 'rohstoffe'];
+  const out = {};
+  for (const key of keys) {
+    const pts = [];
+    const byHouse = [];
+    for (const h of houses) {
+      const r = h.renditen && h.renditen[key];
+      if (!r) continue;
+      const vals = [];
+      if (r.punkt != null) vals.push(Number(r.punkt));
+      if (r.min != null) vals.push(Number(r.min));
+      if (r.max != null) vals.push(Number(r.max));
+      const good = vals.filter(Number.isFinite);
+      if (!good.length) continue;
+      pts.push(...good);
+      byHouse.push({ id: h.id, name: h.name, stand: h.stand, min: Math.min(...good), max: Math.max(...good), punkt: r.punkt, art: r.art, reihe: r.reihe, hinweis: r.hinweis, url: h.url, horizont: h.horizont, waehrung: h.waehrung });
+    }
+    if (!pts.length) continue;
+    out[key] = { min: Math.min(...pts), max: Math.max(...pts), houses: byHouse };
+  }
+  // europaRest / japan: if only dmExUs is available from some houses, expose that as context, do not invent a split
+  return { keys: out, hinweis: fundament && fundament.prognosen && fundament.prognosen.hinweis, haeuser: houses.map(h => ({ id: h.id, name: h.name, stand: h.stand, publiziert: h.publiziert, horizont: h.horizont, waehrung: h.waehrung, quelle: h.quelle, url: h.url, hinweis: h.hinweis })) };
+}
+
+export function scenarioView(weights, fundament, bl) {
+  const ranges = cmaRanges(fundament);
+  const w = weights || {};
+  // Map: for a region, bear = min, base = model CHF expected if present else mid, bull = max.
+  // USD house figures are not CHF; we show them as USD-Spanne and separately the model CHF point.
+  const blocks = ['usa', 'europaRest', 'japan', 'schweiz', 'em'];
+  const rows = [];
+  let bear = 0, mid = 0, bull = 0, wUsed = 0;
+  for (const k of blocks) {
+    const wk = (w[k] || 0) / 100;
+    const model = bl && bl.expectedReturns && bl.expectedReturns[k];
+    const rg = ranges.keys[k] || (k === 'europaRest' || k === 'japan' ? ranges.keys.dmExUs : null);
+    const lo = rg ? rg.min : (model && model.nominalUsd);
+    const hi = rg ? rg.max : (model && model.nominalUsd);
+    const baseUsd = model && model.nominalUsd != null ? model.nominalUsd : (lo != null && hi != null ? (lo + hi) / 2 : null);
+    const baseChf = model && model.chf != null ? model.chf : baseUsd;
+    rows.push({ block: k, weight: w[k] || 0, bear: lo, baseUsd, baseChf, bull: hi, hasRange: !!rg, rangeFrom: rg && (ranges.keys[k] ? k : 'dmExUs') });
+    if (wk && lo != null && hi != null && baseUsd != null) {
+      bear += wk * lo;
+      mid += wk * baseUsd;
+      bull += wk * hi;
+      wUsed += wk;
+    }
+  }
+  if (wUsed && wUsed < 0.999) {
+    // scale is already weight-based; leftover is raus/zero
+  }
+  return {
+    rows,
+    portfolioUsd: { bear, base: mid, bull },
+    // CHF-Punkt aus dem Modell (bereits währungsadjustiert), Spanne bleibt in USD der Häuser
+    portfolioModelChf: bl && bl.stats ? { expected: bl.stats.expectedValuation, vol: bl.stats.vol } : null,
+    hinweis: 'Bär und Bull sind die Unter- und Obergrenze der vorliegenden Haus-Annahmen in US-Dollar (unterschiedliche Horizonte und Indizes). Die Basis ist die Modellschätzung (Research Affiliates, 30.11.2026, nominal USD bzw. CHF-adjustiert). Das ist eine Spanne zur Einordnung, keine Vorhersage.',
+  };
 }
 
 export { weightedTerPct as mixTer, fmtCHF, fmtPct, fmtNum };

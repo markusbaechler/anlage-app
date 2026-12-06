@@ -307,25 +307,29 @@ export function composeBl(prefs, lage, annahmen, opts = {}) {
   const muBew = blackLitterman(pi, Sigma, valViews, tau);
   steps.push({ typ: 'bewertung', weights: roundMap(wBew), text: bewertungText(muVal, rets, wAnker, wBew, cVal) });
 
-  // Meinungen: zuerst harte 0-%-Grenzen, freies Gewicht anteilig; dann Rendite-Views als begrenzte Gewichtstilt plus Lagebild.
+  // Meinungen: zuerst die regionalen Sichten auf den Bewertungsschritt anwenden,
+  // danach «raus» hart auf 0 setzen und neu normalisieren. So fliesst freies Gewicht
+  // anteilig nach den bereits geneigten Gewichten – ein Untergewicht (z. B. USA)
+  // wird nicht erst durch die Umverteilung aufgeblasen und danach nur noch
+  // um ein paar Prozentpunkte gekürzt (das führte zusammen mit alten Overrides
+  // zum Eindruck «USA bleibt bei 58 %»).
   let wMein = copy(wBew);
   const keyOf = { usa: 'usa', europaRest: 'europa', japan: 'japan', schweiz: 'schweiz', em: 'em' };
   const rausBlocks = BLOCKS.filter(k => isRaus(p, keyOf[k]));
-  if (rausBlocks.length) {
-    for (const k of rausBlocks) wMein[k] = 0;
-    const bTmp = boundsFor(p, { applyRaus: true, maxR: 100, chTarget });
-    wMein = renormalizeWithBounds(wMein, bTmp);
-    steps.push({ typ: 'meinung', text: `${rausBlocks.map(labelBlock).join(', ')} auf 0 % («raus»). Das freigewordene Gewicht geht anteilig an die übrigen, nicht gesperrten Regionen. Die Schweiz-Regel bleibt, sofern sie nicht selbst übersteuert ist.${rausBlocks.includes('europaRest') ? ' UK, Kanada und Pazifik gehören zu diesem Block und gehen damit ebenfalls auf 0 %.' : ''}` });
-  }
-
   const tiltNotes = [];
   for (const k of BLOCKS) {
-    if (rausBlocks.includes(k)) continue;
+    if (rausBlocks.includes(k)) {
+      wMein[k] = 0;
+      continue;
+    }
     const prefKey = keyOf[k];
-    const d = viewWeightTilt(p, prefKey, modell);
-    if (!d) continue;
-    wMein[k] = Math.max(0, wMein[k] + d);
-    tiltNotes.push(`${labelBlock(k)}: Sicht «${labelView(p.regionen[prefKey])}» verschiebt das Gewicht um ${signed(d)} Pp (Konfidenz fliesst als Stärke der Verschiebung).`);
+    const v = (p.regionen && p.regionen[prefKey]) || 'neutral';
+    const scale = viewScale(v);
+    if (scale !== 1) {
+      const before = wMein[k];
+      wMein[k] = Math.max(0, wMein[k] * scale);
+      tiltNotes.push(`${labelBlock(k)}: Sicht «${labelView(v)}» skaliert das Gewicht auf ${Math.round(scale * 100)} % des Bewertungsschritts (${fmt1(before)} % → ${fmt1(wMein[k])} %), bevor freies Gewicht verteilt wird.`);
+    }
   }
   const taktik = { keine: 0, leicht: 0.5, kraeftig: 1 }[p.taktik] ?? 0.5;
   const tilts = (lage && lage.tilts) || [];
@@ -345,7 +349,11 @@ export function composeBl(prefs, lage, annahmen, opts = {}) {
     wMein[block] = Math.max(0, (wMein[block] || 0) + d);
     tiltNotes.push(`Lagebild ${labelBlock(block)}: ${signed(t.pp)} Pp, mit Taktik-Faktor ${taktik} → ${signed(d)} Pp. ${t.grund || ''}`);
   }
-  wMein = renormalizeWithBounds(wMein, boundsFor(p, { applyRaus: true, maxR: 100, chTarget }));
+  const bMein = boundsFor(p, { applyRaus: true, maxR: 100, chTarget });
+  wMein = renormalizeWithBounds(wMein, bMein);
+  if (rausBlocks.length) {
+    steps.push({ typ: 'meinung', text: `${rausBlocks.map(labelBlock).join(', ')} auf 0 % («raus»). Das freigewordene Gewicht geht anteilig an die übrigen, nicht gesperrten Regionen – im Verhältnis ihrer bereits um die Sichten angepassten Gewichte. Eine untergewichtete Region (etwa die USA) erhält also einen kleineren Anteil als im Neutralfall. Die Schweiz-Regel bleibt, sofern sie nicht selbst übersteuert ist.${rausBlocks.includes('europaRest') ? ' UK, Kanada und Pazifik gehören zu diesem Block und gehen damit ebenfalls auf 0 %.' : ''}` });
+  }
   if (tiltNotes.length) steps.push({ typ: 'meinung', text: tiltNotes.join(' ') });
   steps.push({ typ: 'meinung', weights: roundMap(wMein), text: 'Nach Meinungen und Lagebild, noch ohne die Diversifikationskappe.' });
 
@@ -422,13 +430,23 @@ export function composeBl(prefs, lage, annahmen, opts = {}) {
   };
 }
 
+function viewScale(v) {
+  return {
+    'stark-unter': 0.50,
+    'leicht-unter': 0.75,
+    unter: 0.75,
+    'leicht-ueber': 1.25,
+    ueber: 1.25,
+    'stark-ueber': 1.50,
+  }[v] || 1;
+}
 function viewWeightTilt(prefs, key, modell) {
+  // bleibt als dokumentierte Pp-Näherung für Texte; die Gewichte selbst werden mit viewScale gesetzt
   const v = (prefs.regionen && prefs.regionen[key]) || 'neutral';
   if (v === 'raus' || v === 'kein' || v === 'neutral' || v === 'acwi') return 0;
   const pp = { 'stark-unter': -12, 'leicht-unter': -5, unter: -5, 'leicht-ueber': 5, ueber: 5, 'stark-ueber': 12 }[v];
   if (!pp) return 0;
   const c = Number((modell.viewKonfidenz || {})[v] || 0.5);
-  // volle Verschiebung bei Konfidenz 0.7 (stark), anteilig sonst
   return pp * (c / 0.7);
 }
 

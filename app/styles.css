@@ -405,3 +405,24 @@ table.etf-mix th,table.etf-mix td{padding:.55rem .4rem;border-bottom:1px solid v
 .wf-track i{position:absolute;left:0;top:0;height:100%;border-radius:99px}
 .wf-anker{background:color-mix(in srgb,var(--muted) 45%,transparent);z-index:1}
 .wf-ende{background:var(--brand2);opacity:.85;z-index:2}
+
+.app-ver{margin:.4rem 0 0;font-size:.8rem;color:var(--muted)}
+.sw-banner{position:sticky;bottom:0;z-index:40;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;background:color-mix(in srgb,var(--gelb, #c9a227) 22%, var(--card, #fff));border-top:1px solid var(--line);box-shadow:0 -8px 24px color-mix(in srgb, #000 12%, transparent)}
+.sw-banner p{margin:0;flex:1;min-width:16rem}
+.scenario-pills{display:flex;flex-wrap:wrap;gap:.7rem;list-style:none;padding:0;margin:.4rem 0 1rem}
+.scenario-pills li{flex:1;min-width:7.5rem;padding:.7rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.scenario-pills li.is-base{border-color:color-mix(in srgb,var(--brand2) 50%, var(--line))}
+.scenario-pills span{display:block;font-size:.78rem;color:var(--muted)}
+.scenario-pills b{display:block;font-size:1.25rem;font-family:Fraunces,Georgia,serif;font-weight:500}
+.scenario-pills small{color:var(--muted);font-size:.78rem}
+.cma-sources{list-style:disc;padding-left:1.1rem}
+.cma-sources li{margin:.35rem 0}
+.cycle-list{list-style:none;padding:0;margin:0}
+.cycle-list > li{padding:.8rem 0;border-top:1px solid var(--line)}
+.cycle-list > li:first-child{border-top:0}
+.cycle-head{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;margin-bottom:.35rem}
+.cost-sum{font-size:1.02rem}
+.cost-inputs{display:flex;flex-wrap:wrap;gap:.7rem 1rem;margin:0 0 1rem;align-items:end}
+.cost-inputs label{display:flex;flex-direction:column;gap:.2rem;font-size:.86rem}
+.cost-inputs input[type=number]{width:8rem;min-height:0;padding:.35rem .5rem}
+.q-reg-head{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:space-between}

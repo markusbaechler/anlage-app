@@ -6,13 +6,15 @@ import * as G from './genius.js';
 export const BLOCK_COLOR = {
   schweiz: '#8b3a3a', usa: '#1f6b5c', japan: '#c4622a', europaRest: '#2a7aa8',
   welt: '#1f4f4a', em: '#8a6a2a', qualitaet: '#6b5ea7', obligationen: '#5a6a7a',
+  basis: '#1f6b5c', gold: '#c9a227', rohstoffe: '#8a5a2a', liq: '#5a7a9a', ideen: '#6b5ea7',
 };
 export const BLOCK_LABEL = {
   schweiz: 'Schweiz', usa: 'USA', japan: 'Japan', europaRest: 'Europa und übrige',
   welt: 'Welt', em: 'Schwellenländer', qualitaet: 'Qualität', obligationen: 'CHF-Obligationen',
+  basis: 'Basisplan (Aktien)', gold: 'Gold', rohstoffe: 'Rohstoffe', liq: 'Liquidität', ideen: 'Eigene Ideen',
 };
 
-export function donut(lines, size = 240) {
+export function donut(lines, size = 240, opts = {}) {
   const cx = 120, cy = 120, r = 78, w = 36;
   const c = 2 * Math.PI * r;
   let off = 0;
@@ -21,26 +23,28 @@ export function donut(lines, size = 240) {
   for (const l of lines) {
     const frac = l.weight / sum;
     const dash = frac * c;
-    const col = BLOCK_COLOR[l.block] || '#1f6b5c';
+    const col = l.color || BLOCK_COLOR[l.block] || '#1f6b5c';
     segs.push(`<circle class="donut-seg" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}"
       stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"></circle>`);
     off += dash;
   }
-  const ter = G.weightedTerPct(lines);
+  const etfLines = lines.filter(l => l.etf);
+  const ter = etfLines.length ? G.weightedTerPct(etfLines) : null;
+  const center = opts.center || (etfLines.length ? `<b>${etfLines.length}</b><small>ETFs</small>${ter != null ? `<span>TER ${fmtNum(ter, 2)} %</span>` : ''}` : `<b>100</b><small>%</small>`);
   return `<div class="donut-wrap" style="--size:${size}px">
-    <svg class="donut" viewBox="0 0 240 240" width="${size}" height="${size}" role="img" aria-label="Zusammensetzung des Basisplans">
+    <svg class="donut" viewBox="0 0 240 240" width="${size}" height="${size}" role="img" aria-label="${esc(opts.aria || 'Zusammensetzung')}">
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/>
       ${segs.join('')}
     </svg>
-    <div class="donut-label"><b>${lines.length}</b><small>ETFs</small><span>TER ${fmtNum(ter, 2)} %</span></div>
+    <div class="donut-label">${center}</div>
   </div>`;
 }
 
 export function geniusTeaser(hasMix) {
   return `<section class="card genius-teaser">
-    <p class="hero-kicker">Portfolio Genius</p>
-    <h2>Dein Basisplan, aus Präferenzen und Lagebild</h2>
-    <p>Zehn kurze Fragen, ein nachvollziehbarer Mix aus liquiden, günstigen ETFs – handelbar über die SIX, typischerweise bei Saxo CH. Der Anker mischt Marktkapitalisierung und BIP, damit die USA nicht den Neutralmix dominieren. Das Lagebild darf den Mix nur so weit verschieben, wie du es zulässt.</p>
+    <p class="hero-kicker">Fundament-Genius</p>
+    <h2>Fundament-Genius: der ganze Plan, nicht nur der Aktienkern</h2>
+    <p>Kurze Fragen zu deinen Präferenzen, dazu Markttendenz, langfristige Annahmen grosser Häuser, Geopolitik und Konjunkturzyklus – alles in einem nachvollziehbaren Mix aus liquiden, möglichst günstigen ETFs, handelbar über die SIX, typischerweise bei Saxo CH. Der Anker mischt Marktkapitalisierung und BIP. Tilts bleiben begrenzt.</p>
     <div class="btns">
       <a class="btn primary" href="${hasMix ? '#genius/mix' : '#genius/fragen/1'}">${hasMix ? 'Aktuellen Mix ansehen' : 'Genius starten'}</a>
       <a class="btn" href="#lage">Lagebild Dezember 2026</a>
@@ -68,7 +72,7 @@ export function regionEditor(prefs, opts = {}) {
       <span class="w-val">${hasOv ? fmtNum(ov, 1) + ' %' : '—'}</span>
     </div>`;
     return `<div class="q-reg">
-      <div class="q-reg-head"><span>${esc(def.label)}</span>${hasOv ? '<span class="tag gelb">direkt</span>' : ''}</div>
+      <div class="q-reg-head"><span>${esc(def.label)}</span>${hasOv ? `<span class="tag gelb">selbst festgelegt: ${fmtNum(ov, 1)} %</span>` : ''}</div>
       <div class="seg qseg">${btns}</div>
       ${slider}
       ${def.hint ? `<p class="muted small">${esc(def.hint)}</p>` : ''}
@@ -100,7 +104,9 @@ export function questionsPage(prefs, step) {
     body = `<div class="q-opts">${q.options.map(o => {
       const val = o.value;
       const cur = p[q.id];
-      const on = String(cur) === String(val);
+      const on = q.id === 'rohstoffe'
+        ? (val === 'ja' ? !!cur : !cur)
+        : String(cur) === String(val);
       return `<button type="button" class="q-opt${on ? ' on' : ''}" data-action="genius-answer" data-qid="${esc(q.id)}" data-value="${esc(val)}">
         <b>${esc(o.label)}</b>${o.teaser ? `<span>${esc(o.teaser)}</span>` : ''}
       </button>`;
@@ -108,7 +114,7 @@ export function questionsPage(prefs, step) {
   }
   const prev = i === 0 ? '#lage' : `#genius/fragen/${i}`;
   const skip = q.kind === 'regions' ? '' : (i + 1 < n ? `<a class="muted small" href="#genius/fragen/${i + 2}">Überspringen</a>` : '');
-  return `<h1>Portfolio Genius</h1>
+  return `<h1>Fundament-Genius</h1>
     <p class="q-prog"><span>${i + 1} von ${n}</span><span class="q-bar"><i style="width:${((i + 0.15) / n) * 100}%"></i></span></p>
     <section class="card q-card">
       <h2>${esc(q.titel)}</h2>
@@ -120,32 +126,49 @@ export function questionsPage(prefs, step) {
 
 export function mixPage(mix, baseline, opts = {}) {
   const lines = mix.lines || [];
+  const sleeves = mix.sleeveLines || [];
   const reveal = opts.reveal ? ' genius-reveal' : '';
-  let h = `<h1>Dein Basisplan-Mix</h1>`;
-  h += `<section class="lead card">${ampelDot('gruen')}<div><p class="lead-s">Vier Bausteine, klar begründet: ${fmtNum(mix.prefs.chAnteil, 0)} % Schweiz, Japan übergewichtet, Europa untergewichtet, das Lagebild nur leicht im Spiel. Gewichtete TER ${fmtNum(mix.weightedTer, 2)} %.</p>
-    <p class="muted">Das ist der Kern – 50 % des Gesamtvermögens. Gold (5 %) und Liquidität (25 %) bleiben eigene Bausteine. Keine Anlageberatung.</p></div></section>`;
-  // Fix lead to be generic, not hardcode "Vier" or Markus only - compute from mix
+  const p = mix.prefs || {};
+  const notes = opts.migrationNotes || mix.migrationNotes || [];
   const n = lines.length;
-  const jp = lines.find(l => l.block === 'japan');
-  const lead = `${n} ${n === 1 ? 'ETF' : 'ETFs'} für den Basisplan (50 % des Vermögens). Gewichtete TER ${fmtNum(mix.weightedTer, 2)} % p.a. ${jp ? 'Japan ist als eigene Linie vertreten.' : ''}`.trim();
-  h = `<h1>Dein Basisplan-Mix</h1>`;
+  const al = mix.sleeves || {};
+  const lead = `Fundament-Genius: ${n} ${n === 1 ? 'ETF' : 'ETFs'} im Aktien-Basisplan (${fmtNum(al.basisEquity ?? 50, 0)} % des Vermögens)${al.gold ? `, Gold ${fmtNum(al.gold, 1)} %` : ''}${al.rohstoffe ? `, Rohstoffe ${fmtNum(al.rohstoffe, 0)} %` : ''}, Liquidität ${fmtNum(al.liq ?? 25, 0)} %, eigene Ideen ${fmtNum(al.ideen ?? 20, 0)} %. Gewichtete Aktien-TER ${fmtNum(mix.weightedTer, 2)} % p.a.`;
+  let h = `<h1>Dein Fundament</h1>`;
   h += `<section class="lead card">${ampelDot('gruen')}<div><p class="lead-s">${esc(lead)}</p>
-    <p class="muted">${mix.capital ? `Bezogen auf ${fmtCHF(mix.capital)} sind das ${fmtCHF(mix.basisChf)} im Basisplan.` : 'Lege im Aufbauplan dein Kapital fest, dann erscheinen hier Frankenbeträge.'} Saxo-Verfügbarkeit: SIX-kotiert, wahrscheinlich – vor dem Kauf in der Saxo-Suche prüfen. Keine Anlageberatung.</p></div></section>`;
+    <p class="muted">${mix.capital ? `Bezogen auf ${fmtCHF(mix.capital)}.` : 'Lege im Aufbauplan dein Kapital fest, dann erscheinen hier Frankenbeträge.'} Saxo-Verfügbarkeit: SIX-kotiert, wahrscheinlich – vor dem Kauf in der Saxo-Suche prüfen. Keine Anlageberatung.</p></div></section>`;
 
-  h += `<section class="card mix-hero${reveal}">
-    ${donut(lines, 220)}
+  if (notes.length) h += warningList(notes);
+
+  if (sleeves.length) {
+    h += `<section class="card mix-hero${reveal}">
+      ${donut(sleeves, 220, { aria: 'Gesamtportfolio', center: `<b>${mix.capital ? fmtCHF(mix.capital).replace('CHF\u00a0','').replace('CHF ','') : '100 %'}</b><small>${mix.capital ? 'Gesamt' : 'Hülsen'}</small>` })}
+      <ul class="mix-legend">${sleeves.map(l => `<li><i style="background:${BLOCK_COLOR[l.block] || '#1f6b5c'}"></i><div><b>${esc(l.label || BLOCK_LABEL[l.block] || l.block)} · ${fmtNum(l.weight, 1)} %</b>
+        <span>${l.etf ? esc(shortEtf(l.etf)) : (l.block === 'liq' ? 'Cash-Reserve' : l.block === 'ideen' ? 'Noch nicht zugewiesen' : 'Aktien-ETFs unten')}${l.chf != null ? ' · ' + fmtCHF(l.chf) : ''}</span></div></li>`).join('')}</ul>
+    </section>`;
+  }
+
+  h += `<section class="card mix-hero">
+    <h2>Aktien-Basisplan</h2>
+    ${donut(lines, 200, { aria: 'Zusammensetzung des Basisplans' })}
     <ul class="mix-legend">${lines.map(l => `<li><i style="background:${BLOCK_COLOR[l.block] || '#1f6b5c'}"></i><div><b>${esc(BLOCK_LABEL[l.block] || l.block)} · ${fmtNum(l.weight, 1)} %</b>
       <span>${esc(shortEtf(l.etf))}${l.chf != null ? ' · ' + fmtCHF(l.chf) : ''}</span></div></li>`).join('')}</ul>
   </section>`;
 
   h += warningList(mix.warnings);
+  h += scenarioCard(mix);
+  h += cmaCard(mix);
+  h += cycleCard(mix);
   h += modelStatsCard(mix);
   h += waterfallCard(mix);
+  h += costCard(mix);
 
+  const hasOv = p.regionGewichte && Object.keys(p.regionGewichte).length;
   h += `<section class="card mix-editor"><h2>Gewichtung anpassen</h2>
-    <p>Hier kannst du Regionen stark untergewichten, auf 0 % setzen oder ein Gewicht direkt wählen. Der Anker (Marktanteil vs. BIP) und die Höchstquote einer Region sind ebenfalls änderbar. Der Mix rechnet sofort neu. Die Schweiz-Regel bleibt, bis du sie hier übersteuerst.</p>
+    <p>Hier kannst du Regionen stark untergewichten, auf 0 % setzen oder ein Gewicht direkt wählen. Ein selbst festgelegtes Gewicht überschreibt die Sicht und ist gelb markiert. «Auf Modell zurücksetzen» löst nur diese Overrides, die Sichten bleiben.</p>
     ${modelSliders(mix.prefs)}
+    ${hasOv ? `<div class="btns"><button type="button" class="btn" data-action="genius-reset-overrides">Auf Modell zurücksetzen</button></div>` : ''}
     ${regionEditor(mix.prefs, { sliders: true, weights: mix.weights })}
+    ${!hasOv ? `<div class="btns"><button type="button" class="btn ghost" data-action="genius-reset-overrides">Auf Modell zurücksetzen</button></div>` : ''}
   </section>`;
 
   h += `<section class="card"><h2>Warum dieser Mix</h2>
@@ -159,10 +182,13 @@ export function mixPage(mix, baseline, opts = {}) {
   </section>`;
 
   h += `<div class="tablewrap"><table class="etf-mix"><thead><tr><th>ETF</th><th>ISIN · Ticker</th><th>SIX</th><th class="r">TER</th><th class="r">Fonds</th><th class="r">Gewicht</th><th class="r">Betrag</th></tr></thead><tbody>`;
-  for (const l of lines) {
+  const extra = [];
+  if (mix.goldEtf && al.gold > 0.05) extra.push({ block: 'gold', weight: al.gold, etf: mix.goldEtf, chf: mix.goldChf, ofTotal: true });
+  if (mix.rohstoffeEtf && al.rohstoffe > 0.05) extra.push({ block: 'rohstoffe', weight: al.rohstoffe, etf: mix.rohstoffeEtf, chf: sleeves.find(s => s.block === 'rohstoffe')?.chf, ofTotal: true });
+  for (const l of lines.concat(extra)) {
     const e = l.etf;
     h += `<tr>
-      <td><b>${esc(e.name)}</b><br><span class="muted small">${esc(BLOCK_LABEL[l.block] || l.block)}${e.waehrungsgesichert ? ' · CHF-gesichert' : ''}${e.groesseUnter1Mrd ? ' · <span class="tag gelb">unter 1 Mrd.</span>' : ''}</span></td>
+      <td><b>${esc(e.name)}</b><br><span class="muted small">${esc(BLOCK_LABEL[l.block] || l.block)}${l.ofTotal ? ' · am Gesamtvermögen' : ' · am Basisplan'}${e.waehrungsgesichert ? ' · CHF-gesichert' : ''}${e.groesseUnter1Mrd ? ' · <span class="tag gelb">unter 1 Mrd.</span>' : ''}</span></td>
       <td class="mono">${esc(e.isin)}<br>${esc(e.ticker)}</td>
       <td>${esc(e.sixCcy)}${e.saxo ? `<br><span class="muted small">${esc(e.saxo)}</span>` : ''}</td>
       <td class="r">${fmtNum(e.ter, 2)} %</td>
@@ -197,6 +223,13 @@ function whyPlain(mix) {
   if (p.taktik === 'leicht') bits.push('Das Lagebild vom Dezember 2026 wirkt nur mit halber Kraft.');
   if (p.taktik === 'keine') bits.push('Das Lagebild hat die Gewichte nicht verschoben.');
   if (p.taktik === 'kraeftig') bits.push('Das Lagebild wirkt mit voller Taktik-Kraft, bleibt aber eine begrenzte Rendite-View, keine Umschichtung um jeden Preis.');
+  const al2 = mix.sleeves;
+  if (al2) {
+    if (al2.goldSoll === 0) bits.push('Gold bleibt bei 0 %, die Liquidität bei 30 %.');
+    else bits.push(`Gold ist ein eigener Baustein mit ${fmtNum(al2.gold, 1)} % des Gesamtvermögens (Soll ${fmtNum(al2.goldSoll, 0)} %)${mix.goldEtf ? `, umgesetzt mit ${mix.goldEtf.ticker} in ${mix.goldEtf.sixCcy}` : ''}.`);
+    if (al2.rohstoffe) bits.push(`Ein breiter Rohstoff-ETF ist eingeschaltet (${fmtNum(al2.rohstoffe, 0)} % des Vermögens, zulasten des Aktien-Kerns).`);
+    else bits.push('Ein breiter Rohstoff-ETF bleibt aus (Voreinstellung), weil die geprüfte SIX-Linie unter 1 Mrd. CHF liegt und in USD handelt.');
+  }
   return bits.join(' ');
 }
 function whyBullets(mix) {
@@ -221,10 +254,10 @@ function regionCard(mix) {
 function baselineCard(mix, base) {
   const terM = mix.weightedTer, terB = base.weightedTer;
   const s = mix.stats || {}, sb = mix.statsBaseline || {};
-  const rend = s.expectedValuation != null ? `<p>Modellschätzung der erwarteten 10-Jahres-Rendite (CHF-adjustiert, aus den Bewertungszahlen, keine Prognose): Genius-Mix ${fmtNum(s.expectedValuation, 2)} % p.a. bei einer Modell-Volatilität von ${fmtNum(s.vol, 1)} %. Der schlichte Welt-plus-Schweiz-Mix kommt auf ${sb.expected != null ? fmtNum(sb.expected, 2) + ' % p.a.' : '–'} bei ${sb.vol != null ? fmtNum(sb.vol, 1) + ' %' : '–'} Volatilität.</p>` : '';
+  const rend = s.expectedValuation != null ? `<p>Modellschätzung der erwarteten 10-Jahres-Rendite (CHF-adjustiert, aus den Bewertungszahlen, keine Prognose): Fundament-Mix ${fmtNum(s.expectedValuation, 2)} % p.a. bei einer Modell-Volatilität von ${fmtNum(s.vol, 1)} %. Der schlichte Welt-plus-Schweiz-Mix kommt auf ${sb.expected != null ? fmtNum(sb.expected, 2) + ' % p.a.' : '–'} bei ${sb.vol != null ? fmtNum(sb.vol, 1) + ' %' : '–'} Volatilität.</p>` : '';
   return `<section class="card"><h2>Vergleich mit Welt plus Schweiz</h2>
     ${rend}
-    <p>Gewichtete TER: Welt plus Schweiz ${fmtNum(terB, 2)} %, Genius-Mix ${fmtNum(terM, 2)} % p.a.</p>
+    <p>Gewichtete TER: Welt plus Schweiz ${fmtNum(terB, 2)} %, Fundament-Mix ${fmtNum(terM, 2)} % p.a.</p>
     <ul class="muted small">${(base.lines || []).map(l => `<li>${fmtNum(l.weight, 1)} % ${esc(shortEtf(l.etf))}</li>`).join('')}</ul>
     <p class="muted small">${esc(base.label)} Erwartete Rendite und Volatilität sind Modellschätzungen auf Basis der dokumentierten Annahmen, keine Prognose und keine Garantie.</p>
   </section>`;
@@ -281,14 +314,14 @@ function waterfallCard(mix) {
 function fach(mix) {
   const rows = (mix.steps || []).map(s => `<li>${esc(s.text)}${s.weights ? ` <span class="mono">${Object.entries(s.weights).filter(([,v]) => v).map(([k,v]) => `${k} ${fmtNum(v,1)} %`).join(' · ')}</span>` : ''}</li>`).join('');
   return `<details class="fach" id="fachansicht"><summary>Fachansicht<span class="hint">Jeder Rechenschritt und das Wasserfall</span></summary><div class="fach-body">
-    <p>Der Genius rechnet deterministisch in vier Schichten (Black-Litterman-light): (1) Anker aus MSCI-ACWI-Marktkapitalisierung und IWF-BIP-Anteilen (Standard 50/50) plus Schweiz-Regel, (2) Bewertung: begrenzte Mischung mit einer Mean-Variance-Allokation auf datierte 10-Jahres-Modellerwartungen, (3) Meinungen und Lagebild als begrenzte Views mit Konfidenz; «raus» ist eine harte 0-%-Grenze und wird durch Lagebild-Tilts nicht wieder angehoben, (4) Streuung: Long only, Höchstgewicht, Mindestlinie, leichte Risiko-Glättung, danach Mapping auf liquide, günstige SIX-ETFs.</p>
+    <p>Der Fundament-Genius rechnet deterministisch in vier Schichten (Black-Litterman-light): (1) Anker aus MSCI-ACWI-Marktkapitalisierung und IWF-BIP-Anteilen (Standard 50/50) plus Schweiz-Regel, (2) Bewertung: begrenzte Mischung mit einer Mean-Variance-Allokation auf datierte 10-Jahres-Modellerwartungen (Research Affiliates, 30.11.2026), (3) Meinungen, Lagebild (Bewertung, Momentum, Geopolitik) und Zyklusphase als begrenzte Views mit Konfidenz; «raus» ist eine harte 0-%-Grenze und wird durch Tilts nicht wieder angehoben, (4) Streuung: Long only, Höchstgewicht, Mindestlinie, leichte Risiko-Glättung, danach Mapping auf die jeweils günstigste liquide SIX-Linie, sofern keine begründete Ausnahme (etwa CHF-Handelslinie) greift. Langfrist-Annahmen von Vanguard, J.P. Morgan, BlackRock und Research Affiliates erscheinen als Spanne und als Szenarien Basis/Bull/Bär, ohne eine zweite, versteckte Allokation daraus zu bauen. Gold und optionale Rohstoffe sind Hülsen des Gesamtvermögens, nicht Teil der Aktiengewichte.</p>
     ${mix.waterfall ? '<p class="muted small">Das Wasserfall oben wiederholt Anker, Bewertung, Meinungen und Streuung je Region.</p>' : ''}
     <ol class="steps-fach">${rows}</ol>
     <p class="muted small">${esc(mix.disclaimer)}</p>
   </div></details>`;
 }
 
-export function lagePage(lage, hasMix) {
+export function lagePage(lage, hasMix, fundament) {
   if (!lage) return `<h1>Lage</h1><p>Noch kein Lagebild geladen.</p>`;
   const tilts = lage.tilts || [];
   let h = `<h1>Lagebild</h1>
@@ -319,6 +352,10 @@ export function lagePage(lage, hasMix) {
     }
     h += `</ul></section>`;
   }
+  if (fundament) {
+    h += cycleCard({ zyklus: fundament.zyklus });
+    h += cmaCard({ cmaSpanne: G.cmaRanges(fundament), fundament });
+  }
   const g = lage.indexGewichte;
   if (g) h += `<details class="fach"><summary>Marktkapitalisierung MSCI World<span class="hint">Neutralgewichte</span></summary><div class="fach-body">
     <p>${esc(g.hinweis || '')}</p>
@@ -326,6 +363,90 @@ export function lagePage(lage, hasMix) {
     <p class="muted small">${esc(g.quelle)}.</p>
   </div></details>`;
   return h;
+}
+
+
+function scenarioCard(mix) {
+  const sc = mix.scenarios;
+  if (!sc || !sc.portfolioUsd) return '';
+  const p = sc.portfolioUsd;
+  const m = sc.portfolioModelChf || {};
+  return `<section class="card"><h2>Szenarien: Basis, Bull, Bär</h2>
+    <p>Erwartete 10-Jahres-Rendite des Aktienmixes, annualisiert, in US-Dollar anhand der vorliegenden Haus-Annahmen (Spanne) und als Modellpunkt in Franken.</p>
+    <ul class="scenario-pills">
+      <li><span>Bär</span><b>${fmtNum(p.bear, 1)} %</b><small>untere Haus-Grenze, USD</small></li>
+      <li class="is-base"><span>Basis</span><b>${fmtNum(p.base, 1)} %</b><small>Modell / Mitte, USD</small></li>
+      <li><span>Bull</span><b>${fmtNum(p.bull, 1)} %</b><small>obere Haus-Grenze, USD</small></li>
+      ${m.expected != null ? `<li><span>Modell CHF</span><b>${fmtNum(m.expected, 1)} %</b><small>bewertungsbasiert, vol. ${fmtNum(m.vol, 1)} %</small></li>` : ''}
+    </ul>
+    <div class="tablewrap"><table class="etf-mix"><thead><tr><th>Region</th><th class="r">Gewicht</th><th class="r">Bär USD</th><th class="r">Basis USD</th><th class="r">Bull USD</th><th class="r">Modell CHF</th></tr></thead><tbody>
+      ${sc.rows.map(r => `<tr class="${r.weight < 0.2 ? 'is-zero' : ''}"><td>${esc(BLOCK_LABEL[r.block] || r.block)}${r.rangeFrom === 'dmExUs' && !r.hasRange ? '' : (r.rangeFrom === 'dmExUs' ? ' <span class="muted small">(über DM ex USA)</span>' : '')}</td><td class="r">${fmtNum(r.weight, 1)} %</td><td class="r">${r.bear != null ? fmtNum(r.bear, 1) + ' %' : '–'}</td><td class="r">${r.baseUsd != null ? fmtNum(r.baseUsd, 1) + ' %' : '–'}</td><td class="r">${r.bull != null ? fmtNum(r.bull, 1) + ' %' : '–'}</td><td class="r">${r.baseChf != null ? fmtNum(r.baseChf, 1) + ' %' : '–'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="muted small">${esc(sc.hinweis)}</p>
+  </section>`;
+}
+function cmaCard(mix) {
+  const sp = mix.cmaSpanne || (mix.fundament ? G.cmaRanges(mix.fundament) : null);
+  if (!sp || !sp.haeuser) return '';
+  const keyRows = ['usa', 'dmExUs', 'europaRest', 'japan', 'em', 'acwi'].filter(k => sp.keys[k]);
+  const houses = sp.haeuser;
+  let body = houses.map(h => `<li><b>${esc(h.name)}</b> · Stand ${esc(h.stand)}${h.publiziert ? `, veröffentlicht ${esc(h.publiziert)}` : ''}. ${esc(h.horizont || '')}, ${esc(h.waehrung || '')}. ${h.url ? `<a href="${esc(h.url)}" target="_blank" rel="noopener">Quelle</a>` : ''} ${h.hinweis ? `<span class="muted small">${esc(h.hinweis)}</span>` : ''}</li>`).join('');
+  const tr = keyRows.map(k => {
+    const r = sp.keys[k];
+    const lab = { usa: 'USA', dmExUs: 'Industrieländer ex USA', europaRest: 'Europa und übrige', japan: 'Japan', em: 'Schwellenländer', acwi: 'ACWI / Global' }[k] || k;
+    return `<tr><td>${esc(lab)}</td><td class="r">${fmtNum(r.min, 1)}–${fmtNum(r.max, 1)} %</td><td class="muted small">${r.houses.map(x => `${esc(x.name.split(' ')[0])}${x.punkt != null ? ' ' + fmtNum(x.punkt, 1) : (x.min != null ? ' ' + fmtNum(x.min, 1) + '–' + fmtNum(x.max, 1) : '')}`).join(' · ')}</td></tr>`;
+  }).join('');
+  return `<section class="card"><h2>Langfrist-Annahmen der Häuser</h2>
+    <p>Spanne der vorliegenden, datierten Annahmen (USD, nominal). Horizonte, Indizes und Methoden unterscheiden sich – deshalb eine Spanne, kein Mittelwert als Scheingenauigkeit. Für Europa und Japan haben nicht alle Häuser eine eigene Zahl.</p>
+    <div class="tablewrap"><table class="etf-mix"><thead><tr><th>Block</th><th class="r">Spanne USD</th><th>Häuser</th></tr></thead><tbody>${tr}</tbody></table></div>
+    <ul class="cma-sources">${body}</ul>
+    <p class="muted small">${esc(sp.hinweis || '')}</p>
+  </section>`;
+}
+function cycleCard(mix) {
+  const z = mix.zyklus;
+  if (!z || !z.regionen) return '';
+  const labs = { usa: 'USA', europaRest: 'Europa / übrige', japan: 'Japan', schweiz: 'Schweiz', em: 'Schwellenländer' };
+  let h = `<section class="card"><h2>Konjunkturzyklus</h2>
+    <p>${esc(z.hinweis || '')} ${esc(z.indikatorenFehlend || '')}</p><ul class="cycle-list">`;
+  for (const [k, lab] of Object.entries(labs)) {
+    const r = z.regionen[k]; if (!r) continue;
+    const tag = r.artPhase === 'Fakt' ? 'gruen' : 'gelb';
+    h += `<li><div class="cycle-head"><b>${esc(lab)}</b> <span class="tag ${tag}">${esc(r.phase)}</span> <span class="muted small">${esc(r.artPhase)}</span></div>
+      <p>${esc(r.begruendung)}</p>`;
+    if (r.indikatoren && r.indikatoren.length) {
+      h += `<ul class="lage-facts">${r.indikatoren.map(it => `<li><span class="tag ${it.art === 'Fakt' ? 'gruen' : 'gelb'}">${esc(it.art)}</span><div><p><b>${esc(it.name)}</b>: ${esc(String(it.wert))}${it.einheit ? ' ' + esc(it.einheit) : ''} (${esc(it.periode)})</p>${it.quelle ? `<span class="src">${esc(it.quelle)}${it.url ? ` · <a href="${esc(it.url)}" target="_blank" rel="noopener">Quelle</a>` : ''}</span>` : ''}</div></li>`).join('')}</ul>`;
+    }
+    h += `</li>`;
+  }
+  h += `</ul></section>`;
+  return h;
+}
+function costCard(mix) {
+  const c = mix.cost;
+  if (!c || !c.mix) return '';
+  const a = c.assumptions;
+  const d = c.mix.drag;
+  const rows = (c.rows || []).map(r => `<tr>
+    <td>${esc(r.ticker)}<br><span class="muted small">${esc(r.name)}</span></td>
+    <td class="r">${fmtNum(r.ter, 2)} %</td>
+    <td class="r">${fmtNum(r.spreadPct, 2)} %</td>
+    <td class="r">${r.fxPct ? fmtNum(r.fxPct, 2) + ' %' : '–'}</td>
+    <td class="r">${fmtNum(r.oneWayPct, 2)} %</td>
+    <td class="r">${r.drag ? fmtCHF(r.drag.dragChf) : '–'}</td>
+  </tr>`).join('');
+  return `<section class="card cost-card"><h2>Was die Kosten über 20 Jahre fressen</h2>
+    <p>TER der Fonds plus geschätzte Handelskosten bei Saxo CH (Kommission, gesetzliche Umsatzabgabe, Devisenmarge, angenommener Spread). Die Ordergrösse ist ein Kauf für das ganze Vermögen, anteilig auf die Linien (kein voller Betrag je ETF). Der 20-Jahres-Effekt gilt für den aktuellen Aktien-Betrag bei einer Modellrendite von ${fmtNum(c.mix.expected, 1)} % p.a. vor Kosten – eine Rechenhilfe, keine Prognose.</p>
+    <p class="cost-sum">Gewichtete TER <b>${fmtNum(c.mix.weightedTer, 2)} % p.a.</b> · über ${a.horizonYears} Jahre etwa <b>${fmtCHF(d.dragChf)}</b> weniger Endwert als ohne diese Kosten (${fmtNum(d.dragPctOfGross, 1)} % des Endwerts ohne Kosten).</p>
+    <div class="cost-inputs">
+      <label>Ordergrösse CHF <input type="number" min="500" step="500" value="${a.orderChf}" data-action="genius-cost" data-field="orderChf"></label>
+      <label>Käufe pro Jahr <input type="number" min="0" max="24" step="1" value="${a.purchasesPerYear}" data-action="genius-cost" data-field="purchasesPerYear"></label>
+      <label>Spread je Seite % <input type="number" min="0" max="1" step="0.01" value="${a.spreadOneWayPct}" data-action="genius-cost" data-field="spreadOneWayPct"></label>
+      <label class="check"><input type="checkbox" data-action="genius-cost" data-field="autoInvest" ${a.autoInvest ? 'checked' : ''}> AutoInvest (Kommission 0, Annahme)</label>
+    </div>
+    <div class="tablewrap"><table class="etf-mix"><thead><tr><th>Linie</th><th class="r">TER</th><th class="r">Spread*</th><th class="r">Devisen</th><th class="r">Einweg Kauf</th><th class="r">${a.horizonYears} J. Drag</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted small">*Spread ist eine Annahme (Standard ${fmtNum(G.defaultCostAssumptions().spreadOneWayPct, 2)} %), nicht an der SIX gemessen. Kommission Classic ${fmtNum(a.saxoCommissionPct, 2)} %, min. ${fmtCHF(a.saxoCommissionMinChf)}, Devisen ${fmtNum(a.saxoFxPct, 2)} % nur bei Nicht-CHF-Linie. Umsatzabgabe 0.075 % (CH-Domizil) bzw. 0.15 % (ausländisch), gesetzlich. ${esc(c.quellen.commission || '')} ${esc(c.quellen.fx || '')}</p>
+  </section>`;
 }
 
 function shortEtf(e) { return String(e.name || '').replace(/\s+UCITS ETF.*$/, '').replace(/\s+ETF.*$/, ' ETF'); }

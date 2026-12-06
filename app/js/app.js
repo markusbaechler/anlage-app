@@ -7,9 +7,15 @@ import * as D from './delight.js';
 import * as Ideas from './ideas.js';
 import * as G from './genius.js';
 import * as GU from './genius-ui.js';
+import { APP_VERSION, versionText } from './version.js';
 
 const { fmtCHF, fmtPct, fmtNum, fmtDate, parseNum, LABEL } = C;
 let state = load();
+const mig = G.migrateGeniusState(state.geniusPrefs);
+state.geniusPrefs = mig.prefs;
+let geniusMigrationNotes = mig.notes || [];
+if (mig.changed) { try { save(state); } catch (e) { console.warn(e); } }
+let costAssumptions = null;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date().toISOString().slice(0, 10);
@@ -63,6 +69,7 @@ function isEmpty() { return !state.positions.length && !(state.liquiditaet > 0);
 
 // ---------- Rendering ----------
 function render() {
+  paintVersion();
   const v = currentView();
   const navOn = (id) => v === id || (id === 'lage' && v === 'genius');
   const nav = VIEWS.map(x => `<a href="#${x.id}" class="${navOn(x.id) ? 'active' : ''}" ${navOn(x.id) ? 'aria-current="page"' : ''}><span class="ni">${NAV_ICONS[x.id] || x.icon}</span><span class="nl">${x.label}</span><span class="ns">${x.short}</span></a>`).join('');
@@ -73,7 +80,7 @@ function render() {
   $('#main').innerHTML = fn();
   const path = hashPath();
   let title = (VIEWS.find(x => x.id === v)?.label || 'Einstellungen');
-  if (v === 'genius') title = 'Portfolio Genius';
+  if (v === 'genius') title = 'Fundament-Genius';
   if (v === 'themen' && path.themeId) {
     const th = Ideas.findTheme(ideasData, path.themeId);
     const idea = path.ideaId && Ideas.findIdea(th, path.ideaId);
@@ -184,11 +191,12 @@ function currentMix() {
   const lage = lageData;
   const cap = geniusCapital();
   const basisShare = (state.settings.targets && state.settings.targets.basis && state.settings.targets.basis.target) || 50;
-  const mix = G.composeMix(prefs, lage, etfUniversum, { capital: cap, basisShare, annahmen: blAnnahmen });
+  const mix = G.composeMix(prefs, lage, etfUniversum, { capital: cap, basisShare, annahmen: blAnnahmen, fundament: fundamentData, costAssumptions });
+  mix.migrationNotes = geniusMigrationNotes;
   const baseline = G.baselineWorld(etfUniversum, prefs, cap, basisShare);
   return { mix, baseline, prefs };
 }
-function vLage() { return GU.lagePage(lageData, !!state.geniusComplete); }
+function vLage() { return GU.lagePage(lageData, !!state.geniusComplete, fundamentData); }
 function vGenius() {
   const path = hashPath();
   const sub = path.themeId; // fragen | mix | undefined
@@ -200,7 +208,7 @@ function vGenius() {
   }
   const { mix, baseline } = currentMix();
   const reveal = vGenius._reveal; vGenius._reveal = false;
-  return GU.mixPage(mix, baseline, { reveal });
+  return GU.mixPage(mix, baseline, { reveal, migrationNotes: geniusMigrationNotes });
 }
 function adoptGeniusMix() {
   const { mix } = currentMix();
@@ -214,6 +222,20 @@ function adoptGeniusMix() {
   }
   state.settings.basisMix = G.toBasisMix(mix);
   if (mix.prefs && mix.prefs.chAnteil != null) state.settings.limits.chShare = mix.prefs.chAnteil;
+  const sl = mix.sleeves;
+  if (sl && state.settings.targets) {
+    state.settings.targets.basis.target = sl.basis;
+    state.settings.targets.gold.target = sl.goldSoll != null ? sl.goldSoll : sl.gold;
+    state.settings.targets.liq.target = 30 - (state.settings.targets.gold.target || 0);
+    state.settings.targets.ideen.target = sl.ideen;
+  }
+  if (mix.goldEtf) {
+    const rec = G.asAppEtf(mix.goldEtf);
+    rec.rolle = 'gold';
+    const i = state.settings.etfs.findIndex(e => e.key === rec.key || e.isin === rec.isin || e.rolle === 'gold');
+    if (i >= 0) state.settings.etfs[i] = { ...state.settings.etfs[i], ...rec, rolle: 'gold' };
+    else state.settings.etfs.push(rec);
+  }
   if (state.plan && state.plan.tranches) {
     const E = etfSet();
     for (const t of state.plan.tranches) {
@@ -255,7 +277,7 @@ function vAufbau() {
   if (state.settings.basisMix && state.settings.basisMix.length) {
     h += `<div class="card note">Der <a href="#genius/mix">Portfolio-Genius-Mix</a> ist als Basisplan aktiv (${state.settings.basisMix.length} ETFs). Gold und geparkte Ideen bleiben eigene Linien.</div>`;
   } else {
-    h += `<p class="muted">Den Kern des Basisplans kann der <a href="#genius">Portfolio Genius</a> aus deinen Präferenzen und dem Lagebild vorschlagen.</p>`;
+    h += `<p class="muted">Den Kern des Basisplans kann der <a href="#genius">Fundament-Genius</a> aus deinen Präferenzen, dem Lagebild und den Langfrist-Annahmen vorschlagen.</p>`;
   }
 
   if (!p) {
@@ -602,7 +624,8 @@ function vSettings() {
     <div class="btns"><button class="btn" data-action="backup-export">Sicherung exportieren (JSON)</button><label class="btn">Sicherung importieren<input type="file" id="backupFile" accept=".json,application/json" hidden></label></div>
     <div class="btns"><button class="btn ghost" data-action="demo-load">Beispieldaten laden</button>${state.demo ? '<button class="btn ghost" data-action="demo-clear">Beispieldaten entfernen</button>' : ''}<button class="btn ghost danger" data-action="wipe">Alle Daten löschen</button></div>
     <p class="muted small">Kurse: werden von Hand eingetragen (Portfolio und Aufbauplan). Ein kostenloser, zuverlässiger Kursdienst ohne Schlüssel, der direkt aus dem Browser abrufbar ist, existiert derzeit nicht; ein Anbieter wird in einer nächsten Etappe angebunden. Wechselkurse: frankfurter.dev.</p>
-    <p class="muted small">Zuletzt gespeichert: ${state.updated ? new Date(state.updated).toLocaleString('de-CH') : '–'}</p></section>`;
+    <p class="muted small">Zuletzt gespeichert: ${state.updated ? new Date(state.updated).toLocaleString('de-CH') : '–'}</p>
+    <p class="muted small">App-Version: <b>${esc(versionText())}</b>. Wenn hier eine ältere Nummer steht als auf GitHub Pages, einmal neu laden – es erscheint auch ein Banner, sobald eine neue Version bereitliegt.</p></section>`;
   return h;
 }
 function saveSettings(form) {
@@ -666,7 +689,9 @@ document.addEventListener('click', async ev => {
     'genius-answer': () => {
       const qid = el.dataset.qid, val = el.dataset.value;
       const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
-      p[qid] = qid === 'chAnteil' ? Number(val) : val;
+      if (qid === 'chAnteil' || qid === 'goldAnteil') p[qid] = Number(val);
+      else if (qid === 'rohstoffe') p[qid] = val === 'ja' || val === 'true';
+      else p[qid] = val;
       state.geniusPrefs = p;
       const idx = G.QUESTIONS.findIndex(q => q.id === qid);
       save(state);
@@ -683,6 +708,13 @@ document.addEventListener('click', async ev => {
       state.geniusPrefs = p; persist();
     },
     'genius-adopt': () => adoptGeniusMix(),
+    'genius-reset-overrides': () => {
+      const p = G.resetOverrides(state.geniusPrefs || G.DEFAULT_PREFS);
+      state.geniusPrefs = p;
+      geniusMigrationNotes = [];
+      persist();
+      toast('Manuelle Gewichte gelöst. Die Sichten gelten wieder.');
+    },
     'star': () => {
       const key = el.dataset.key; if (!key) return;
       const list = Array.isArray(state.watchlist) ? state.watchlist : (state.watchlist = []);
@@ -745,6 +777,16 @@ document.addEventListener('change', ev => {
     }
     state.geniusPrefs = p; persist();
   }
+  else if (a === 'genius-cost') {
+    const field = el.dataset.field;
+    costAssumptions = { ...(costAssumptions || G.defaultCostAssumptions(fundamentData)) };
+    if (el.type === 'checkbox') costAssumptions[field] = el.checked;
+    else {
+      const n = Number(el.value);
+      if (Number.isFinite(n)) costAssumptions[field] = n;
+    }
+    render();
+  }
   else if (el.id === 'lageFile') {
     const f = el.files && el.files[0]; if (!f) return;
     const r = new FileReader();
@@ -776,7 +818,7 @@ window.addEventListener('hashchange', () => { render.enter = true; render(); win
 window.addEventListener('storage', e => { if (e.key === 'anlage-app-v1') { state = load(); render(); } });
 
 let ideasData = D.DEFAULT_IDEAS, bundledIdeas = D.DEFAULT_IDEAS;
-let lageData = null, bundledLage = null, etfUniversum = [], blAnnahmen = null;
+let lageData = null, bundledLage = null, etfUniversum = [], blAnnahmen = null, fundamentData = null;
 async function fetchJson(rel) {
   const r = await fetch(new URL(rel, document.baseURI));
   if (!r.ok) throw new Error(rel + ' ' + r.status);
@@ -790,15 +832,47 @@ Promise.all([
   fetchJson('data/lagebild-2026-12.json').then(G.normalizeLagebild),
   fetchJson('data/etf-universum.json').then(u => u.etfs || []),
   fetchJson('data/bl-annahmen-2026-12.json').catch(() => null),
-]).then(([lage, etfs, ann]) => {
-  bundledLage = lage; etfUniversum = etfs; blAnnahmen = ann;
+  fetchJson('data/fundament-2026-12.json').catch(() => null),
+]).then(([lage, etfs, ann, fund]) => {
+  bundledLage = lage; etfUniversum = etfs; blAnnahmen = ann; fundamentData = fund;
   if (state.lagebild) { try { lageData = G.normalizeLagebild(state.lagebild); } catch { lageData = lage; } }
   else lageData = lage;
   if (['start','lage','genius','aufbau'].includes(currentView())) render();
 }).catch(e => console.warn(e));
 if (state.ideas) ideasData = D.normalizeIdeas(state.ideas);
 if (!state.geniusPrefs) state.geniusPrefs = G.DEFAULT_PREFS;
+function paintVersion() {
+  document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = versionText(); });
+}
+function showUpdateBanner() {
+  if (document.getElementById('swBanner')) return;
+  const d = document.createElement('div');
+  d.id = 'swBanner';
+  d.className = 'sw-banner';
+  d.setAttribute('role', 'status');
+  d.innerHTML = `<p>Neue Version verfügbar. Bitte neu laden, damit der Fundament-Genius und die Gewichte aktuell sind.</p><button type="button" class="btn primary" id="swReload">Neu laden</button>`;
+  document.body.appendChild(d);
+  d.querySelector('#swReload').addEventListener('click', () => location.reload());
+}
+function setupUpdates() {
+  paintVersion();
+  fetch(new URL('version.json', document.baseURI), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
+    if (v && String(v.version) !== String(APP_VERSION)) showUpdateBanner();
+  }).catch(() => {});
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: new URL('./', document.baseURI).pathname }).then(reg => {
+    if (reg.waiting) showUpdateBanner();
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      if (!w) return;
+      w.addEventListener('statechange', () => {
+        if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner();
+      });
+    });
+    try { reg.update(); } catch (e) { /* ignore */ }
+  }).catch(() => {});
+}
 // Wechselkurse beim Start automatisch holen, wenn älter als 1 Tag
 if (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 1) fxRefresh(true).catch(() => {});
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: new URL('./', document.baseURI).pathname }).catch(() => {});
+setupUpdates();
 window.__app = { get state() { return state; }, C };
