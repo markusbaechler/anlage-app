@@ -42,6 +42,7 @@ from lib import (  # noqa: E402
     today,
     write_json,
     yahoo_chart,
+    yahoo_chart_with_retries,
     yahoo_quote_summary,
 )
 
@@ -106,23 +107,22 @@ def main() -> int:
     failed = []
     for i, row in enumerate(universe, 1):
         t = row["yahooTicker"]
-        print(f"[{i}/{len(universe)}] {t}")
-        chart = yahoo_chart(t)
-        if not chart and t.endswith(".SW"):
-            time.sleep(args.sleep)
-            chart = yahoo_chart(t[:-3] + ".SW")
-        if not chart:
-            failed.append({"yahooTicker": t, "isin": row.get("isin"), "name": row.get("name"), "grund": "keine Yahoo-Antwort"})
+        print(f"[{i}/{len(universe)}] {t}", flush=True)
+        parsed, resolved = yahoo_chart_with_retries(row)
+        if not parsed:
+            failed.append({"yahooTicker": t, "isin": row.get("isin"), "name": row.get("name"), "grund": "keine Yahoo-Antwort (inkl. Suffix-Varianten)"})
             time.sleep(args.sleep)
             continue
-        parsed = parse_chart(t, chart)
+        if resolved and resolved != t:
+            print(f"  resolved {t} -> {resolved}", flush=True)
         fund = {}
         if row.get("kind") in ("idea",):  # Fundamentals nur wo Thesen geprüft werden
             time.sleep(args.sleep)
-            fund = parse_fundamentals(yahoo_quote_summary(t))
+            fund = parse_fundamentals(yahoo_quote_summary(resolved or t))
         rec = {
             **{k: row[k] for k in ("isin", "name", "kind", "ideaId", "themeId", "ticker", "exitCriterion", "currency") if k in row and row[k] is not None},
             **parsed,
+            "requestedTicker": t,
             "fundamentals": fund,
             "quelle": QUELLE,
         }

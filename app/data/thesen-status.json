@@ -2,7 +2,7 @@
   "schema": "anlage-app-thesen-status",
   "version": 1,
   "stand": "2026-12-07",
-  "fetchedAt": "2026-12-07T00:07:43+01:00",
+  "fetchedAt": "2026-12-07T00:15:01+01:00",
   "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
   "disclaimer": "Nur maschinell prüfbare Teile eines Ausstiegskriteriums werden automatisch bewertet (z. B. eine numerische Margen-Schwelle, ein 52-Wochen-Drawdown, ein Zielpreisschnitt). Qualitative Bedingungen bleiben «manuell prüfen». Keine Anlageberatung.",
   "ideas": [
@@ -41,6 +41,11 @@
           "stand": "2026-12-07",
           "level": "gelb",
           "kurz": "Kurs steht -47 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "gelb",
+          "kurz": "Kurs steht -47 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -70,6 +75,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -107,6 +117,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -136,6 +151,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -173,6 +193,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -202,6 +227,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -239,6 +269,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -268,6 +303,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -305,6 +345,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -334,6 +379,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -371,6 +421,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -404,6 +459,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -433,6 +493,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -475,6 +540,11 @@
           "stand": "2026-12-07",
           "level": "gelb",
           "kurz": "Kurs steht -42 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "gelb",
+          "kurz": "Kurs steht -42 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -513,6 +583,11 @@
           "stand": "2026-12-07",
           "level": "gelb",
           "kurz": "Kurs steht -55 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "gelb",
+          "kurz": "Kurs steht -55 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -546,6 +621,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -575,6 +655,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -617,6 +702,11 @@
           "stand": "2026-12-07",
           "level": "gelb",
           "kurz": "Kurs steht -51 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "gelb",
+          "kurz": "Kurs steht -51 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -655,6 +745,11 @@
           "stand": "2026-12-07",
           "level": "gelb",
           "kurz": "Kurs steht -37 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "gelb",
+          "kurz": "Kurs steht -37 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -684,6 +779,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -721,6 +821,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -750,6 +855,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -792,6 +902,11 @@
           "stand": "2026-12-07",
           "level": "gelb",
           "kurz": "Kurs steht -54 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "gelb",
+          "kurz": "Kurs steht -54 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -830,6 +945,11 @@
           "stand": "2026-12-07",
           "level": "gelb",
           "kurz": "Kurs steht -38 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "gelb",
+          "kurz": "Kurs steht -38 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -859,6 +979,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -896,6 +1021,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -925,6 +1055,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -962,6 +1097,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -995,6 +1135,11 @@
           "stand": "2026-12-07",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -1024,6 +1169,11 @@
         }
       ],
       "historieAmpel": [
+        {
+          "stand": "2026-12-07",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
         {
           "stand": "2026-12-07",
           "level": "grau",
@@ -1066,304 +1216,14 @@
           "stand": "2026-12-07",
           "level": "gelb",
           "kurz": "Kurs steht -50 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-07",
+          "level": "gelb",
+          "kurz": "Kurs steht -50 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     }
   ],
-  "failed": [
-    {
-      "yahooTicker": "KAP",
-      "isin": "US63253R2013",
-      "name": "National Atomic Company Kazatomprom JSC",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "1963",
-      "isin": "JP3667600005",
-      "name": "JGC Holdings Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "BCHN",
-      "isin": "CH0025536027",
-      "name": "Burckhardt Compression Holding AG",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "5631",
-      "isin": "JP3721400004",
-      "name": "The Japan Steel Works, Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "4578",
-      "isin": "JP3188220002",
-      "name": "Otsuka Holdings Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "4568",
-      "isin": "JP3475350009",
-      "name": "Daiichi Sankyo Company, Limited",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "4519",
-      "isin": "JP3519400000",
-      "name": "Chugai Pharmaceutical Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "NOVN",
-      "isin": "CH0012005267",
-      "name": "Novartis AG",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "SFZN",
-      "isin": "CH1429326825",
-      "name": "Siegfried Holding AG",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "4502",
-      "isin": "JP3463000004",
-      "name": "Takeda Pharmaceutical Company Limited",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "OXIG",
-      "isin": "GB0006650450",
-      "name": "Oxford Instruments plc",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6965",
-      "isin": "JP3771800004",
-      "name": "Hamamatsu Photonics K.K.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6702",
-      "isin": "JP3818000006",
-      "name": "Fujitsu Limited",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6701",
-      "isin": "JP3733000008",
-      "name": "NEC Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "4021",
-      "isin": "JP3670800006",
-      "name": "Nissan Chemical Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "MOWI",
-      "isin": "NO0003054108",
-      "name": "Mowi ASA",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6326",
-      "isin": "JP3266400005",
-      "name": "Kubota Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6368",
-      "isin": "JP3201600008",
-      "name": "Organo Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6370",
-      "isin": "JP3270000007",
-      "name": "Kurita Water Industries Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "VIE",
-      "isin": "FR0000124141",
-      "name": "Veolia Environnement SA",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "GEBN",
-      "isin": "CH0030170408",
-      "name": "Geberit AG",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6273",
-      "isin": "JP3162600005",
-      "name": "SMC Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6383",
-      "isin": "JP3497400006",
-      "name": "Daifuku Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6954",
-      "isin": "JP3802400006",
-      "name": "Fanuc Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6268",
-      "isin": "JP3651210001",
-      "name": "Nabtesco Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6481",
-      "isin": "JP3539250005",
-      "name": "THK Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "ABBN",
-      "isin": "CH0012221716",
-      "name": "ABB Ltd",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6645",
-      "isin": "JP3197800000",
-      "name": "OMRON Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "4063",
-      "isin": "JP3371200001",
-      "name": "Shin-Etsu Chemical Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6861",
-      "isin": "JP3236200006",
-      "name": "Keyence Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "PGHN",
-      "isin": "CH0024608827",
-      "name": "Partners Group Holding AG",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "7741",
-      "isin": "JP3837800006",
-      "name": "HOYA Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "SIKA",
-      "isin": "CH0418792922",
-      "name": "Sika AG",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "NESN",
-      "isin": "CH0038863350",
-      "name": "Nestlé S.A.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6504",
-      "isin": "JP3820000002",
-      "name": "Fuji Electric Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "5802",
-      "isin": "JP3407400005",
-      "name": "Sumitomo Electric Industries, Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6508",
-      "isin": "JP3919800007",
-      "name": "Meidensha Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "5801",
-      "isin": "JP3827200001",
-      "name": "Furukawa Electric Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6622",
-      "isin": "JP3497800007",
-      "name": "DAIHEN Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "6501",
-      "isin": "JP3788600009",
-      "name": "Hitachi, Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "BSLN",
-      "isin": "CH0011432447",
-      "name": "Basilea Pharmaceutica AG",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "4507",
-      "isin": "JP3347200002",
-      "name": "Shionogi & Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "2413",
-      "isin": "JP3435750009",
-      "name": "M3, Inc.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "4543",
-      "isin": "JP3546800008",
-      "name": "Terumo Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "7733",
-      "isin": "JP3201200007",
-      "name": "Olympus Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "STMN",
-      "isin": "CH1175448666",
-      "name": "Straumann Holding AG",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "5711",
-      "isin": "JP3903000002",
-      "name": "Mitsubishi Materials Corporation",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "5713",
-      "isin": "JP3402600005",
-      "name": "Sumitomo Metal Mining Co., Ltd.",
-      "grund": "keine Yahoo-Antwort"
-    },
-    {
-      "yahooTicker": "GLEN",
-      "isin": "JE00B4T3BW64",
-      "name": "Glencore plc",
-      "grund": "keine Yahoo-Antwort"
-    }
-  ]
+  "failed": []
 }

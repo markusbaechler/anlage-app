@@ -12,6 +12,8 @@ import * as A from './analyse.js';
 import * as AU from './analyse-ui.js';
 import * as Kurse from './kurse.js';
 import * as DBX from './dropbox-sync.js';
+import * as Ent from './entdecken.js';
+import * as EntUI from './entdecken-ui.js';
 
 const { fmtCHF, fmtPct, fmtNum, fmtDate, parseNum, LABEL } = C;
 let state = load();
@@ -38,6 +40,7 @@ const VIEWS = [
   { id: 'portfolio', label: 'Portfolio', short: 'Portfolio', icon: '◔' },
   { id: 'rebalancing', label: 'Rebalancing', short: 'Rebal.', icon: '⇄' },
   { id: 'themen', label: 'Themen & Ideen', short: 'Ideen', icon: '✦' },
+  { id: 'entdecken', label: 'Entdecken', short: 'Entd.', icon: '✧' },
   { id: 'lage', label: 'Lage', short: 'Lage', icon: '☁' },
   // Genius hängt unter Lage (#genius), ohne extra Tab.
   { id: 'analyse', label: 'Analyse', short: 'Analyse', icon: '◎' },
@@ -48,6 +51,7 @@ const NAV_ICONS = {
   portfolio: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V8h4v10M10 18V5h4v13M16 18v-7h4v7"/></svg>`,
   rebalancing: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>`,
   themen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9l5.5.5L15.5 13l1.5 5.5L12 16l-5 2.5L8.5 13 4.5 9.5 10 9z"/></svg>`,
+  entdecken: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/><path d="M11 8.5v5M8.5 11h5"/></svg>`,
   lage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16a5 5 0 0 1 1-9 6 6 0 0 1 11 2h1a4 4 0 0 1 0 8H7"/></svg>`,
   analyse: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10l4 2 4-6 4 4 4-8v17"/><path d="M4 19h16"/></svg>`
 };
@@ -78,7 +82,7 @@ function analyseCtx() {
   return {
     state, status: status(), path: hashPath(), today: today(),
     lookCatalog, stressBundle, kurse: kurseData, thesenStatus, monatsbrief,
-    blAnnahmen, ideas: ideasData, costAssumptions, universum: etfUniversum,
+    blAnnahmen, ideas: ideasData, entdecken: entdeckenData, costAssumptions, universum: etfUniversum,
   };
 }
 function steuerAmpel() {
@@ -98,9 +102,10 @@ function render() {
   $('#nav').innerHTML = nav;
   $('#settingsLink').classList.toggle('active', v === 'einstellungen');
   $('#demoBanner').hidden = !state.demo;
-  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, lage: vLage, genius: vGenius, analyse: () => AU.page(analyseCtx()), einstellungen: vSettings }[v] || vStart;
+  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, entdecken: vEntdecken, lage: vLage, genius: vGenius, analyse: () => AU.page(analyseCtx()), einstellungen: vSettings }[v] || vStart;
   $('#main').innerHTML = fn();
   if (v === 'analyse') AU.bind(analyseCtx());
+  if (v === 'entdecken') EntUI.bind($('#main'));
   const path = hashPath();
   let title = (VIEWS.find(x => x.id === v)?.label || 'Einstellungen');
   if (v === 'genius') title = 'Fundament-Genius';
@@ -112,6 +117,13 @@ function render() {
     const th = Ideas.findTheme(ideasData, path.themeId);
     const idea = path.ideaId && Ideas.findIdea(th, path.ideaId);
     title = (idea ? (idea.kurzname || idea.name) : (th ? th.name.split(' (')[0] : title)) + ' · Themen';
+  }
+  if (v === 'entdecken') {
+    const th = entdeckenData && Ent.findTheme(entdeckenData, path.themeId);
+    const st = th && path.ideaId && Ent.findStock(th, path.ideaId);
+    if (st) title = (st.name || st.yahooSymbol) + ' · Entdecken';
+    else if (th) title = th.name.split(' (')[0] + ' · Entdecken';
+    else title = 'Entdecken';
   }
   document.title = title + ' · Anlage-App';
   const mainEl = $('#main');
@@ -138,6 +150,7 @@ function vStart() {
       <div class="btns"><a class="btn primary" href="#aufbau">Aufbauplan erstellen</a><a class="btn" href="#portfolio">Bestehende Positionen erfassen</a><button class="btn ghost" data-action="demo-load">Beispieldaten laden</button></div></div>`;
     h += GU.geniusTeaser(!!state.geniusComplete);
     h += D.ideasTeaser(ideasData);
+    h += EntUI.teaser(entdeckenData);
     return h;
   }
   const worst = ['rot', 'gelb', 'gruen'].find(l => [aA, aL, aR].includes(l)) || 'grau';
@@ -182,6 +195,7 @@ function vStart() {
   h += `<section class="grid4">${cards.map(([t, l, s, href]) => `<a class="card ampelcard" href="${href}">${ampel(l)}<div><h3>${t}</h3><p>${s}</p></div></a>`).join('')}</section>`;
   h += GU.geniusTeaser(!!state.geniusComplete);
   h += D.ideasTeaser(ideasData);
+  h += EntUI.teaser(entdeckenData);
   h += fach(fachTable(st) + `<h4>Risiko-Faustrechnung</h4><p class="mono">Verlust = (Basisplan + Eigene Ideen) × ${state.settings.limits.stressEquity} % + Gold × ${state.settings.limits.stressGold} %<br>= (${fmtCHF(st.by.basis + st.by.ideen)}) × ${state.settings.limits.stressEquity} % + ${fmtCHF(st.by.gold)} × ${state.settings.limits.stressGold} % = ${fmtCHF(st.risk.lossCHF || 0)} = ${fmtPct(st.risk.loss)}</p><p class="muted">Ampel: grün bis ${state.settings.limits.lossTolerance} %, gelb bis ${state.settings.limits.lossTolerance - 5} %, sonst rot. Faustregel. Historische Analogien und Modell-VaR liegen unter <a href="#analyse/risiko">Analyse → Risiko</a>. Liquidität gilt hier als verlustfrei.</p>`);
   return h;
 }
@@ -200,16 +214,21 @@ function vThemen() {
   const { themeId, ideaId } = hashPath();
   const data = ideasData || Ideas.DEFAULT_IDEAS;
   const watched = watchedSet();
+  let html;
   if (themeId && ideaId) {
     const th = Ideas.findTheme(data, themeId);
     const idea = Ideas.findIdea(th, ideaId);
-    return Ideas.ideaPage(data, th, idea, watched, data.helusPharma);
-  }
-  if (themeId) {
+    html = Ideas.ideaPage(data, th, idea, watched, data.helusPharma);
+  } else if (themeId) {
     const th = Ideas.findTheme(data, themeId);
-    return Ideas.themePage(data, th, watched);
+    html = Ideas.themePage(data, th, watched);
+  } else {
+    html = Ideas.themesOverview(data, watched);
   }
-  return Ideas.themesOverview(data, watched);
+  return html.replace(/<\/h1>/, `</h1>${EntUI.subnav('themen')}`);
+}
+function vEntdecken() {
+  return EntUI.page({ entdecken: entdeckenData, path: hashPath(), watched: watchedSet(), state });
 }
 
 
@@ -674,6 +693,9 @@ function vSettings() {
   h += `<section class="card"><h2>Ideen-JSON</h2><p class="muted">Monatliche Forschungsdatei laden (Schema mit <code>themes</code>, Steckbriefen und <code>topPicks</code>, oder das kompakte App-Format mit <code>themen</code> und <code>ideeDesMonats</code>). Eine neue Datei ersetzt die angezeigten Ideen, nicht dein Depot.</p>
     <div class="btns"><label class="btn">Ideen-JSON importieren<input type="file" id="ideasFile" accept=".json,application/json" hidden></label>${state.ideas ? '<button class="btn ghost" type="button" data-action="ideas-reset">Mitgelieferte Vorschau verwenden</button>' : ''}</div>
     <p class="muted small">${state.ideas ? 'Eigene Datei aktiv.' : 'Mitgelieferte Vorschau (data/ideas.json) ist aktiv.'}</p></section>`;
+  h += `<section class="card"><h2>Entdecken-JSON</h2><p class="muted">Monatliche Entdecken-Datei (Schema mit <code>themes</code>, Top 10, Scores, Über-/Unterbewertung). Ersetzt nur die angezeigten Titel, nicht dein Depot.</p>
+    <div class="btns"><label class="btn">Entdecken-JSON importieren<input type="file" id="entdeckenFile" accept=".json,application/json" hidden></label>${state.entdecken ? '<button class="btn ghost" type="button" data-action="entdecken-reset">Mitgelieferte Datei verwenden</button>' : ''}</div>
+    <p class="muted small">${state.entdecken ? 'Eigene Datei aktiv.' : 'Mitgelieferte Datei (data/entdecken-2026-12.json) ist aktiv.'}</p></section>`;
   h += `<section class="card"><h2>Dropbox-Sync (Vorbereitung)</h2>
     <p class="muted">${esc(DBX.statusLabel(state))} Persönliche Depotdaten liegen nie im Git-Repository, nur in diesem Browser oder — nach deiner Auslösung — in deinem Dropbox-App-Ordner.</p>
     <form id="dropboxForm" class="inline"><label>Dropbox-App-Key (PKCE)<input name="appKey" value="${esc(state.dropbox?.appKey || '')}" autocomplete="off" placeholder="noch leer"></label><button class="btn" type="submit">Key speichern</button></form>
@@ -734,12 +756,15 @@ function saveJournal(form) {
     review6: null, review12: null, closed: false,
   };
   if (typ === 'kauf' && !entry.preMortem) return toast('Das Pre-Mortem ist Pflicht — warum wäre die Wette in zwei Jahren gescheitert?');
+  const linked = ideaFromKey(entry.ideaId);
+  if (linked?.yahooTicker) entry.yahooTicker = linked.yahooTicker;
+  if (linked?.ticker && !entry.ticker) entry.ticker = linked.ticker;
   if (!state.journal) state.journal = { entries: [] };
   state.journal.entries.push(entry);
   if (typ === 'nein') {
-    const idea = AU.findIdeaFromKey(ideasData, entry.ideaId);
+    const idea = ideaFromKey(entry.ideaId);
     (state.rejectedIdeas || (state.rejectedIdeas = [])).push({
-      ideaId: entry.ideaId, date: entry.date, name: entry.titel, ticker: entry.ticker || idea?.ticker, yahooTicker: idea?.yahooTicker, seen: entry.date, rejectedAt: entry.date,
+      ideaId: entry.ideaId, date: entry.date, name: entry.titel, ticker: entry.ticker || idea?.ticker, yahooTicker: idea?.yahooTicker || entry.ticker, seen: entry.date, rejectedAt: entry.date,
     });
   }
   closeDialog(); persist(); toast('Im Journal festgehalten.');
@@ -748,7 +773,7 @@ function bindJournalDialog() {
   const sel = document.querySelector('#jlForm [name=ideaId]');
   if (!sel) return;
   const paint = () => {
-    const idea = AU.findIdeaFromKey(ideasData, sel.value);
+    const idea = ideaFromKey(sel.value);
     const box = document.getElementById('advocatusBox');
     if (box) box.innerHTML = AU.advocatusHtml(idea, A.lookThroughPortfolio(status().positions, state.fx, lookCatalog));
     if (idea) {
@@ -848,6 +873,9 @@ document.addEventListener('click', async ev => {
       if (i >= 0) list.splice(i, 1); else list.push(key);
       persist(); toast(i >= 0 ? 'Von der Beobachtungsliste genommen.' : 'Auf die Beobachtungsliste gesetzt.');
     },
+    'ent-buy': () => openEntJournal('kauf', el.dataset.theme, el.dataset.symbol),
+    'ent-nein': () => openEntJournal('nein', el.dataset.theme, el.dataset.symbol),
+    'entdecken-reset': () => { state.entdecken = null; entdeckenData = bundledEntdecken; persist(); toast('Mitgelieferte Entdecken-Datei aktiv.'); },
   };
   if (map[a]) { ev.preventDefault(); await map[a](); }
 });
@@ -923,6 +951,10 @@ document.addEventListener('change', ev => {
     const file = el.files[0]; if (!file) return;
     file.text().then(t => { try { const d = D.normalizeIdeas(JSON.parse(t)); state.ideas = d; ideasData = d; persist(); toast('Ideen-JSON geladen.'); } catch (e) { toast(e.message || 'Datei ungültig.'); } });
   }
+  else if (el.id === 'entdeckenFile') {
+    const file = el.files[0]; if (!file) return;
+    file.text().then(txt => { try { const d = Ent.normalize(JSON.parse(txt)); state.entdecken = d; entdeckenData = d; persist(); toast('Entdecken-JSON geladen.'); } catch (e) { toast(e.message || 'Datei ungültig.'); } });
+  }
   else if (el.id === 'backupFile') {
     const file = el.files[0]; if (!file) return;
     file.text().then(t => { try { const s = validateBackup(JSON.parse(t)); if (confirm('Sicherung importieren? Die aktuellen Daten werden ersetzt.')) { state = s; persist(); toast('Sicherung importiert.'); } } catch (e) { toast(e.message || 'Datei ungültig.'); } });
@@ -973,6 +1005,40 @@ window.addEventListener('storage', e => { if (e.key === 'anlage-app-v1') { state
 
 let ideasData = D.DEFAULT_IDEAS, bundledIdeas = D.DEFAULT_IDEAS;
 let lageData = null, bundledLage = null, etfUniversum = [], blAnnahmen = null, fundamentData = null;
+let entdeckenData = null, bundledEntdecken = null;
+function ideaFromKey(key) {
+  if (!key) return null;
+  if (String(key).startsWith('entdecken/') && entdeckenData) {
+    const parts = String(key).split('/');
+    const th = Ent.findTheme(entdeckenData, parts[1]);
+    const st = Ent.findStock(th, decodeURIComponent(parts.slice(2).join('/')));
+    return st ? Ent.asIdea(st, th) : null;
+  }
+  return AU.findIdeaFromKey(ideasData, key);
+}
+function openEntJournal(typ, themeId, symbol) {
+  if (!entdeckenData) return toast('Entdecken-Datei ist noch nicht geladen.');
+  const { theme, stock } = EntUI.lookup(entdeckenData, themeId, symbol);
+  if (!stock) return toast('Titel nicht gefunden.');
+  const idea = Ent.asIdea(stock, theme);
+  const key = Ent.stockKey(themeId, stock);
+  openDialog(AU.journalDialog(typ, analyseCtx(), { titel: idea.name, isin: idea.isin || '', date: today() }));
+  const form = document.getElementById('jlForm');
+  if (form && !form.querySelector('[name=ticker]')) {
+    const hid = document.createElement('input');
+    hid.type = 'hidden'; hid.name = 'ticker'; hid.value = idea.yahooTicker || idea.ticker || '';
+    form.appendChild(hid);
+  }
+  const sel = form?.querySelector('[name=ideaId]');
+  if (sel) {
+    let opt = [...sel.options].find(o => o.value === key);
+    if (!opt) { opt = document.createElement('option'); opt.value = key; opt.textContent = `${idea.name} (Entdecken)`; sel.appendChild(opt); }
+    sel.value = key;
+  }
+  const tick = form?.querySelector('[name=ticker]');
+  if (tick && !tick.value) tick.value = idea.yahooTicker || idea.ticker || '';
+  bindJournalDialog();
+}
 async function fetchJson(rel) {
   const r = await fetch(new URL(rel, document.baseURI));
   if (!r.ok) throw new Error(rel + ' ' + r.status);
@@ -982,6 +1048,12 @@ D.applyTheme();
 render.enter = true;
 render();
 D.fetchBundledIdeas().then(d => { bundledIdeas = d; if (!state.ideas) { ideasData = d; if (currentView() === 'start' || currentView() === 'themen') render(); } }).catch(() => {});
+fetchJson('data/entdecken-2026-12.json').then(Ent.normalize).then(d => {
+  bundledEntdecken = d;
+  if (state.entdecken) { try { entdeckenData = Ent.normalize(state.entdecken); } catch { entdeckenData = d; } }
+  else entdeckenData = d;
+  if (['start', 'entdecken', 'themen'].includes(currentView())) render();
+}).catch(e => console.warn(e));
 Promise.all([
   fetchJson('data/lagebild-2026-12.json').then(G.normalizeLagebild),
   fetchJson('data/etf-universum.json').then(u => u.etfs || []),
@@ -1008,6 +1080,7 @@ if (new URLSearchParams(location.search).get('code') && state.dropbox?.appKey) {
   DBX.consumeRedirect(state.dropbox.appKey).then(() => { toast('Dropbox verbunden.'); render(); }).catch(e => toast(e.message || 'Dropbox-Anmeldung fehlgeschlagen.'));
 }
 if (state.ideas) ideasData = D.normalizeIdeas(state.ideas);
+if (state.entdecken) { try { entdeckenData = Ent.normalize(state.entdecken); } catch (e) { console.warn(e); } }
 if (!state.geniusPrefs) state.geniusPrefs = G.DEFAULT_PREFS;
 function paintVersion() {
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = versionText(); });
@@ -1043,4 +1116,4 @@ function setupUpdates() {
 // Wechselkurse beim Start automatisch holen, wenn älter als 1 Tag
 if (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 1) fxRefresh(true).catch(() => {});
 setupUpdates();
-window.__app = { get state() { return state; }, C, A, AU };
+window.__app = { get state() { return state; }, C, A, AU, Ent, EntUI };

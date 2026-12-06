@@ -9,6 +9,7 @@ Usage:
   python3 updater/monthly.py --lage pfad/lagebild-2026-12.json
   python3 updater/monthly.py --ideas pfad/ideas.json
   python3 updater/monthly.py --brief pfad/monatsbrief-2026-12.json
+  python3 updater/monthly.py --entdecken pfad/entdecken-2026-12.json
   python3 updater/monthly.py --push   # after a successful copy, commit public data files
 
 Without files, the script reports what is already in app/data/ and exits 0
@@ -81,7 +82,7 @@ def main() -> int:
     ap.add_argument("--lage", type=Path, help="Lagebild-JSON")
     ap.add_argument("--ideas", type=Path, help="Ideen- oder Recherche-JSON")
     ap.add_argument("--brief", type=Path, help="Monatsbrief-JSON (monatsbrief-YYYY-MM.json)")
-    ap.add_argument("--entdecken", type=Path, help="Entdecken-JSON (wird nur abgelegt, die App-UI kommt später)")
+    ap.add_argument("--entdecken", type=Path, help="Entdecken-JSON (nach app/data/ kopieren; die Entdecken-Ansicht lädt die Datei)")
     ap.add_argument("--push", action="store_true")
     args = ap.parse_args()
 
@@ -99,18 +100,19 @@ def main() -> int:
     if args.entdecken:
         name = args.entdecken.name if "entdecken" in args.entdecken.name else f"entdecken-{today()[:7]}.json"
         dest = APP_DATA / name
-        try:
-            load_json(args.entdecken)
-            copy2(args.entdecken, dest)
-            print(f"Entdecken: kopiert nach {dest.relative_to(ROOT)} (UI folgt später)")
-            copied = True
-        except Exception as e:
-            print("Entdecken: ungültiges JSON, nicht kopiert —", e)
-            ok = False
+        def validate_entdecken(obj):
+            if not isinstance(obj, dict):
+                return ["Entdecken-JSON ist kein Objekt"]
+            if not (obj.get("themes") or obj.get("themen")):
+                return ["weder themes noch themen"]
+            return []
+        ok_ent = publish(args.entdecken, dest, validate_entdecken, "Entdecken")
+        copied |= ok_ent
+        ok &= ok_ent
 
     if not any([args.lage, args.ideas, args.brief, args.entdecken]):
         print("Monatlicher Haken (kein Eingabefile). Bestand in app/data/:")
-        for pat in ("lagebild-*.json", "ideas.json", "monatsbrief-*.json", "kurse.json", "thesen-status.json"):
+        for pat in ("lagebild-*.json", "ideas.json", "entdecken-*.json", "monatsbrief-*.json", "kurse.json", "thesen-status.json"):
             hits = sorted(APP_DATA.glob(pat))
             print(f"  {pat}: {', '.join(p.name for p in hits) or '—'}")
         print("Recherche selbst wird monatlich eingespielt; dieses Skript prüft und veröffentlicht nur JSON.")

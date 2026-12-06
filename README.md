@@ -20,12 +20,12 @@ python3 -m http.server 18431
 # http://localhost:18431/app/  (oder einen Symlink anlage-app → app anlegen)
 ```
 
-- Rechentests: `node tests/calc.test.mjs` und `node tests/analyse.test.mjs`
+- Rechentests: `node tests/calc.test.mjs`, `node tests/analyse.test.mjs`, `node tests/entdecken.test.mjs`
 - Browser-Smoke-Test: `python3 tests/smoke.py http://localhost:18431/` (Playwright)
 
 Die App liegt in `app/`. GitHub Pages wird über GitHub Actions aus diesem Ordner veröffentlicht. Daten bleiben im Browser (localStorage); der Programmcode enthält keine persönlichen Daten.
 
-Module: `js/calc.js` (Rechnungen), `js/etfs.js` (ETF-Vorschläge), `js/csv.js` (CSV + Spaltenzuordnung), `js/store.js` (localStorage, Sicherung), `js/demo.js` (Beispieldaten), `js/analyse.js` / `js/analyse-ui.js` (Analyse), `js/kurse.js` (Kursdatei), `js/dropbox-sync.js` (Dropbox-PKCE), `js/app.js` (UI).
+Module: `js/calc.js` (Rechnungen), `js/etfs.js` (ETF-Vorschläge), `js/csv.js` (CSV + Spaltenzuordnung), `js/store.js` (localStorage, Sicherung), `js/demo.js` (Beispieldaten), `js/analyse.js` / `js/analyse-ui.js` (Analyse), `js/kurse.js` (Kursdatei), `js/dropbox-sync.js` (Dropbox-PKCE), `js/entdecken.js` / `js/entdecken-ui.js` (Entdecken), `js/app.js` (UI).
 
 ## Darstellung
 
@@ -95,7 +95,34 @@ python3 updater/weekly.py --push
 python3 updater/monthly.py --lage pfad/lagebild-YYYY-MM.json
 python3 updater/monthly.py --ideas pfad/ideas.json
 python3 updater/monthly.py --brief pfad/monatsbrief-YYYY-MM.json
+python3 updater/monthly.py --entdecken pfad/entdecken-YYYY-MM.json
 python3 updater/monthly.py --push
 ```
 
-Quelle der Kurse: inoffizielle Yahoo-Finance-API, oft verzögert, jeder Wert mit Zeitstempel. Einzelne Ticker, die nicht antworten, werden übersprungen (keine erfundenen Zahlen). Entdecken-JSON wird vom Updater mitabgefragt, sobald die Datei liegt; die Entdecken-Oberfläche kommt in einem späteren Schritt.
+Quelle der Kurse: inoffizielle Yahoo-Finance-API, oft verzögert, jeder Wert mit Zeitstempel. Einzelne Ticker, die nicht antworten, werden übersprungen (keine erfundenen Zahlen). Der wöchentliche Lauf fragt das ETF-Universum, die Ideen und alle Ticker der Entdecken-Datei ab; fehlende Börsen-Suffixe (.SW, .T, .L, .TO, .AX, …) werden wiederholt versucht.
+
+## Entdecken (v12)
+
+Der Tab **Entdecken** (kurz Entd.) zeigt je Thema die Top 10 der monatlichen Recherche mit Fundamentaldaten, Analystenmeinung (Konsens, Anzahl, Kursziel und Potenzial), Quelle und Datum. Unsichere oder nicht gegen den Geschäftsbericht gehaltene Zahlen tragen die Markierung «ungeprüft». Dazu kommen eine sortierbare Vergleichstabelle (auf dem Telefon seitlich wischbar, erste Spalte bleibt stehen), die dokumentierte Score-Zerlegung, eine begründete Top-3-Empfehlung mit Kategorie Kernposition oder Wette sowie die drei am stärksten über- und unterbewerteten Titel im Thema. Auf der Übersichtsseite stehen dieselben drei über- und unterbewerteten Titel über alle Themen hinweg.
+
+| Bereich | Tiefer Link |
+| --- | --- |
+| Übersicht | https://markusbaechler.github.io/anlage-app/#entdecken |
+| Energie | https://markusbaechler.github.io/anlage-app/#entdecken/energie |
+| Gesundheit | https://markusbaechler.github.io/anlage-app/#entdecken/gesundheit |
+| Quantencomputing | https://markusbaechler.github.io/anlage-app/#entdecken/quantencomputing |
+| Nahrung | https://markusbaechler.github.io/anlage-app/#entdecken/nahrung |
+| Wasser | https://markusbaechler.github.io/anlage-app/#entdecken/wasser |
+| Robotik | https://markusbaechler.github.io/anlage-app/#entdecken/robotik |
+| Qualität | https://markusbaechler.github.io/anlage-app/#entdecken/qualitaet |
+| Stromnetze | https://markusbaechler.github.io/anlage-app/#entdecken/stromnetze |
+| AMR | https://markusbaechler.github.io/anlage-app/#entdecken/amr |
+| Alterung | https://markusbaechler.github.io/anlage-app/#entdecken/alterung |
+| Kupfer | https://markusbaechler.github.io/anlage-app/#entdecken/kupfer |
+| Roche (Genussschein) | https://markusbaechler.github.io/anlage-app/#entdecken/qualitaet/ROP.SW |
+
+Der Stern setzt den Titel auf die Beobachtungsliste (`entdecken/{Thema}/{Yahoo-Symbol}`). «Kaufen erfassen» öffnet das Journal mit Advocatus Diaboli und Look-through-Prüfung (Durchblick); «Ablehnen» schreibt die Idee ins Scoreboard (`rejectedIdeas` mit Yahoo-Ticker). Titel mit Rüstungsnähe (BWXT, Teledyne, Japan Steel Works) werden nicht versteckt, sondern mit der Regel «Rüstung direkt: bewusst nicht» gekennzeichnet und sind keine Kaufempfehlung.
+
+Score-Gewichte (dokumentiert in der Fachansicht, Summe 100): Bewertung 25, Qualität 20, Wachstum 15, Bilanz 10, Momentum 10, Analysten 10, wenig Hype 10. Der Fehlbewertungs-Index und die Scores sind Modellzahlen aus der Recherche-Datei (Perzentile im Thema), keine Prognose. Quelle der Kennzahlen: Yahoo Finance (inoffiziell) und Rechnungen daraus, Stand in der Datei. Keine Anlageberatung.
+
+Datei: `app/data/entdecken-2026-12.json` (in den Einstellungen ersetzbar; monatlich mit `updater/monthly.py --entdecken`).

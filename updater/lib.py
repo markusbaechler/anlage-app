@@ -80,13 +80,16 @@ def collect_universe() -> list[dict]:
                     kind="idea", ideaId=i.get("id"), themeId=th.get("id"), exitCriterion=i.get("exitCriterion"),
                     currency=i.get("currency"), shortTicker=i.get("ticker"))
 
-    # Entdecken research file may sit next to the app or under anlagen-ideen; never required.
-    for cand in [
-        APP_DATA / "entdecken-2026-12.json",
-        ROOT.parent / "anlage-app-ideen" / "entdecken-2026-12.json",
-    ]:
-        if not cand.exists():
+    # Entdecken: bundled app/data file, optional research tree, plus any imported entdecken-*.json
+    ent_paths = sorted(APP_DATA.glob("entdecken-*.json"), key=lambda x: x.name, reverse=True)
+    extra = ROOT.parent / "anlage-app-ideen" / "entdecken-2026-12.json"
+    if extra.exists():
+        ent_paths.append(extra)
+    seen_files = set()
+    for cand in ent_paths:
+        if not cand.exists() or cand.resolve() in seen_files:
             continue
+        seen_files.add(cand.resolve())
         try:
             raw = load_json(cand)
         except Exception:
@@ -94,18 +97,33 @@ def collect_universe() -> list[dict]:
         themes = raw.get("themen") or raw.get("themes") or raw.get("topics") or []
         if isinstance(raw, list):
             themes = raw
-        items = themes
         if isinstance(themes, dict):
-            items = themes.values()
-        for th in items:
-            ideas_l = th.get("ideas") or th.get("aktien") or th.get("stocks") or []
-            if isinstance(th, dict) and th.get("yahooTicker"):
-                ideas_l = [th] + (ideas_l or [])
-            for i in ideas_l:
+            themes = list(themes.values())
+        for th in themes:
+            if not isinstance(th, dict):
+                continue
+            buckets = []
+            for key in ("stocks", "ideas", "aktien", "furtherCandidates", "excluded"):
+                buckets.extend(th.get(key) or [])
+            for key in ("overvalued", "undervalued"):
+                buckets.extend(th.get(key) or [])
+            if th.get("yahooTicker") or th.get("yahooSymbol"):
+                buckets.append(th)
+            for i in buckets:
                 if not isinstance(i, dict):
                     continue
-                add(i.get("yahooTicker") or i.get("ticker"), isin=i.get("isin"), name=i.get("name") or i.get("titel"),
-                    kind="entdecken", currency=i.get("currency") or i.get("waehrung"))
+                sym = i.get("yahooSymbol") or i.get("yahooTicker") or i.get("ticker")
+                add(sym, isin=i.get("isin"), name=i.get("name") or i.get("titel"),
+                    kind="entdecken", currency=i.get("currency") or i.get("waehrung"),
+                    shortTicker=i.get("ticker") or i.get("shortTicker"),
+                    exchange=i.get("exchange"), country=i.get("country"))
+        # overall lists
+        overall = raw.get("overall") or {}
+        for key in ("overvalued", "undervalued"):
+            for i in overall.get(key) or []:
+                if isinstance(i, dict):
+                    add(i.get("yahooSymbol") or i.get("yahooTicker") or i.get("ticker"),
+                        name=i.get("name"), kind="entdecken")
 
     for t, name in [
         ("^VIX", "CBOE Volatility Index"),
@@ -308,3 +326,80 @@ def evaluate_exit(idea: dict, quote: dict, fund: dict, prev: dict | None) -> dic
         "flags": flags,
         "exitCriterion": text,
     }
+
+
+# Exchange-suffix retries when Yahoo has no exact symbol (no invented prices: only alternate tickers).
+SUFFIX_BY_HINT = {
+    "six": [".SW"],
+    "swiss": [".SW"],
+    "tokyo": [".T"],
+    "osaka": [".T"],
+    "japan": [".T"],
+    "london": [".L", ".IL"],
+    "lse": [".L", ".IL"],
+    "iob": [".IL"],
+    "asx": [".AX"],
+    "australia": [".AX"],
+    "toronto": [".TO"],
+    "tsx": [".TO"],
+    "canada": [".TO", ".V"],
+    "frankfurt": [".DE", ".F"],
+    "xetra": [".DE"],
+    "paris": [".PA"],
+    "amsterdam": [".AS"],
+    "euronext": [".PA", ".AS", ".BR"],
+    "oslo": [".OL"],
+    "stockholm": [".ST"],
+    "copenhagen": [".CO"],
+    "helsinki": [".HE"],
+    "hong kong": [".HK"],
+    "milan": [".MI"],
+    "madrid": [".MC"],
+    "brussels": [".BR"],
+    "dublin": [".IR"],
+    "korea": [".KS", ".KQ"],
+    "taiwan": [".TW"],
+    "nyse": [""],
+    "nasdaq": [""],
+    "american": [""],
+}
+DEFAULT_SUFFIXES = [".SW", ".T", ".L", ".IL", ".TO", ".AX", ".DE", ".PA", ".AS", ".HK", ".OL", ".ST"]
+
+
+def ticker_candidates(row: dict) -> list[str]:
+    t = (row.get("yahooTicker") or row.get("ticker") or "").strip()
+    if not t:
+        return []
+    out = [t]
+    if t.startswith("^") or t.endswith("=X") or "." in t:
+        return out
+    hints = " ".join(filter(None, [row.get("exchange"), row.get("country")])).lower()
+    # US listings use the bare Yahoo ticker; do not spray Swiss/Tokyo suffixes.
+    if any(k in hints for k in ("nyse", "nasdaq", "american", "nyse american")):
+        return out
+    hinted = []
+    for key, sufs in SUFFIX_BY_HINT.items():
+        if key in hints:
+            hinted.extend([s for s in sufs if s])
+    # Hinted suffix first, then a short generic fallback (in case the Börse hint is wrong).
+    for s in hinted + [s for s in DEFAULT_SUFFIXES if s not in hinted]:
+        cand = t + s
+        if cand not in out:
+            out.append(cand)
+    return out
+
+
+def yahoo_chart_with_retries(row: dict, range_: str = "2y", interval: str = "1wk"):
+    """Try the listed symbol, then exchange-suffix alternatives. Returns (parsed, resolved_ticker) or (None, None)."""
+    last_fail = None
+    for sym in ticker_candidates(row):
+        chart = yahoo_chart(sym, range_, interval)
+        if chart:
+            parsed = parse_chart(sym, chart)
+            if parsed.get("ok"):
+                parsed["resolvedTicker"] = sym
+                if sym != row.get("yahooTicker"):
+                    parsed["resolvedFrom"] = row.get("yahooTicker")
+                return parsed, sym
+        last_fail = sym
+    return None, last_fail
