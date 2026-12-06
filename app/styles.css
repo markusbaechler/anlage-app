@@ -393,3 +393,15 @@ table.etf-mix th,table.etf-mix td{padding:.55rem .4rem;border-bottom:1px solid v
 @keyframes donut-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .genius-reveal .donut-wrap{animation:donut-in .6s var(--ease) both}
 @media (prefers-reduced-motion:reduce){.genius-reveal .donut-wrap{animation:none}}
+
+.bl-sliders{display:grid;gap:.7rem;margin:0 0 1rem}
+.bl-slider{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem}
+.bl-slider > span:first-child{flex:0 1 16rem;font-weight:600}
+.bl-slider input[type=range]{flex:1;min-width:10rem;width:auto;min-height:0;padding:0;border:0;background:transparent;accent-color:var(--brand2)}
+.wf-table td.up{color:var(--gruen)} .wf-table td.down{color:var(--rot)}
+.wf-bars{list-style:none;padding:0;margin:1rem 0 0}
+.wf-bars li{display:grid;grid-template-columns:9rem 1fr 7.5rem;gap:.6rem;align-items:center;padding:.3rem 0}
+.wf-track{position:relative;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.wf-track i{position:absolute;left:0;top:0;height:100%;border-radius:99px}
+.wf-anker{background:color-mix(in srgb,var(--muted) 45%,transparent);z-index:1}
+.wf-ende{background:var(--brand2);opacity:.85;z-index:2}

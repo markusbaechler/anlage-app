@@ -1,5 +1,6 @@
 // Portfolio Genius: Präferenzen, Lagebild-Tilts, ETF-Mapping. Rein deterministisch, ohne DOM.
 import { fmtCHF, fmtPct, fmtNum } from './calc.js';
+import * as BL from './bl.js';
 
 export const VIEW_PP = {
   'stark-unter': -15,
@@ -43,8 +44,10 @@ export const DEFAULT_PREFS = {
   risiko: 'hoch',
   chAnteil: 20,
   waehrung: 'offen',
-  regionen: { usa: 'neutral', europa: 'leicht-unter', japan: 'leicht-ueber', em: 'raus', schweiz: 'neutral' },
+  regionen: { usa: 'neutral', europa: 'leicht-unter', japan: 'leicht-ueber', em: 'neutral', schweiz: 'neutral' },
   regionGewichte: {},
+  ankerGdp: 50,
+  maxRegion: 45,
   esg: 'egal',
   ertrag: 'thesaurierend',
   einfachheit: '4-6',
@@ -56,7 +59,7 @@ export const DEFAULT_PREFS = {
 export function migrateView(v, key) {
   if (v === 'unter') return 'leicht-unter';
   if (v === 'ueber') return 'leicht-ueber';
-  if (v === 'kein') return 'raus';
+  if (v === 'kein') return 'neutral'; // früher «kein Extra» in einem World-Anker; der neue Anker enthält EM bereits
   const ok = VIEW_OPTIONS.map(o => o.value).concat(['acwi']);
   if (ok.includes(v)) return v;
   return key === 'em' ? 'raus' : 'neutral';
@@ -88,6 +91,8 @@ export function normalizePrefs(p = {}) {
     rhythmus: p.rhythmus || d.rhythmus,
     taktik: p.taktik || d.taktik,
     obligationen: !!p.obligationen,
+    ankerGdp: Math.max(0, Math.min(100, Number(p.ankerGdp ?? d.ankerGdp ?? 50))),
+    maxRegion: Math.max(20, Math.min(80, Number(p.maxRegion ?? d.maxRegion ?? 45))),
   };
 }
 
@@ -451,19 +456,10 @@ export function mixWarnings(weights, prefs, lines) {
 export function composeMix(prefs, lage, universum, opts = {}) {
   const p = normalizePrefs(prefs);
   const steps = [];
-  const n0 = neutralWeights(p, lage);
   const chEff = effectiveChTarget(p);
-  const chNote = p.regionGewichte.schweiz != null || p.regionen.schweiz !== 'neutral'
-    ? `Schweiz-Anteil ${fmtNum(chEff, 1)} % (von dir gesetzt; Konzept-Richtwert ${fmtNum(p.chAnteil, 0)} %, Band 0–40).`
-    : `Schweiz-Anteil auf ${fmtNum(chEff, 1)} % gesetzt (Konzept-Richtwert 20 %, Band 0–40).`;
-  steps.push({ typ: 'neutral', weights: { ...n0 }, text: `Neutral: Marktkapitalisierung MSCI World (Stand ${lage?.indexGewichte?.stand || '—'}). ${chNote} Der Rest folgt den offiziellen Welt-Gewichten ohne Schweiz.` });
-  const a = applyPreferences(n0, p);
-  steps.push(...a.steps);
-  const b = applyTilts(a.weights, p, lage, { locked: a.locked, lockedZero: a.lockedZero });
-  steps.push(...b.steps);
-  const c = applyBondsAndRisk(b.weights, p, { locked: b.locked, lockedZero: b.lockedZero });
-  steps.push(...c.steps);
-  const mapped = mapToEtfs(c.weights, universum, p);
+  const bl = BL.composeBl(p, lage, opts.annahmen, { chTarget: chEff });
+  steps.push(...bl.steps);
+  const mapped = mapToEtfs(bl.weights, universum, p);
   steps.push(...mapped.steps);
   const lines = mapped.lines;
   const wTer = weightedTerPct(lines);
@@ -472,22 +468,33 @@ export function composeMix(prefs, lage, universum, opts = {}) {
   const basisShare = Number(opts.basisShare) || 50;
   const basisChf = capital * basisShare / 100;
   for (const l of lines) l.chf = basisChf ? Math.round(basisChf * l.weight / 100) : null;
-  const warnings = mixWarnings(c.weights, p, lines);
+  const warnings = (bl.warnings || []).slice();
+  const wBase = BL.worldPlusChWeights(chEff);
+  const statsBaseline = opts.annahmen ? BL.statsOf(wBase, opts.annahmen) : null;
   return {
     prefs: p,
-    weights: c.weights,
+    weights: bl.weights,
+    wAnker: bl.wAnker,
+    wBew: bl.wBew,
+    wMein: bl.wMein,
+    waterfall: bl.waterfall,
     lines,
     steps,
     warnings,
-    locked: b.locked || a.locked,
-    lockedZero: b.lockedZero || a.lockedZero,
+    bl,
     weightedTer: wTer,
     region,
     basisShare,
     capital,
     basisChf,
     stand: lage?.stand,
-    disclaimer: 'Keine Anlageberatung. Der Mix ist ein transparenter Vorschlag, kein Kaufauftrag. Handel immer von Hand bei Saxo, Verfügbarkeit zuvor in der Saxo-Suche prüfen.',
+    stats: bl.stats,
+    statsAnker: bl.statsAnker,
+    statsBaseline,
+    expectedReturns: bl.expectedReturns,
+    gdpPct: bl.gdpPct,
+    maxRegion: bl.maxRegion,
+    disclaimer: 'Keine Anlageberatung. Der Mix ist ein transparenter Modellvorschlag, kein Kaufauftrag und keine Prognose. Erwartete Rendite und Volatilität sind Modellschätzungen. Handel immer von Hand bei Saxo, Verfügbarkeit zuvor in der Saxo-Suche prüfen.',
   };
 }
 
@@ -588,7 +595,7 @@ export const QUESTIONS = [
     { value: 'teil', label: 'Teils sichern', teaser: 'Wo eine günstige CHF-Linie existiert, darf sie mitspielen.' },
     { value: 'hedge', label: 'Weitgehend in CHF', teaser: 'Bevorzugt währungsgesicherte Anteilsklassen.' },
   ]},
-  { id: 'regionen', titel: 'Hast du eine Meinung zu den Regionen?', text: 'Neutral heisst: wie die Marktkapitalisierung (bei der Schweiz: der Richtwert aus der vorigen Frage). «Raus (0 %)» nimmt eine Region vollständig aus dem Mix; das frei werdende Gewicht geht anteilig an die übrigen. Leicht unter/über sind ±5 Prozentpunkte, stark unter/über ±15 – jeweils nicht unter 0 %. Optional kannst du ein Gewicht direkt setzen. Vorausgefüllt: Europa leicht unter, Japan leicht über.', kind: 'regions', options: REGION_DEFS.map(d => ({ key: d.key, label: d.label, hint: d.hint })) },
+  { id: 'regionen', titel: 'Hast du eine Meinung zu den Regionen?', text: 'Neutral heisst: am Anker aus Marktkapitalisierung (MSCI ACWI) und BIP-Anteilen, nicht am reinen US-lastigen Weltindex (bei der Schweiz: der Richtwert aus der vorigen Frage). «Raus (0 %)» nimmt eine Region vollständig aus dem Mix. Leicht unter/über sind etwa ±5 Prozentpunkte, stark unter/über etwa ±12, mit Konfidenz. Optional kannst du ein Gewicht direkt setzen. Vorausgefüllt: Europa leicht unter, Japan leicht über.', kind: 'regions', options: REGION_DEFS.map(d => ({ key: d.key, label: d.label, hint: d.hint })) },
   { id: 'esg', titel: 'Soll Nachhaltigkeit den Mix filtern?', text: 'ESG-Linien gibt es, oft etwas teurer oder kleiner. Der Genius bevorzugt sie nur, wenn sie die übrigen Kriterien erfüllen.', options: [
     { value: 'egal', label: 'Kein Filter', teaser: 'Nur Kosten, Liquidität, Streuung.' },
     { value: 'bevorzugt', label: 'Bevorzugen, wo gleichwertig', teaser: 'Wenn zwei ETFs gleich gut sind, gewinnt die nachhaltigere Linie.' },

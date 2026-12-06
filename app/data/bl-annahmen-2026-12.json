@@ -1,0 +1,266 @@
+{
+  "schema": "anlage-app-bl-annahmen",
+  "version": 1,
+  "id": "2026-12",
+  "stand": "06.12.2026",
+  "titel": "Black-Litterman-light: Anker, Bewertungen und Risikoannahmen",
+  "disclaimer": "Modellschätzungen, keine Prognosen und keine Anlageberatung. Kennzahlen sind mit Quelle und Datum versehen; was angenähert ist, ist als Annahme oder Annäherung gekennzeichnet.",
+  "marktGewichte": {
+    "index": "MSCI ACWI",
+    "stand": "30.11.2026",
+    "quelle": "MSCI ACWI Index Factsheet, 30.11.2026, sowie MSCI World Index Factsheet, 30.11.2026",
+    "url": "https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5",
+    "art": "Fakt",
+    "hinweis": "Offizielle ACWI-Ländergewichte des Factsheets: USA 64.66 %, Japan 5.03 %, Vereinigtes Königreich 3.12 %, Taiwan 3.06 %, Kanada 3.04 %, Other 21.09 %. Schweiz und die übrigen Industrieländer (ohne USA, Japan, UK, Kanada) sind auf dem ACWI-Factsheet nicht einzeln ausgewiesen. Sie werden aus den offiziellen MSCI-World-Gewichten vom 30.11.2026 (USA 72.85, Japan 5.67, UK 3.52, Kanada 3.42, Schweiz 2.37, Other 12.17) mit dem Faktor 64.66/72.85 skaliert. Dieser Faktor reproduziert die offiziellen ACWI-Gewichte für Japan (5.03), UK (3.12) und Kanada (3.04) exakt. Schwellenländer sind der Rest auf 100 %. Der Block europaRest bündelt UK, Kanada und Other – dieselbe Aggregation wie bisher, ohne erfundene Feinaufteilung von Other.",
+    "worldQuelle": "MSCI World Index Factsheet, 30.11.2026",
+    "worldUrl": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+    "gewichte": {
+      "usa": 64.66,
+      "japan": 5.03,
+      "schweiz": 2.1,
+      "europaRest": 16.96,
+      "em": 11.25
+    }
+  },
+  "bipGewichte": {
+    "stand": "2026",
+    "quelle": "IWF, World Economic Outlook Database, Oktober 2026, Indikator NGDPD (BIP zu laufenden Preisen, Milliarden US-Dollar), Projektion 2026. Publikationsdatum 13.10.2026.",
+    "url": "https://data.imf.org/datasets/IMF.RES:WEO",
+    "art": "Fakt",
+    "einheit": "Milliarden USD, nominal",
+    "welt": 128003.776,
+    "hinweis": "Nominales BIP (Marktwechselkurse), nicht PPP: das ist der übliche Massstab für bip-gewichtete Aktienindizes. Die Anteile werden nur über Länder im MSCI-ACWI-Universum gebildet (23 Industrieländer gemäss ACWI-Factsheet plus 24 Schwellenländer) und auf 100 % normiert. Russland ist nicht im MSCI ACWI und fliesst nicht ein. Korea und Taiwan zählen hier zu den Schwellenländern (MSCI), obwohl der IWF sie als Fortgeschrittene führt.",
+    "bipMrd": {
+      "usa": 32642.373,
+      "japan": 4341.986,
+      "schweiz": 1135.739,
+      "europaRest": 30958.579,
+      "em": 45441.336
+    },
+    "universumMrd": 114520.013,
+    "gewichte": {
+      "usa": 28.5,
+      "japan": 3.79,
+      "schweiz": 0.99,
+      "europaRest": 27.03,
+      "em": 39.68
+    },
+    "europaRestLaender": "GBR, CAN, DEU, FRA, ITA, ESP, NLD, SWE, BEL, IRL, NOR, AUT, DNK, PRT, FIN, AUS, HKG, SGP, ISR, NZL",
+    "emLaender": "CHN, IND, BRA, KOR, TWN, MEX, SAU, IDN, TUR, POL, ARE, THA, MYS, PHL, ZAF, COL, CHL, PER, CZE, EGY, GRC, HUN, QAT, KWT"
+  },
+  "ankerDefault": {
+    "bipAnteil": 50,
+    "hinweis": "Der neutrale Anker ist die Mischung aus ACWI-Marktkapitalisierung und ACWI-Universum-BIP, Standard 50/50, im Editor änderbar. Anschliessend greift die Schweiz-Regel (Richtwert 20 %, übersteuerbar)."
+  },
+  "erwarteteRenditen": {
+    "stand": "30.11.2026",
+    "quelle": "Research Affiliates Asset Allocation Interactive, CAPE-Forschungsmodell, wiedergegeben bei Portfolio Lab, Stand 30.11.2026. 10-Jahres-Szenarien, annualisiert. Nominal addiert die US-Inflationsannahme des Modells, damit die Zahlen auf einer Basis liegen.",
+    "url": "https://www.portfoliolab.app/tools/global-cape-valuations",
+    "art": "Fakt",
+    "horizont": "10 Jahre, annualisiert",
+    "hinweis": "Das sind modellimplizite Langfrist-Erwartungen aus Bewertung, Wachstum und Ausschüttung, keine Prognose für einzelne Jahre. Ein teurer Markt kann lange teuer bleiben. Die regionale Zuordnung für europaRest ist eine Gewichtung der veröffentlichten Bausteine (Europa ex UK, UK, Developed ex US) nach den ACWI-Teilgewichten – als Annäherung gekennzeichnet.",
+    "regionen": {
+      "usa": {
+        "cape": 38.0,
+        "capeQuelle": "US Large, Research Affiliates / Portfolio Lab, 30.11.2026",
+        "realUsd": 1.11,
+        "nominalUsd": 3.8,
+        "reihe": "US Large",
+        "art": "Fakt"
+      },
+      "europaRest": {
+        "cape": 21.7,
+        "capeQuelle": "Europa ex UK 21.7, UK 17.1 (Research Affiliates / Portfolio Lab, 30.11.2026). Der Block enthält auch Kanada und Pazifik.",
+        "nominalUsd": 7.87,
+        "nominalUsdHinweis": "Annäherung: (3.12 × 7.87 UK + 10.80 × 7.93 Europa ex UK + 3.04 × 7.68 Developed ex US Large) / 16.96, mit ACWI-Teilgewichten 30.11.2026.",
+        "art": "Annäherung",
+        "bausteine": {
+          "europeExUk": 7.93,
+          "uk": 7.87,
+          "devExUs": 7.68
+        }
+      },
+      "japan": {
+        "cape": 26.2,
+        "capeQuelle": "Japan, Research Affiliates / Portfolio Lab, 30.11.2026",
+        "realUsd": 4.16,
+        "nominalUsd": 6.94,
+        "reihe": "Japan",
+        "art": "Fakt"
+      },
+      "em": {
+        "cape": 20.5,
+        "capeQuelle": "Emerging Markets, Research Affiliates / Portfolio Lab, 30.11.2026",
+        "realUsd": 4.53,
+        "nominalUsd": 7.32,
+        "reihe": "Emerging Markets",
+        "art": "Fakt"
+      },
+      "schweiz": {
+        "cape": 25.2,
+        "capeQuelle": "Schweiz, Research Affiliates / Portfolio Lab, 30.11.2026 (CAPE 25.2, 75. Percentile der eigenen Geschichte).",
+        "nominalUsd": 7.16,
+        "nominalUsdHinweis": "Annäherung, ungeprüft als offizielles RA-10-Jahres-Szenario: linear interpoliert zwischen Japan (CAPE 26.2, nominal 6.94 %) und Europa ex UK (CAPE 21.7, nominal 7.93 %). Es liegt kein veröffentlichtes Schweizer 10-Jahres-Szenario in der CAPE-Komposittabelle vor.",
+        "art": "Annäherung"
+      },
+      "acwi": {
+        "cape": 29.9,
+        "realUsd": 2.4,
+        "nominalUsd": 5.13,
+        "reihe": "All Country",
+        "art": "Fakt"
+      }
+    }
+  },
+  "waehrung": {
+    "methode": "Vereinfachte Zinsdifferenz (ungedecktes Zinsparität-Argument), gedämpft, weil die Parität empirisch nur schwach gilt.",
+    "art": "Annahme",
+    "lambdaUip": 0.25,
+    "formel": "erwartete CHF-Rendite ≈ nominale USD-Modellrendite + λ × (i_CHF − i_fremd). λ = 0.25 (Annahme).",
+    "hinweis": "Die RA-Nominalrenditen sind in US-Dollar (inkl. US-Inflationsannahme). Für eine in Franken denkende Anlegerin kommt die erwartete Veränderung von USD, EUR oder JPY gegen den Franken hinzu. Die volle Zinsdifferenz anzusetzen wäre zu grob; deshalb nur ein Viertel. Schwellenländer bleiben ohne Währungsabschlag, weil der Block viele Währungen mischt und kein einzelner, geprüfter Leitzins vorliegt.",
+    "saetze": {
+      "chf": {
+        "satz": 0.0,
+        "quelle": "SNB-Leitzins 0.00 %, Sekundärquellen Kairotick 05.12.2026 und How the World Works 06.12.2026 (die SNB-Startseite gab die Zahl nicht als reinen HTML-Text aus).",
+        "art": "Fakt, über Sekundärquelle"
+      },
+      "usd": {
+        "satz": 3.875,
+        "quelle": "Fed Funds Zielband 3.75–4.00 %, Mittel 3.875 %. Sekundärquellen Kairotick 05.12.2026 und How the World Works 06.12.2026.",
+        "art": "Fakt, über Sekundärquelle"
+      },
+      "eur": {
+        "satz": 2.5,
+        "quelle": "EZB-Einlagesatz 2.50 % ab 16.09.2026, offizielle EZB-Zinstabelle. Für den Block europaRest als Näherung (EUR, GBP, CAD, AUD).",
+        "art": "Fakt (EZB), Annäherung (Block)"
+      },
+      "jpy": {
+        "satz": 1.25,
+        "quelle": "BoJ 1.25 %, Sekundärquellen wie oben.",
+        "art": "Fakt, über Sekundärquelle"
+      }
+    },
+    "mapping": {
+      "usa": "usd",
+      "europaRest": "eur",
+      "japan": "jpy",
+      "schweiz": null,
+      "em": null
+    }
+  },
+  "kovarianz": {
+    "standVolMscI": "30.11.2026",
+    "standKorr": "Juli 1990 bis Juli 2026",
+    "hinweis": "Jährliche Kovarianz in Dezimalen, long only, USD-unhedged. Volatilitäten und Korrelationen kommen aus unterschiedlichen, datierten Quellen und sind teilweise Annahmen; das ist kein einheitliches offizielles MSCI-Risikomodell.",
+    "volatilitaet": {
+      "usa": {
+        "sigma": 15.14,
+        "art": "Fakt",
+        "quelle": "Kenneth French Regional Returns / LedgerTouch, annualisierte Volatilität North America, Juli 1990–Juli 2026, USD, ungesichert. Näherung für USA (North America ist stark US-dominiert).",
+        "url": "https://ledgertouch.com/blog/portfolio-risk/international-diversification-correlation-evidence"
+      },
+      "europaRest": {
+        "sigma": 16.8,
+        "art": "Annahme",
+        "quelle": "Keine einzelne offizielle 10-Jahres-Volatilität MSCI Europe im greifbaren Factsheet. Annahme im üblichen langfristigen USD-Band, nahe bei Developed ex-US (French 16.32 %)."
+      },
+      "japan": {
+        "sigma": 18.0,
+        "art": "Annahme",
+        "quelle": "Keine einzelne offizielle 10-Jahres-Volatilität MSCI Japan im greifbaren Factsheet. Annahme im üblichen langfristigen USD-Band (historisch oft über den USA)."
+      },
+      "schweiz": {
+        "sigma": 15.0,
+        "art": "Annahme",
+        "quelle": "Keine offizielle MSCI-Switzerland-10-Jahres-Volatilität im greifbaren Factsheet. Annahme leicht unter Europa, in der Nähe der Remaco-Angabe 14.6 % (in CHF, Stichtag 31.12.2025) – Währung nicht identisch, daher Annahme."
+      },
+      "em": {
+        "sigma": 17.63,
+        "art": "Fakt",
+        "quelle": "MSCI Emerging Markets, annualisierte Standardabweichung 10 Jahre, auf Basis monatlicher Nettoerträge, Stichtag 30.11.2026, ACWI-Factsheet.",
+        "url": "https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5"
+      }
+    },
+    "korrelation": {
+      "quelleLongRun": "Kenneth French Regional Returns, Juli 1990–Juli 2026, monatlich, USD, ungesichert, wiedergegeben bei LedgerTouch, 9.9.2026.",
+      "url": "https://ledgertouch.com/blog/portfolio-risk/international-diversification-correlation-evidence",
+      "werte": {
+        "usa_europaRest": {
+          "rho": 0.81,
+          "art": "Fakt",
+          "paar": "North America–Europe"
+        },
+        "usa_japan": {
+          "rho": 0.48,
+          "art": "Fakt",
+          "paar": "North America–Japan"
+        },
+        "usa_em": {
+          "rho": 0.73,
+          "art": "Fakt",
+          "paar": "North America–Emerging Markets"
+        },
+        "europaRest_japan": {
+          "rho": 0.56,
+          "art": "Fakt",
+          "paar": "Europe–Japan"
+        },
+        "europaRest_em": {
+          "rho": 0.75,
+          "art": "Fakt",
+          "paar": "Europe–Emerging Markets"
+        },
+        "japan_em": {
+          "rho": 0.5,
+          "art": "Fakt",
+          "paar": "Japan–Emerging Markets"
+        },
+        "usa_schweiz": {
+          "rho": 0.7,
+          "art": "Annahme",
+          "note": "Schweiz ist in der French-Matrix nicht getrennt; typische hohe Korrelation mit den USA, etwas unter Europa–USA."
+        },
+        "europaRest_schweiz": {
+          "rho": 0.85,
+          "art": "Annahme",
+          "note": "Heimmarkt Europa, typisch hohe Korrelation."
+        },
+        "japan_schweiz": {
+          "rho": 0.5,
+          "art": "Annahme"
+        },
+        "em_schweiz": {
+          "rho": 0.65,
+          "art": "Annahme"
+        }
+      }
+    },
+    "kalibrierungshinweis": "Ein Portfolio mit den offiziellen MSCI-World-Gewichten vom 30.11.2026 hat in dieser Matrix eine Modell-Volatilität von rund 14.6 %, das Factsheet nennt 14.92 % (10 Jahre, 30.11.2026). Die Lücke von etwa 0.3 Prozentpunkten bleibt stehen, die US-Volatilität wird nicht künstlich angehoben."
+  },
+  "modell": {
+    "tau": 0.05,
+    "tauArt": "Annahme",
+    "tauHinweis": "Klassische Black-Litterman-Skalierung der Unsicherheit des Gleichgewichts (klein: der Anker hat Gewicht).",
+    "bewertungKonfidenz": 0.25,
+    "bewertungKonfidenzArt": "Annahme",
+    "viewDelta": {
+      "stark-unter": -2.0,
+      "leicht-unter": -1.0,
+      "neutral": 0,
+      "leicht-ueber": 1.0,
+      "stark-ueber": 2.0
+    },
+    "viewKonfidenz": {
+      "stark-unter": 0.7,
+      "leicht-unter": 0.4,
+      "leicht-ueber": 0.4,
+      "stark-ueber": 0.7
+    },
+    "lagebildViewDeltaProPp": 0.2,
+    "lagebildKonfidenzBasis": 0.25,
+    "lagebildHinweis": "Lagebild-Tilts werden zu Rendite-Views: δ = Pp × 0.20 Prozentpunkte, Konfidenz = 0.25 × Taktik-Faktor (0 / 0.5 / 1). Die alten ±5-Pp-Gewichtslimits entfallen; «raus» bleibt eine harte Nebenbedingung.",
+    "maxRegionDefault": 45,
+    "minGewicht": 3,
+    "bewertungKonfidenzHinweis": "Der Bewertungsschritt geht nur ein Viertel des Weges zur rein bewertungsgetriebenen Allokation; der Anker behält 75 %. Annahme, damit der Mix intelligent, aber nicht extrem vom BIP/ACWI-Anker abweicht."
+  }
+}

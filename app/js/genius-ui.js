@@ -40,7 +40,7 @@ export function geniusTeaser(hasMix) {
   return `<section class="card genius-teaser">
     <p class="hero-kicker">Portfolio Genius</p>
     <h2>Dein Basisplan, aus Präferenzen und Lagebild</h2>
-    <p>Zehn kurze Fragen, ein nachvollziehbarer Mix aus liquiden, günstigen ETFs – handelbar über die SIX, typischerweise bei Saxo CH. Das Lagebild darf den Mix nur so weit verschieben, wie du es zulässt.</p>
+    <p>Zehn kurze Fragen, ein nachvollziehbarer Mix aus liquiden, günstigen ETFs – handelbar über die SIX, typischerweise bei Saxo CH. Der Anker mischt Marktkapitalisierung und BIP, damit die USA nicht den Neutralmix dominieren. Das Lagebild darf den Mix nur so weit verschieben, wie du es zulässt.</p>
     <div class="btns">
       <a class="btn primary" href="${hasMix ? '#genius/mix' : '#genius/fragen/1'}">${hasMix ? 'Aktuellen Mix ansehen' : 'Genius starten'}</a>
       <a class="btn" href="#lage">Lagebild Dezember 2026</a>
@@ -139,9 +139,12 @@ export function mixPage(mix, baseline, opts = {}) {
   </section>`;
 
   h += warningList(mix.warnings);
+  h += modelStatsCard(mix);
+  h += waterfallCard(mix);
 
   h += `<section class="card mix-editor"><h2>Gewichtung anpassen</h2>
-    <p>Hier kannst du Regionen stark untergewichten, auf 0 % setzen oder ein Gewicht direkt wählen. Der Mix rechnet sofort neu. Die Schweiz-Regel bleibt, bis du sie hier übersteuerst.</p>
+    <p>Hier kannst du Regionen stark untergewichten, auf 0 % setzen oder ein Gewicht direkt wählen. Der Anker (Marktanteil vs. BIP) und die Höchstquote einer Region sind ebenfalls änderbar. Der Mix rechnet sofort neu. Die Schweiz-Regel bleibt, bis du sie hier übersteuerst.</p>
+    ${modelSliders(mix.prefs)}
     ${regionEditor(mix.prefs, { sliders: true, weights: mix.weights })}
   </section>`;
 
@@ -187,9 +190,13 @@ function whyPlain(mix) {
   if (p.regionen.japan === 'leicht-ueber' || p.regionen.japan === 'stark-ueber' || p.regionen.japan === 'ueber') bits.push('Japan bekommt eine eigene Linie, weil du es übergewichten willst.');
   if (p.regionen.europa === 'raus' || p.regionGewichte.europa === 0) bits.push('Europa (und in diesem Block UK, Kanada, Pazifik) ist vollständig raus – der Europa-ETF entfällt, das Gewicht geht an die übrigen Regionen.');
   else if (p.regionen.europa === 'leicht-unter' || p.regionen.europa === 'stark-unter' || p.regionen.europa === 'unter') bits.push('Europa fällt kleiner aus als in der marktkapitalisierten Neutralposition.');
-  if (p.taktik === 'leicht') bits.push('Das Lagebild vom Dezember 2026 wirkt nur mit halber Kraft: die USA etwas leichter, Japan etwas schwerer.');
+  const usaA = mix.wAnker && mix.wAnker.usa;
+  const usaE = mix.weights && mix.weights.usa;
+  if (usaA != null && usaE != null) bits.push(`Der Anker mischt Marktkapitalisierung (MSCI ACWI) und BIP-Anteile, deshalb starten die USA bei rund ${fmtNum(usaA, 0)} % – nicht bei den gut 65 % des ACWI. Nach Bewertung und Meinungen liegen sie bei ${fmtNum(usaE, 1)} %, unter der Kappe von ${fmtNum(p.maxRegion || 45, 0)} %.`);
+  if (p.regionen.em !== 'raus') bits.push('Schwellenländer sind im Anker enthalten (ACWI und BIP) und bekommen eine eigene Linie, sobald das Gewicht die Schwelle erreicht.');
+  if (p.taktik === 'leicht') bits.push('Das Lagebild vom Dezember 2026 wirkt nur mit halber Kraft.');
   if (p.taktik === 'keine') bits.push('Das Lagebild hat die Gewichte nicht verschoben.');
-  if (p.taktik === 'kraeftig') bits.push('Das Lagebild wirkt mit voller, aber begrenzter Kraft (höchstens 5 Prozentpunkte je Block).');
+  if (p.taktik === 'kraeftig') bits.push('Das Lagebild wirkt mit voller Taktik-Kraft, bleibt aber eine begrenzte Rendite-View, keine Umschichtung um jeden Preis.');
   return bits.join(' ');
 }
 function whyBullets(mix) {
@@ -213,16 +220,69 @@ function regionCard(mix) {
 }
 function baselineCard(mix, base) {
   const terM = mix.weightedTer, terB = base.weightedTer;
+  const s = mix.stats || {}, sb = mix.statsBaseline || {};
+  const rend = s.expectedValuation != null ? `<p>Modellschätzung der erwarteten 10-Jahres-Rendite (CHF-adjustiert, aus den Bewertungszahlen, keine Prognose): Genius-Mix ${fmtNum(s.expectedValuation, 2)} % p.a. bei einer Modell-Volatilität von ${fmtNum(s.vol, 1)} %. Der schlichte Welt-plus-Schweiz-Mix kommt auf ${sb.expected != null ? fmtNum(sb.expected, 2) + ' % p.a.' : '–'} bei ${sb.vol != null ? fmtNum(sb.vol, 1) + ' %' : '–'} Volatilität.</p>` : '';
   return `<section class="card"><h2>Vergleich mit Welt plus Schweiz</h2>
-    <p>Ein schlichter Mix aus einem Welt-ETF und der Heimmarkt-Quote (${fmtNum(mix.prefs.chAnteil, 0)} % Schweiz), ohne regionale Sichten und ohne Lagebild, hätte eine gewichtete TER von ${fmtNum(terB, 2)} %. Dein Genius-Mix liegt bei ${fmtNum(terM, 2)} %.</p>
+    ${rend}
+    <p>Gewichtete TER: Welt plus Schweiz ${fmtNum(terB, 2)} %, Genius-Mix ${fmtNum(terM, 2)} % p.a.</p>
     <ul class="muted small">${(base.lines || []).map(l => `<li>${fmtNum(l.weight, 1)} % ${esc(shortEtf(l.etf))}</li>`).join('')}</ul>
-    <p class="muted small">${esc(base.label)}</p>
+    <p class="muted small">${esc(base.label)} Erwartete Rendite und Volatilität sind Modellschätzungen auf Basis der dokumentierten Annahmen, keine Prognose und keine Garantie.</p>
+  </section>`;
+}
+function modelSliders(prefs) {
+  const p = G.normalizePrefs(prefs);
+  return `<div class="bl-sliders">
+    <div class="bl-slider"><span>Anker: Marktkapitalisierung ↔ BIP</span>
+      <input type="range" min="0" max="100" step="5" value="${p.ankerGdp}" data-action="genius-anker" data-suffix=" % BIP">
+      <span class="w-val">${fmtNum(p.ankerGdp, 0)} % BIP</span></div>
+    <div class="bl-slider"><span>Höchstgewicht einer Region</span>
+      <input type="range" min="20" max="80" step="1" value="${p.maxRegion}" data-action="genius-maxregion">
+      <span class="w-val">${fmtNum(p.maxRegion, 0)} %</span></div>
+  </div>
+  <p class="muted small">Standard: 50/50-Anker und höchstens 45 % in einer Region. Beides darfst du ändern.</p>`;
+}
+function modelStatsCard(mix) {
+  const s = mix.stats || {};
+  if (s.expectedValuation == null && s.vol == null) return '';
+  const rows = [];
+  const er = mix.expectedReturns || {};
+  for (const k of ['usa','europaRest','japan','schweiz','em']) {
+    const r = er[k]; if (!r) continue;
+    rows.push(`<tr><td>${esc(BLOCK_LABEL[k] || k)}</td><td class="r">${r.cape != null ? fmtNum(r.cape, 1) : '–'}</td><td class="r">${fmtNum(r.nominalUsd, 2)} %</td><td class="r">${fmtNum(r.chf, 2)} %</td><td>${esc(r.art || '')}</td></tr>`);
+  }
+  return `<section class="card"><h2>Modellschätzung: Rendite und Risiko</h2>
+    <p>Erwartete 10-Jahres-Rendite des Mix (CHF-adjustiert, aus den Bewertungszahlen): <b>${fmtNum(s.expectedValuation, 2)} % p.a.</b>. Modell-Volatilität: <b>${fmtNum(s.vol, 1)} %</b>. Das sind Modellschätzungen, keine Prognosen.</p>
+    <div class="tablewrap"><table class="etf-mix"><thead><tr><th>Region</th><th class="r">CAPE</th><th class="r">Nominal USD</th><th class="r">CHF-adjustiert</th><th>Kennzeichnung</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+    <p class="muted small">USD-Nominal: Research Affiliates / Portfolio Lab, 30.11.2026. CHF-Anpassung: vereinfachte, gedämpfte Zinsdifferenz (λ = 0.25, Annahme). Schwellenländer und die Schweiz ohne Zinsabschlag (siehe Fachansicht).</p>
+  </section>`;
+}
+function waterfallCard(mix) {
+  const wf = mix.waterfall;
+  if (!wf || !wf.length) return '';
+  const cell = v => `<td class="r ${v > 0.05 ? 'up' : v < -0.05 ? 'down' : ''}">${v > 0 ? '+' : ''}${fmtNum(v, 1)}</td>`;
+  const rows = wf.map(r => `<tr class="${r.ende < 0.2 ? 'is-zero' : ''}">
+    <td>${esc(BLOCK_LABEL[r.block] || r.block)}</td>
+    <td class="r">${fmtNum(r.anker, 1)}</td>
+    ${cell(r.bewertung)}${cell(r.meinungen)}${cell(r.streuung)}
+    <td class="r"><b>${fmtNum(r.ende, 1)}</b></td>
+  </tr>`).join('');
+  const bars = wf.map(r => {
+    const a = Math.max(0, r.anker), e = Math.max(0, r.ende);
+    return `<li><span>${esc(BLOCK_LABEL[r.block] || r.block)}</span>
+      <span class="wf-track"><i class="wf-anker" style="width:${Math.min(100, a)}%"></i><i class="wf-ende" style="width:${Math.min(100, e)}%"></i></span>
+      <b>${fmtNum(a, 1)} → ${fmtNum(e, 1)} %</b></li>`;
+  }).join('');
+  return `<section class="card wf-card"><h2>Vom Anker zum Mix</h2>
+    <p>Jeder Schritt in Prozentpunkten. Anker (Markt + BIP, Schweiz-Regel), Bewertung, deine Meinungen inkl. «raus», danach Streuung (Kappe, Mindestlinie, leichte Risiko-Glättung).</p>
+    <div class="tablewrap"><table class="etf-mix wf-table"><thead><tr><th>Region</th><th class="r">Anker</th><th class="r">Bewertung</th><th class="r">Meinungen</th><th class="r">Streuung</th><th class="r">Ende</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <ul class="wf-bars">${bars}</ul>
   </section>`;
 }
 function fach(mix) {
   const rows = (mix.steps || []).map(s => `<li>${esc(s.text)}${s.weights ? ` <span class="mono">${Object.entries(s.weights).filter(([,v]) => v).map(([k,v]) => `${k} ${fmtNum(v,1)} %`).join(' · ')}</span>` : ''}</li>`).join('');
-  return `<details class="fach"><summary>Fachansicht<span class="hint">Jeder Rechenschritt</span></summary><div class="fach-body">
-    <p>Der Genius rechnet deterministisch in Schichten: (1) Neutral aus MSCI-World-Marktkapitalisierung plus Heimmarkt-Quote (oder deinem Schweiz-Override), (2) regionale Sichten – «raus» setzt 0 % fest, leicht/stark unter oder über sind ±5 bzw. ±15 Prozentpunkte, optionale Direktgewichte, danach Umverteilung des freien Gewichts auf die nicht gesperrten Regionen, (3) Lagebild-Tilts skaliert mit der Taktik-Lust, gekappt auf ±5 Pp; Tilts heben eine auf 0 % gesetzte Region nicht wieder an, (4) Mapping auf möglichst wenige ETFs aus dem geprüften Universum – Blöcke mit 0 % erhalten keine Linie.</p>
+  return `<details class="fach" id="fachansicht"><summary>Fachansicht<span class="hint">Jeder Rechenschritt und das Wasserfall</span></summary><div class="fach-body">
+    <p>Der Genius rechnet deterministisch in vier Schichten (Black-Litterman-light): (1) Anker aus MSCI-ACWI-Marktkapitalisierung und IWF-BIP-Anteilen (Standard 50/50) plus Schweiz-Regel, (2) Bewertung: begrenzte Mischung mit einer Mean-Variance-Allokation auf datierte 10-Jahres-Modellerwartungen, (3) Meinungen und Lagebild als begrenzte Views mit Konfidenz; «raus» ist eine harte 0-%-Grenze und wird durch Lagebild-Tilts nicht wieder angehoben, (4) Streuung: Long only, Höchstgewicht, Mindestlinie, leichte Risiko-Glättung, danach Mapping auf liquide, günstige SIX-ETFs.</p>
+    ${mix.waterfall ? '<p class="muted small">Das Wasserfall oben wiederholt Anker, Bewertung, Meinungen und Streuung je Region.</p>' : ''}
     <ol class="steps-fach">${rows}</ol>
     <p class="muted small">${esc(mix.disclaimer)}</p>
   </div></details>`;

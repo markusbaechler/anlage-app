@@ -184,7 +184,7 @@ function currentMix() {
   const lage = lageData;
   const cap = geniusCapital();
   const basisShare = (state.settings.targets && state.settings.targets.basis && state.settings.targets.basis.target) || 50;
-  const mix = G.composeMix(prefs, lage, etfUniversum, { capital: cap, basisShare });
+  const mix = G.composeMix(prefs, lage, etfUniversum, { capital: cap, basisShare, annahmen: blAnnahmen });
   const baseline = G.baselineWorld(etfUniversum, prefs, cap, basisShare);
   return { mix, baseline, prefs };
 }
@@ -695,11 +695,12 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('input', ev => {
   const el = ev.target;
-  if (el && el.dataset && el.dataset.action === 'genius-weight') {
-    const lab = el.closest('.q-slider')?.querySelector('.w-val');
+  if (el && el.dataset && ['genius-weight','genius-anker','genius-maxregion'].includes(el.dataset.action)) {
+    const lab = el.closest('.q-slider, .bl-slider')?.querySelector('.w-val');
     if (lab) {
       const n = Number(el.value);
-      lab.textContent = Number.isFinite(n) ? (n % 1 ? n.toFixed(1) : String(Math.round(n))) + ' %' : '—';
+      const suf = el.dataset.suffix || ' %';
+      lab.textContent = Number.isFinite(n) ? (n % 1 ? n.toFixed(1) : String(Math.round(n))) + suf : '—';
     }
   }
 });
@@ -711,6 +712,16 @@ document.addEventListener('change', ev => {
   else if (a === 'etf-kurs') { const e = etfByKey(el.dataset.k); e.kurs = parseNum(el.value); e.kursDatum = today(); persist(); }
   else if (a === 'item-stueck') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); const i = t.items.find(x => x.id === el.dataset.i); const v = parseNum(el.value); i.stueckOverride = v > 0 ? Math.floor(v) : undefined; persist(); }
   else if (a === 'pos-kurs') { const p = state.positions.find(x => x.id === el.dataset.id); p.kurs = parseNum(el.value); p.kursDatum = today(); persist(); }
+  else if (a === 'genius-anker') {
+    const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
+    p.ankerGdp = Number(el.value);
+    state.geniusPrefs = p; persist();
+  }
+  else if (a === 'genius-maxregion') {
+    const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
+    p.maxRegion = Number(el.value);
+    state.geniusPrefs = p; persist();
+  }
   else if (a === 'genius-weight') {
     const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
     const n = Number(el.value);
@@ -765,7 +776,7 @@ window.addEventListener('hashchange', () => { render.enter = true; render(); win
 window.addEventListener('storage', e => { if (e.key === 'anlage-app-v1') { state = load(); render(); } });
 
 let ideasData = D.DEFAULT_IDEAS, bundledIdeas = D.DEFAULT_IDEAS;
-let lageData = null, bundledLage = null, etfUniversum = [];
+let lageData = null, bundledLage = null, etfUniversum = [], blAnnahmen = null;
 async function fetchJson(rel) {
   const r = await fetch(new URL(rel, document.baseURI));
   if (!r.ok) throw new Error(rel + ' ' + r.status);
@@ -778,8 +789,9 @@ D.fetchBundledIdeas().then(d => { bundledIdeas = d; if (!state.ideas) { ideasDat
 Promise.all([
   fetchJson('data/lagebild-2026-12.json').then(G.normalizeLagebild),
   fetchJson('data/etf-universum.json').then(u => u.etfs || []),
-]).then(([lage, etfs]) => {
-  bundledLage = lage; etfUniversum = etfs;
+  fetchJson('data/bl-annahmen-2026-12.json').catch(() => null),
+]).then(([lage, etfs, ann]) => {
+  bundledLage = lage; etfUniversum = etfs; blAnnahmen = ann;
   if (state.lagebild) { try { lageData = G.normalizeLagebild(state.lagebild); } catch { lageData = lage; } }
   else lageData = lage;
   if (['start','lage','genius','aufbau'].includes(currentView())) render();
