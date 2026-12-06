@@ -132,7 +132,7 @@ export function mixPage(mix, baseline, opts = {}) {
   const notes = opts.migrationNotes || mix.migrationNotes || [];
   const n = lines.length;
   const al = mix.sleeves || {};
-  const lead = `Fundament-Genius: ${n} ${n === 1 ? 'ETF' : 'ETFs'} im Aktien-Basisplan (${fmtNum(al.basisEquity ?? 50, 0)} % des Vermögens)${al.gold ? `, Gold ${fmtNum(al.gold, 1)} %` : ''}${al.rohstoffe ? `, Rohstoffe ${fmtNum(al.rohstoffe, 0)} %` : ''}, Liquidität ${fmtNum(al.liq ?? 25, 0)} %, eigene Ideen ${fmtNum(al.ideen ?? 20, 0)} %. Gewichtete Aktien-TER ${fmtNum(mix.weightedTer, 2)} % p.a.`;
+  const lead = `Fundament-Genius: ${n} ${n === 1 ? 'ETF' : 'ETFs'} im Aktien-Basisplan (${fmtNum(al.basisEquity ?? 50, 0)} % des Vermögens)${al.gold ? `, Gold ${fmtNum(al.gold, 1)} %` : ''}${al.rohstoffe ? `, Rohstoffe ${fmtNum(al.rohstoffe, 0)} %` : ''}, Liquidität ${fmtNum(al.liq ?? 25, 1)} %, eigene Ideen ${fmtNum(al.ideen ?? 20, 0)} %. Gewichtete Aktien-TER ${fmtNum(mix.weightedTer, 2)} % p.a.`;
   let h = `<h1>Dein Fundament</h1>`;
   h += `<section class="lead card">${ampelDot('gruen')}<div><p class="lead-s">${esc(lead)}</p>
     <p class="muted">${mix.capital ? `Bezogen auf ${fmtCHF(mix.capital)}.` : 'Lege im Aufbauplan dein Kapital fest, dann erscheinen hier Frankenbeträge.'} Saxo-Verfügbarkeit: SIX-kotiert, wahrscheinlich – vor dem Kauf in der Saxo-Suche prüfen. Keine Anlageberatung.</p></div></section>`;
