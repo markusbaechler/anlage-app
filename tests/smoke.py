@@ -4,6 +4,18 @@ from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/'
 OUT = '/workspace/anlage-app/tests/shots/'
 errors = []
+
+def dismiss_milestones(pg, errors=None):
+    pg.wait_for_timeout(700)
+    for _ in range(8):
+        box = pg.locator('#milestone')
+        if box.count() and box.first.is_visible() and not box.first.get_attribute('hidden'):
+            btn = box.locator('[data-action=ms-ok]')
+            if btn.count():
+                btn.first.click(force=True)
+                pg.wait_for_timeout(400)
+                continue
+        break
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, vp in [('mobile', {'width': 390, 'height': 844}), ('desktop', {'width': 1366, 'height': 900})]:
@@ -14,6 +26,8 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_selector('h1')
         assert 'Bin ich auf Kurs?' in pg.inner_text('h1')
         assert 'Noch ist nichts investiert' in pg.inner_text('main')
+        assert '500' in pg.inner_text('.hero') and pg.locator('.hero-amt').count()
+        assert 'Ideen des Monats' in pg.inner_text('main')
         pg.screenshot(path=OUT + f'{name}-1-start-leer.png', full_page=True)
         # Aufbauplan
         pg.click('a[href="#aufbau"] >> nth=0'); pg.wait_for_selector('#planForm')
@@ -33,7 +47,8 @@ with sync_playwright() as p:
         pg.screenshot(path=OUT + f'{name}-2-aufbau.png', full_page=True)
         boxes = pg.locator('details.tranche[open] input[data-action=tick]')
         for i in range(boxes.count()):
-            pg.locator('details.tranche[open] input[data-action=tick]').nth(i).check(); pg.wait_for_timeout(100)
+            pg.locator('details.tranche[open] input[data-action=tick]').nth(i).check(); pg.wait_for_timeout(150)
+        dismiss_milestones(pg)
         st = pg.evaluate('window.__app.state')
         assert len(st['positions']) >= 3, st['positions']
         assert st['liquiditaet'] < 500000
@@ -47,7 +62,7 @@ with sync_playwright() as p:
         # Beispieldaten
         pg.on('dialog', lambda d: d.accept())
         pg.goto(URL + '#einstellungen'); pg.wait_for_selector('#setForm')
-        pg.click('button[data-action=demo-load]'); pg.wait_for_timeout(300)
+        pg.click('button[data-action=demo-load]'); pg.wait_for_timeout(300); dismiss_milestones(pg)
         assert pg.is_visible('#demoBanner')
         pg.click('nav a[href="#rebalancing"]'); pg.wait_for_selector('.seg')
         pg.click('button[data-m=ordentlich]'); pg.wait_for_timeout(200)

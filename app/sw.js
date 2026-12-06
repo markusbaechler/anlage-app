@@ -1,5 +1,12 @@
-const CACHE = 'anlage-app-v3';
-const ASSETS = ['./', './index.html', './styles.css', './manifest.webmanifest', './js/app.js', './js/calc.js', './js/store.js', './js/etfs.js', './js/csv.js', './js/demo.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png'];
+const CACHE = 'anlage-app-v4';
+const ASSETS = [
+  './', './index.html', './styles.css', './manifest.webmanifest',
+  './js/app.js', './js/calc.js', './js/store.js', './js/etfs.js', './js/csv.js', './js/demo.js', './js/delight.js',
+  './data/ideas.json',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png',
+  './fonts/is-400.woff2', './fonts/is-500.woff2', './fonts/is-600.woff2', './fonts/is-400-ext.woff2', './fonts/is-600-ext.woff2',
+  './fonts/fr-500.woff2', './fonts/fr-600.woff2', './fonts/fr-500-ext.woff2', './fonts/fr-600-ext.woff2'
+];
 self.addEventListener('install', e => {
   const base = new URL('./', self.location);
   const urls = ASSETS.map(p => new URL(p, base).href);

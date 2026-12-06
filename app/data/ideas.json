@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "stand": "2026-12",
+  "quelle": "Platzhalter aus dem Konzept. Später ersetzt durch die Forschungsdatei (Themen- und Ideen-JSON).",
+  "ideeDesMonats": {
+    "titel": "Humanoide Roboter: die Wertschöpfungskette, nicht nur die bekannten Namen",
+    "thema": "Robotik, Drohnen, humanoide Roboter",
+    "teaser": "In Etappe 2 prüft die App Kandidaten entlang der Kette – Zulieferer, Komponenten, Nischenanbieter – und stellt sie dem Themen-ETF gegenüber. So wird sichtbar, ob eine eigene Idee den Markt schlägt.",
+    "status": "teaser"
+  },
+  "themen": [
+    { "id": "energie", "name": "Energie", "stand": "Gesetzt", "teaser": "Versorger, Übergangsenergie und die Netze, die den Umbau tragen.", "farbe": "#d9772c" },
+    { "id": "gesundheit", "name": "Gesundheit", "stand": "Gesetzt", "teaser": "Therapie, Diagnostik und die stillen Qualitätsfirmen dahinter.", "farbe": "#c45b6c" },
+    { "id": "quanten", "name": "Quantencomputing", "stand": "Gesetzt", "teaser": "Ein junges Feld. Hier gelten Wetten, nicht Kernpositionen.", "farbe": "#6b5ea7" },
+    { "id": "nahrung", "name": "Nahrung", "stand": "Gesetzt", "teaser": "Produktion, Verarbeitung, Verteilung – unabhängig vom nächsten Agrar-ETF.", "farbe": "#6a8f3a" },
+    { "id": "wasser", "name": "Wasser", "stand": "Gesetzt", "teaser": "Infrastruktur und Technologie rund um ein knappes Gut.", "farbe": "#2a7aa8" },
+    { "id": "robotik", "name": "Robotik, Drohnen, humanoide Roboter", "stand": "Gesetzt", "teaser": "Automation und die Zulieferer abseits der Schlagzeilen. Deckt Rüstung indirekt ab.", "farbe": "#1f6b5c" },
+    { "id": "qualitaet", "name": "Solide Titel (Qualitätsaktien)", "stand": "Gesetzt", "teaser": "Bilanzstarke Unternehmen als Gegengewicht zu den thematischen Wetten.", "farbe": "#8a6a2a" }
+  ]
+}

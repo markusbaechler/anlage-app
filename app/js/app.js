@@ -3,6 +3,7 @@ import { load, save, emptyState, makeBackup, validateBackup, uid, clone } from '
 import { DEFAULT_ETFS, ETF_KRITERIEN } from './etfs.js';
 import { parseCSV, FIELDS, guessMapping } from './csv.js';
 import { demoState } from './demo.js';
+import * as D from './delight.js';
 
 const { fmtCHF, fmtPct, fmtNum, fmtDate, parseNum, LABEL } = C;
 let state = load();
@@ -26,6 +27,15 @@ const VIEWS = [
   { id: 'lage', label: 'Lage', short: 'Lage', icon: '☁' },
   { id: 'journal', label: 'Journal', short: 'Journal', icon: '✎' },
 ];
+const NAV_ICONS = {
+  start: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>`,
+  aufbau: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-6h6v6"/></svg>`,
+  portfolio: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V8h4v10M10 18V5h4v13M16 18v-7h4v7"/></svg>`,
+  rebalancing: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>`,
+  themen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9l5.5.5L15.5 13l1.5 5.5L12 16l-5 2.5L8.5 13 4.5 9.5 10 9z"/></svg>`,
+  lage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16a5 5 0 0 1 1-9 6 6 0 0 1 11 2h1a4 4 0 0 1 0 8H7"/></svg>`,
+  journal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 0-2 2V4z"/><path d="M10 8h6M10 12h6"/></svg>`
+};
 const currentView = () => (location.hash.replace('#', '') || 'start');
 
 // ---------- Plan-Hilfen ----------
@@ -44,13 +54,18 @@ function isEmpty() { return !state.positions.length && !(state.liquiditaet > 0);
 // ---------- Rendering ----------
 function render() {
   const v = currentView();
-  const nav = VIEWS.map(x => `<a href="#${x.id}" class="${v === x.id ? 'active' : ''}" ${v === x.id ? 'aria-current="page"' : ''}><span class="ni">${x.icon}</span><span class="nl">${x.label}</span><span class="ns">${x.short}</span></a>`).join('');
+  const nav = VIEWS.map(x => `<a href="#${x.id}" class="${v === x.id ? 'active' : ''}" ${v === x.id ? 'aria-current="page"' : ''}><span class="ni">${NAV_ICONS[x.id] || x.icon}</span><span class="nl">${x.label}</span><span class="ns">${x.short}</span></a>`).join('');
   $('#nav').innerHTML = nav;
   $('#settingsLink').classList.toggle('active', v === 'einstellungen');
   $('#demoBanner').hidden = !state.demo;
-  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: () => vPlaceholder('Themen & Ideen', 2, 'Themen, Ideen-Steckbriefe, Beobachtungsliste und die Erfolgsmessung gegen den Vergleichsindex.'), lage: () => vPlaceholder('Lage', 3, 'Monatsbriefing, Szenario-Stresstests (2008/09, 2020, 2022, Starker Franken …) und Sofort-Alarme.'), journal: () => vPlaceholder('Journal', 4, 'Entscheidungsjournal mit Erfolgskontrolle nach 6 und 12 Monaten, taktische Abweichungen und Steuer-Ampel.'), einstellungen: vSettings }[v] || vStart;
+  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, lage: () => vPlaceholder('Lage', 3, 'Monatsbriefing, Szenario-Stresstests (2008/09, 2020, 2022, Starker Franken …) und Sofort-Alarme.'), journal: () => vPlaceholder('Journal', 4, 'Entscheidungsjournal mit Erfolgskontrolle nach 6 und 12 Monaten, taktische Abweichungen und Steuer-Ampel.'), einstellungen: vSettings }[v] || vStart;
   $('#main').innerHTML = fn();
   document.title = (VIEWS.find(x => x.id === v)?.label || 'Einstellungen') + ' · Anlage-App';
+  const mainEl = $('#main');
+  if (render.enter) { mainEl.classList.remove('enter'); void mainEl.offsetWidth; mainEl.classList.add('enter'); render.enter = false; }
+  else mainEl.classList.remove('enter');
+  D.applyTheme();
+  D.animateHero();
 }
 
 function head(level, sentence, sub = '') {
@@ -61,11 +76,14 @@ function head(level, sentence, sub = '') {
 function vStart() {
   const st = status(); const pi = planInfo();
   const aA = C.ampelAufteilung(st, pi?.active), aL = C.ampelLimiten(st), aR = st.risk.level;
+  const ziel = state.settings.vermoegenZiel || 500000;
   let h = '<h1>Bin ich auf Kurs?</h1>';
+  h += D.heroCard(st.total, ziel, pi?.active ? `Aufbau ${C.fmtPct(pi.planned ? pi.done / pi.planned * 100 : 0, 0)}` : '');
   if (isEmpty() && !state.plan) {
     h += head('grau', 'Noch ist nichts investiert. Der erste Schritt ist ein Aufbauplan: Er verteilt dein Kapital in Tranchen auf die vier Bausteine.', 'Dein Depot startet bei null. Alle Daten bleiben nur in diesem Browser.');
     h += `<div class="card cta"><h2>So startest du</h2><ol class="steps"><li><b>Aufbauplan erstellen:</b> vorhandenes Kapital, monatliche Einzahlung und Staffelung eingeben.</li><li><b>Tranche bei Saxo kaufen</b> und in der Checkliste abhaken. Die Positionen werden automatisch erfasst.</li><li><b>Kurse nachtragen</b>, dann zeigen die Ampeln, ob du auf Kurs bist.</li></ol>
       <div class="btns"><a class="btn primary" href="#aufbau">Aufbauplan erstellen</a><a class="btn" href="#portfolio">Bestehende Positionen erfassen</a><button class="btn ghost" data-action="demo-load">Beispieldaten laden</button></div></div>`;
+    h += D.ideasTeaser(ideasData);
     return h;
   }
   const worst = ['rot', 'gelb', 'gruen'].find(l => [aA, aL, aR].includes(l)) || 'grau';
@@ -102,6 +120,7 @@ function vStart() {
     ['Steuern', 'grau', 'Die Steuer-Ampel (Kriterien Kreisschreiben Nr. 36) folgt in Etappe 4.', '#journal'],
   ];
   h += `<section class="grid4">${cards.map(([t, l, s, href]) => `<a class="card ampelcard" href="${href}">${ampel(l)}<div><h3>${t}</h3><p>${s}</p></div></a>`).join('')}</section>`;
+  h += D.ideasTeaser(ideasData);
   h += fach(fachTable(st) + `<h4>Risiko-Faustrechnung</h4><p class="mono">Verlust = (Basisplan + Eigene Ideen) × ${state.settings.limits.stressEquity} % + Gold × ${state.settings.limits.stressGold} %<br>= (${fmtCHF(st.by.basis + st.by.ideen)}) × ${state.settings.limits.stressEquity} % + ${fmtCHF(st.by.gold)} × ${state.settings.limits.stressGold} % = ${fmtCHF(st.risk.lossCHF || 0)} = ${fmtPct(st.risk.loss)}</p><p class="muted">Ampel: grün bis ${state.settings.limits.lossTolerance} %, gelb bis ${state.settings.limits.lossTolerance - 5} %, sonst rot. Faustregel, keine historische Simulation (folgt in Etappe 3). Liquidität gilt als verlustfrei.</p>`);
   return h;
 }
@@ -114,6 +133,12 @@ function fachTable(st) {
 
 function vPlaceholder(title, etappe, txt) {
   return `<h1>${title}</h1>${head('grau', `Dieser Bereich kommt in Etappe ${etappe}.`, txt)}<div class="card"><p>Etappe 1 («Fundament») umfasst Start, Aufbauplan, Portfolio und Rebalancing. ${title} folgt als nächster Ausbauschritt.</p></div>`;
+}
+function vThemen() {
+  return `<h1>Themen & Ideen</h1>` +
+    head('grau', 'Dieser Bereich kommt in Etappe 2: Steckbriefe, Beobachtungsliste und die ehrliche Frage, ob die Auswahl den Vergleichsindex schlägt.', 'Der Satellit wird messbar – messen statt glauben.') +
+    D.ideasTeaser(ideasData, { kicker: 'Vorschau. Die Inhalte kannst du schon jetzt als JSON laden.' }) +
+    `<div class="card"><p>Etappe 2 bringt zu jeder Idee These, Gegenthese, Kennzahlen mit Quelle, Kategorie (Kernposition oder Wette) und Ausstiegskriterium. Bis dahin bleiben «Eigene Ideen» im Aufbauplan geparkt oder als Themen-ETF vorgesehen.</p></div>`;
 }
 
 // ---------- Aufbauplan ----------
@@ -150,8 +175,8 @@ function vAufbau() {
   const pct = pi.planned > 0 ? pi.done / pi.planned * 100 : 0;
   h += head(pi.active ? (pi.overdue ? 'gelb' : 'gruen') : 'gruen', pi.active ? `${fmtCHF(pi.done)} von ${fmtCHF(pi.planned)} investiert. ${pi.next ? `Nächste Tranche: Nr. ${pi.next.nr} am ${fmtDate(pi.next.datum)}${pi.overdue ? ' (fällig)' : ''}.` : ''}` : 'Der Aufbauplan ist abgeschlossen. Ab jetzt gelten Einzahlungen und Rebalancing.',
     `${p.tranches.length} Tranchen ${p.input.rhythmus}, über ${p.input.dauer} Monate. Liquidität ${T.liq.target} % bleibt als Cash.`);
-  h += `<div class="card"><div class="progress"><div style="width:${Math.min(100, pct).toFixed(1)}%"></div></div><p class="muted">${fmtPct(pct, 0)} des Plans umgesetzt · Ziel nach Plan: ${fmtCHF(p.endInvested)} investiert, ${fmtCHF(p.endWealth - p.endInvested)} Liquidität</p>
-    <div class="btns"><button class="btn" data-action="plan-form">Plan anpassen</button><button class="btn ghost danger" data-action="plan-delete">Plan löschen</button></div></div>`;
+  h += `<div class="card planhead">${D.ringSvg(pct, 112, 'umgesetzt')}<div class="grow"><div class="progress"><div style="width:${Math.min(100, pct).toFixed(1)}%"></div></div><p class="muted">${fmtPct(pct, 0)} des Plans umgesetzt · Ziel nach Plan: ${fmtCHF(p.endInvested)} investiert, ${fmtCHF(p.endWealth - p.endInvested)} Liquidität</p>
+    <div class="btns"><button class="btn" data-action="plan-form">Plan anpassen</button><button class="btn ghost danger" data-action="plan-delete">Plan löschen</button></div></div></div>`;
   if (showPlanForm) h += planForm(p.input);
 
   // Markteinbruch
@@ -224,6 +249,7 @@ function createPlan(form) {
   persist(); toast('Aufbauplan erstellt.');
 }
 function tickItem(tnr, iid, checked) {
+  const before = D.snapshot(state, status(), planInfo());
   const t = state.plan.tranches.find(x => x.nr === +tnr); const i = t.items.find(x => x.id === iid);
   const e = etfByKey(i.etfKey);
   if (checked) {
@@ -236,6 +262,8 @@ function tickItem(tnr, iid, checked) {
     i.done = true; i.appliedStueck = stueck; i.appliedKurs = kurs; i.appliedCHF = stueck * kurs * r; i.doneDate = today();
     state.liquiditaet = Math.max(0, (state.liquiditaet || 0) - i.appliedCHF);
     toast(`Gebucht: ${stueck} × ${e.ticker}, Liquidität −${fmtCHF(i.appliedCHF)}`);
+    celebrateTick(iid, before);
+    return;
   } else {
     const pos = state.positions.find(p => p.id === i.posId);
     if (pos) { const cost = pos.stueck * (pos.einstand ?? pos.kurs) - i.appliedStueck * i.appliedKurs; pos.stueck -= i.appliedStueck; if (pos.stueck <= 1e-9) state.positions = state.positions.filter(p => p !== pos); else pos.einstand = cost / pos.stueck; }
@@ -243,6 +271,19 @@ function tickItem(tnr, iid, checked) {
     i.done = false; delete i.appliedStueck; delete i.appliedKurs; delete i.appliedCHF; delete i.posId;
   }
   persist();
+}
+let tickTimer;
+function celebrateTick(iid, before) {
+  save(state);
+  const li = document.querySelector(`input[data-i="${iid}"]`)?.closest('li');
+  if (li) li.classList.add('done', 'just-done');
+  clearTimeout(tickTimer);
+  const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520;
+  tickTimer = setTimeout(() => {
+    const ms = D.collectMilestones(state, status(), planInfo(), before);
+    if (ms.length) D.queueMilestones(ms, id => { state.milestones[id] = today(); save(state); });
+    render();
+  }, wait);
 }
 
 // ---------- Portfolio ----------
@@ -446,6 +487,9 @@ function vSettings() {
     <h2>Leitplanken</h2><div class="fgrid">
       ${[['chShare', 'Schweiz-Anteil an Aktien, Ziel %'], ['chMin', 'Schweiz-Anteil, Untergrenze gelb %'], ['chMax', 'Schweiz-Anteil, taktisch max. %'], ['kernMax', 'Kernposition max. % Gesamtvermögen'], ['wetteMax', 'Wette max. % je Titel'], ['wettenTotal', 'Wetten total max. %'], ['themaMax', 'Thema max. %'], ['stressEquity', 'Stresstest Aktien %'], ['stressGold', 'Stresstest Gold %'], ['lossTolerance', 'Tragbarer Verlust %']].map(([k, l]) => `<label>${l}${numIn('l_' + k, L[k])}</label>`).join('')}
     </div>
+    <h2>Darstellung und Ziel</h2>
+    <div class="fgrid"><label>Zielvermögen (CHF)${numIn('vermoegenZiel', S.vermoegenZiel || 500000)}</label>
+    <label>Darstellung<select name="theme">${['system','light','dark'].map(t => `<option value="${t}" ${D.themePref()===t?'selected':''}>${{system:'System (automatisch)',light:'Hell',dark:'Dunkel'}[t]}</option>`).join('')}</select></label></div>
     <h2>Aufbau</h2><label class="check"><input type="checkbox" name="parkIdeen" ${S.parkIdeen ? 'checked' : ''}> «Eigene Ideen» im Basisplan-ETF parken, bis Ideen ausgewählt sind</label>
     <label class="check"><input type="checkbox" name="crashOn" ${S.crash.enabled ? 'checked' : ''}> Markteinbruch-Regel aktiv</label>
     <div class="fgrid"><label>Schwelle Markteinbruch %${numIn('crashTh', S.crash.threshold)}</label></div>
@@ -456,6 +500,9 @@ function vSettings() {
       ${e.rolle === 'thema' ? `<label class="check"><input type="checkbox" name="e${i}_aktiv" ${e.aktiv ? 'checked' : ''}> aktiv als Platzhalter</label>` : ''}</div><p class="muted small">${esc(e.hinweis || '')} · Quelle: ${esc(e.quelle)}</p></fieldset>`).join('')}
     <p class="muted small">Geänderte Werte gelten als «nicht verifiziert», bis du sie selbst geprüft hast. Spread und Handelsvolumen an der SIX sind nicht verifiziert.</p>
     <div class="btns"><button class="btn primary" type="submit">ETF speichern</button><button class="btn ghost" type="button" data-action="etf-reset">Vorschläge zurücksetzen</button></div></form>`;
+  h += `<section class="card"><h2>Ideen-JSON</h2><p class="muted">Themen und die Idee des Monats kommen später aus einer Forschungsdatei. Format: <code>ideeDesMonats</code> (titel, thema, teaser) und <code>themen</code> (Liste mit name, stand, teaser, farbe). Du kannst die Datei schon jetzt laden.</p>
+    <div class="btns"><label class="btn">Ideen-JSON importieren<input type="file" id="ideasFile" accept=".json,application/json" hidden></label>${state.ideas ? '<button class="btn ghost" type="button" data-action="ideas-reset">Mitgelieferte Vorschau verwenden</button>' : ''}</div>
+    <p class="muted small">${state.ideas ? 'Eigene Datei aktiv.' : 'Mitgelieferte Vorschau (data/ideas.json) ist aktiv.'}</p></section>`;
   h += `<section class="card"><h2>Daten und Sicherung</h2><p class="muted">Alle Daten liegen nur in diesem Browser (localStorage). Für PC und Handy: Sicherung exportieren und auf dem anderen Gerät importieren. Dropbox-Sync folgt.</p>
     <div class="btns"><button class="btn" data-action="backup-export">Sicherung exportieren (JSON)</button><label class="btn">Sicherung importieren<input type="file" id="backupFile" accept=".json,application/json" hidden></label></div>
     <div class="btns"><button class="btn ghost" data-action="demo-load">Beispieldaten laden</button>${state.demo ? '<button class="btn ghost" data-action="demo-clear">Beispieldaten entfernen</button>' : ''}<button class="btn ghost danger" data-action="wipe">Alle Daten löschen</button></div>
@@ -468,6 +515,8 @@ function saveSettings(form) {
   for (const b of C.BAUSTEINE) for (const k of ['target', 'min', 'max']) { const v = parseNum(f.get(`t_${b}_${k}`)); if (v != null) S.targets[b][k] = v; }
   for (const k of Object.keys(S.limits)) { const v = parseNum(f.get('l_' + k)); if (v != null) S.limits[k] = v; }
   S.parkIdeen = !!f.get('parkIdeen'); S.crash.enabled = !!f.get('crashOn');
+  const vz = parseNum(f.get('vermoegenZiel')); if (vz != null && vz > 0) S.vermoegenZiel = vz;
+  const theme = f.get('theme'); if (theme) D.applyTheme(theme);
   const th = parseNum(f.get('crashTh')); if (th != null) S.crash.threshold = th > 0 ? -th : th;
   const sum = C.BAUSTEINE.reduce((s, b) => s + S.targets[b].target, 0);
   persist(); toast(sum === 100 ? 'Gespeichert.' : `Gespeichert. Achtung: Ziele ergeben ${sum} %.`);
@@ -492,12 +541,13 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = fal
 function download(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
 // ---------- Events ----------
+document.getElementById('themeBtn')?.addEventListener('click', ev => { ev.preventDefault(); D.cycleTheme(); });
 document.addEventListener('click', async ev => {
   const el = ev.target.closest('[data-action]'); if (!el) return;
   const a = el.dataset.action;
   if (['tick', 'einz', 'rb-check'].includes(a)) return; // via change
   const map = {
-    'demo-load': () => { if (!isEmpty() && !state.demo && !confirm('Beispieldaten ersetzen deine aktuellen Daten (vorher Sicherung exportieren empfohlen). Fortfahren?')) return; state = demoState(); persist(); toast('Beispieldaten geladen. Das sind NICHT deine Zahlen.'); fxRefresh(true).catch(() => {}); },
+    'demo-load': () => { if (!isEmpty() && !state.demo && !confirm('Beispieldaten ersetzen deine aktuellen Daten (vorher Sicherung exportieren empfohlen). Fortfahren?')) return; state = demoState(); for (const m of D.collectMilestones(state, C.computeStatus(state), planInfo())) state.milestones[m.id] = today(); persist(); toast('Beispieldaten geladen. Das sind NICHT deine Zahlen.'); fxRefresh(true).catch(() => {}); },
     'demo-clear': () => { if (confirm('Beispieldaten entfernen und leer starten?')) { state = emptyState(); persist(); } },
     'wipe': () => { if (confirm('Wirklich alle Daten in diesem Browser löschen? Tipp: vorher Sicherung exportieren.')) { state = emptyState(); persist(); toast('Alle Daten gelöscht.'); } },
     'fx-refresh': () => fxRefresh(false),
@@ -516,6 +566,7 @@ document.addEventListener('click', async ev => {
     'backup-export': () => download(`anlage-app-sicherung-${today()}.json`, JSON.stringify(makeBackup(state), null, 2)),
     'set-reset': () => { if (confirm('Ziele, Bandbreiten und Leitplanken auf Standard zurücksetzen?')) { const d = C.defaultSettings(); Object.assign(state.settings, { targets: d.targets, limits: d.limits, crash: { ...d.crash, high: state.settings.crash.high, current: state.settings.crash.current } }); persist(); } },
     'etf-reset': () => { if (confirm('ETF-Vorschläge auf Standard zurücksetzen? Eingetragene Kurse gehen verloren.')) { state.settings.etfs = clone(DEFAULT_ETFS); persist(); } },
+    'ideas-reset': () => { state.ideas = null; ideasData = bundledIdeas; persist(); toast('Mitgelieferte Ideen-Vorschau aktiv.'); },
   };
   if (map[a]) { ev.preventDefault(); await map[a](); }
 });
@@ -527,6 +578,10 @@ document.addEventListener('change', ev => {
   else if (a === 'etf-kurs') { const e = etfByKey(el.dataset.k); e.kurs = parseNum(el.value); e.kursDatum = today(); persist(); }
   else if (a === 'item-stueck') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); const i = t.items.find(x => x.id === el.dataset.i); const v = parseNum(el.value); i.stueckOverride = v > 0 ? Math.floor(v) : undefined; persist(); }
   else if (a === 'pos-kurs') { const p = state.positions.find(x => x.id === el.dataset.id); p.kurs = parseNum(el.value); p.kursDatum = today(); persist(); }
+  else if (el.id === 'ideasFile') {
+    const file = el.files[0]; if (!file) return;
+    file.text().then(t => { try { const d = D.normalizeIdeas(JSON.parse(t)); state.ideas = d; ideasData = d; persist(); toast('Ideen-JSON geladen.'); } catch (e) { toast(e.message || 'Datei ungültig.'); } });
+  }
   else if (el.id === 'backupFile') {
     const file = el.files[0]; if (!file) return;
     file.text().then(t => { try { const s = validateBackup(JSON.parse(t)); if (confirm('Sicherung importieren? Die aktuellen Daten werden ersetzt.')) { state = s; persist(); toast('Sicherung importiert.'); } } catch (e) { toast(e.message || 'Datei ungültig.'); } });
@@ -544,10 +599,15 @@ document.addEventListener('submit', ev => {
   else if (f.id === 'setForm') saveSettings(f);
   else if (f.id === 'etfForm') saveEtfs(f);
 });
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { render.enter = true; render(); window.scrollTo(0, 0); });
 window.addEventListener('storage', e => { if (e.key === 'anlage-app-v1') { state = load(); render(); } });
 
+let ideasData = D.DEFAULT_IDEAS, bundledIdeas = D.DEFAULT_IDEAS;
+D.applyTheme();
+render.enter = true;
 render();
+D.fetchBundledIdeas().then(d => { bundledIdeas = d; if (!state.ideas) { ideasData = d; if (currentView() === 'start' || currentView() === 'themen') render(); } }).catch(() => {});
+if (state.ideas) ideasData = D.normalizeIdeas(state.ideas);
 // Wechselkurse beim Start automatisch holen, wenn älter als 1 Tag
 if (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 1) fxRefresh(true).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: new URL('./', document.baseURI).pathname }).catch(() => {});
