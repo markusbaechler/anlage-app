@@ -1,0 +1,80 @@
+{
+  "schema": "anlage-app-etf-lookthrough",
+  "version": 1,
+  "id": "2026-12",
+  "stand": "30.11.2026",
+  "titel": "Look-through: Regionen, Währungen, Sektoren, Top-Titel",
+  "disclaimer": "Wo ein ETF einen breiten Index nachbildet, verwendet die App die offiziellen Index-Kennzahlen des Factsheets — das ist eine Index-Näherung, nicht die exakte Fondsbestandsliste dieses Stichtags (Kassenbestand, Sampling und Rundungsdifferenzen können abweichen). Fehlt ein geprüfter Datenstand, bleibt das Feld leer statt erfunden.",
+  "indizes": {
+    "msci-world": {
+      "name": "MSCI World Index",
+      "stand": "30.11.2026",
+      "quelle": "MSCI World Index Factsheet (USD), 30.11.2026",
+      "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+      "art": "Fakt",
+      "waehrungIndex": "USD",
+      "regionen": {
+        "usa": 72.85,
+        "japan": 5.67,
+        "vereinigtesKoenigreich": 3.52,
+        "kanada": 3.42,
+        "schweiz": 2.37,
+        "uebrigeDM": 12.17
+      },
+      "regionenHinweis": "Offizielle Ländergewichte des Factsheets. «Other» (12.17 %) umfasst die übrigen 18 Industrieländer und wird nicht weiter aufgeteilt.",
+      "waehrungNaeherung": {
+        "USD": 72.85,
+        "JPY": 5.67,
+        "GBP": 3.52,
+        "CAD": 3.42,
+        "CHF": 2.37,
+        "uebrigeDM": 12.17
+      },
+      "waehrungHinweis": "Wirtschaftliche Währung näherungsweise nach Listing-Land des Index, nicht nach der Handelswährung des ETF und nicht nach Umsatz der Unternehmen. «übrige DM» ist vor allem EUR sowie AUD, SEK, HKD, SGD u. a. — ohne erfundene Feinaufteilung.",
+      "sektoren": {
+        "Information Technology": 27.78,
+        "Financials": 16.48,
+        "Industrials": 10.92,
+        "Health Care": 10.43,
+        "Consumer Discretionary": 9.35,
+        "Communication Services": 7.75,
+        "Consumer Staples": 5.61,
+        "Energy": 4.19,
+        "Materials": 3.2,
+        "Utilities": 2.61,
+        "Real Estate": 1.66
+      },
+      "holdings": [
+        { "name": "Apple", "gewicht": 5.99, "sektor": "Information Technology" },
+        { "name": "NVIDIA", "gewicht": 4.04, "sektor": "Information Technology" },
+        { "name": "Microsoft", "gewicht": 3.96, "sektor": "Information Technology" },
+        { "name": "Amazon.com", "gewicht": 2.89, "sektor": "Consumer Discretionary" },
+        { "name": "Alphabet A", "gewicht": 2.00, "sektor": "Communication Services", "emittent": "Alphabet" },
+        { "name": "Broadcom", "gewicht": 1.69, "sektor": "Information Technology" },
+        { "name": "Meta Platforms A", "gewicht": 1.60, "sektor": "Communication Services" },
+        { "name": "Alphabet C", "gewicht": 1.57, "sektor": "Communication Services", "emittent": "Alphabet" },
+        { "name": "Tesla", "gewicht": 1.36, "sektor": "Consumer Discretionary" },
+        { "name": "Eli Lilly", "gewicht": 1.29, "sektor": "Health Care" }
+      ],
+      "holdingsSumme": 26.40,
+      "holdingsHinweis": "Top 10 laut Factsheet, zusammen 26.40 %."
+    }
+  },
+  "etfs": {
+    "IE00BD4TXV59": {
+      "index": "msci-world",
+      "art": "index-naeherung",
+      "hinweis": "UBS Core MSCI World UCITS ETF: Look-through über das MSCI-World-Factsheet vom 30.11.2026, nicht die exakte Fondsbestandsliste dieses ETF."
+    },
+    "IE00B4L5Y983": {
+      "index": "msci-world",
+      "art": "index-naeherung",
+      "hinweis": "iShares Core MSCI World: dieselbe Index-Näherung (MSCI World Factsheet 30.11.2026)."
+    }
+  },
+  "ohneFactsheet": {
+    "CH0237935652": "iShares Core SPI (CH): Region und wirtschaftliche Währung 100 % Schweiz/CHF (Fondsdomizil und Index). Sektoren und Einzeltitel des SPI lagen in diesem Lauf nicht als geprüftes Factsheet vor.",
+    "CH0106027193": "UBS ETF (CH) Gold: 100 % Gold; keine Aktien-Sektoren oder Aktien-Regionen.",
+    "IE00BYZK4552": "iShares Automation & Robotics: keine geprüfte Bestandsliste in diesem Datenstand."
+  }
+}

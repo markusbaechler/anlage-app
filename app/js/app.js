@@ -8,9 +8,14 @@ import * as Ideas from './ideas.js';
 import * as G from './genius.js';
 import * as GU from './genius-ui.js';
 import { APP_VERSION, versionText } from './version.js';
+import * as A from './analyse.js';
+import * as AU from './analyse-ui.js';
+import * as Kurse from './kurse.js';
+import * as DBX from './dropbox-sync.js';
 
 const { fmtCHF, fmtPct, fmtNum, fmtDate, parseNum, LABEL } = C;
 let state = load();
+let lookCatalog = null, stressBundle = null, kurseData = null, thesenStatus = null, monatsbrief = null;
 const mig = G.migrateGeniusState(state.geniusPrefs);
 state.geniusPrefs = mig.prefs;
 let geniusMigrationNotes = mig.notes || [];
@@ -35,7 +40,7 @@ const VIEWS = [
   { id: 'themen', label: 'Themen & Ideen', short: 'Ideen', icon: '✦' },
   { id: 'lage', label: 'Lage', short: 'Lage', icon: '☁' },
   // Genius hängt unter Lage (#genius), ohne extra Tab.
-  { id: 'journal', label: 'Journal', short: 'Journal', icon: '✎' },
+  { id: 'analyse', label: 'Analyse', short: 'Analyse', icon: '◎' },
 ];
 const NAV_ICONS = {
   start: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>`,
@@ -44,12 +49,15 @@ const NAV_ICONS = {
   rebalancing: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>`,
   themen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9l5.5.5L15.5 13l1.5 5.5L12 16l-5 2.5L8.5 13 4.5 9.5 10 9z"/></svg>`,
   lage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16a5 5 0 0 1 1-9 6 6 0 0 1 11 2h1a4 4 0 0 1 0 8H7"/></svg>`,
-  journal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 0-2 2V4z"/><path d="M10 8h6M10 12h6"/></svg>`
+  analyse: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10l4 2 4-6 4 4 4-8v17"/><path d="M4 19h16"/></svg>`
 };
 const hashPath = () => {
   const raw = decodeURIComponent((location.hash || '#start').replace(/^#/, '') || 'start');
   const parts = raw.split('/').filter(Boolean);
-  return { view: parts[0] || 'start', themeId: parts[1], ideaId: parts[2] };
+  let view = parts[0] || 'start';
+  let themeId = parts[1], ideaId = parts[2];
+  if (view === 'journal') { themeId = themeId || 'journal'; view = 'analyse'; }
+  return { view, themeId, ideaId };
 };
 const currentView = () => hashPath().view;
 
@@ -66,21 +74,40 @@ function planInfo() {
 }
 function status() { return C.computeStatus(state); }
 function isEmpty() { return !state.positions.length && !(state.liquiditaet > 0); }
+function analyseCtx() {
+  return {
+    state, status: status(), path: hashPath(), today: today(),
+    lookCatalog, stressBundle, kurse: kurseData, thesenStatus, monatsbrief,
+    blAnnahmen, ideas: ideasData, costAssumptions, universum: etfUniversum,
+  };
+}
+function steuerAmpel() {
+  const ks = A.ks36(AU.ksInput(analyseCtx()));
+  const kurz = ks.allPass && !ks.missing
+    ? 'Vorprüfung nach KS 36 gemäss deinen Angaben erfüllt. Hilfsraster, keine Steuerberatung.'
+    : ks.sentence;
+  return { level: ks.level, kurz };
+}
 
 // ---------- Rendering ----------
 function render() {
   paintVersion();
   const v = currentView();
-  const navOn = (id) => v === id || (id === 'lage' && v === 'genius');
+  const navOn = (id) => v === id || (id === 'lage' && v === 'genius') || (id === 'analyse' && v === 'analyse');
   const nav = VIEWS.map(x => `<a href="#${x.id}" class="${navOn(x.id) ? 'active' : ''}" ${navOn(x.id) ? 'aria-current="page"' : ''}><span class="ni">${NAV_ICONS[x.id] || x.icon}</span><span class="nl">${x.label}</span><span class="ns">${x.short}</span></a>`).join('');
   $('#nav').innerHTML = nav;
   $('#settingsLink').classList.toggle('active', v === 'einstellungen');
   $('#demoBanner').hidden = !state.demo;
-  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, lage: vLage, genius: vGenius, journal: () => vPlaceholder('Journal', 4, 'Entscheidungsjournal mit Erfolgskontrolle nach 6 und 12 Monaten, taktische Abweichungen und Steuer-Ampel.'), einstellungen: vSettings }[v] || vStart;
+  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, lage: vLage, genius: vGenius, analyse: () => AU.page(analyseCtx()), einstellungen: vSettings }[v] || vStart;
   $('#main').innerHTML = fn();
+  if (v === 'analyse') AU.bind(analyseCtx());
   const path = hashPath();
   let title = (VIEWS.find(x => x.id === v)?.label || 'Einstellungen');
   if (v === 'genius') title = 'Fundament-Genius';
+  if (v === 'analyse') {
+    const sub = AU.SUBS.find(s => s.id === AU.subOf(path));
+    title = (sub && sub.label && sub.id) ? (sub.label + ' · Analyse') : 'Analyse';
+  }
   if (v === 'themen' && path.themeId) {
     const th = Ideas.findTheme(ideasData, path.themeId);
     const idea = path.ideaId && Ideas.findIdea(th, path.ideaId);
@@ -136,6 +163,12 @@ function vStart() {
   if (st.missing.length) todos.push(`<li class="todo"><div><b>${st.missing.length} Position(en) ohne Kurs oder Wechselkurs</b>, sie fehlen in der Rechnung.</div><a class="btn" href="#portfolio">Nachtragen</a></li>`);
   const fxNeeded = [...new Set(state.positions.map(p => (p.waehrung || 'CHF').toUpperCase()).filter(c => c !== 'CHF'))];
   if (fxNeeded.length && (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 7)) todos.push(`<li class="todo"><div><b>Wechselkurse aktualisieren</b> (${fxNeeded.join(', ')}).</div><button class="btn" data-action="fx-refresh">Jetzt holen</button></li>`);
+  const rebalDue = A.nextRebalanceDate(state.lastRebalance, 6, today());
+  if (rebalDue.overdue) todos.push(`<li class="todo"><div><b>Rebalancing fällig</b> (Termin ${fmtDate(rebalDue.due)}).</div><a class="btn" href="#rebalancing">Vorschlag</a></li>`);
+  for (const al of (typeof lookCatalog !== 'undefined' ? AU.alertsOf(analyseCtx()) : []).filter(a => a.typ === 'these' || a.typ === 'taktik' || a.typ === 'review').slice(0, 3)) {
+    todos.push(`<li class="todo"><div><b>${esc(al.titel)}</b><br>${esc(al.text)}</div><a class="btn" href="${esc(al.href)}">Ansehen</a></li>`);
+  }
+  if (st.total > 0) todos.push(`<li class="todo"><div><b>Analyse</b><br>Zielpfad, Durchblick, Stress-Tests und die Steuer-Ampel.</div><a class="btn" href="#analyse">Öffnen</a></li>`);
   h += `<section class="card"><h2>Was soll ich jetzt tun?</h2>${todos.length ? `<ul class="todos">${todos.join('')}</ul>` : '<p class="muted">Nichts Dringendes. Nächster Termin: ordentliches Rebalancing (zweimal pro Jahr).</p>'}</section>`;
 
   // Ampeln
@@ -143,13 +176,13 @@ function vStart() {
   const cards = [
     ['Aufteilung', aA, pi?.active ? 'Während des Aufbaus ist die Abweichung vom Ziel gewollt.' : aA === 'gruen' ? 'Alle vier Bausteine liegen in ihrer Bandbreite.' : aA === 'grau' ? 'Noch keine Werte.' : 'Mindestens ein Baustein liegt ausserhalb seiner Bandbreite.', '#portfolio'],
     ['Limiten', aL, aL === 'gruen' ? 'Keine Position und kein Thema über dem Maximalgewicht.' + chTxt : aL === 'grau' ? 'Noch keine Werte.' : aL === 'gelb' ? 'Etwas nähert sich einer Limite (über 90 %) oder der Schweiz-Anteil ist tief.' + chTxt : 'Mindestens eine Limite ist überschritten.' + chTxt, '#rebalancing'],
-    ['Risiko', aR, st.risk.loss == null ? 'Noch keine Werte.' : `Fallen Aktien um ${-state.settings.limits.stressEquity} %, verliert das Portfolio rund ${fmtPct(-st.risk.loss, 0)} (tragbar: ${-st.risk.tol} %).`, '#portfolio'],
-    ['Steuern', 'grau', 'Die Steuer-Ampel (Kriterien Kreisschreiben Nr. 36) folgt in Etappe 4.', '#journal'],
+    ['Risiko', aR, st.risk.loss == null ? 'Noch keine Werte.' : `Fallen Aktien um ${-state.settings.limits.stressEquity} %, verliert das Portfolio rund ${fmtPct(-st.risk.loss, 0)} (tragbar: ${-st.risk.tol} %). Historische Szenarien in der Analyse.`, '#analyse/risiko'],
+    ['Steuern', steuerAmpel().level, steuerAmpel().kurz, '#analyse/kosten'],
   ];
   h += `<section class="grid4">${cards.map(([t, l, s, href]) => `<a class="card ampelcard" href="${href}">${ampel(l)}<div><h3>${t}</h3><p>${s}</p></div></a>`).join('')}</section>`;
   h += GU.geniusTeaser(!!state.geniusComplete);
   h += D.ideasTeaser(ideasData);
-  h += fach(fachTable(st) + `<h4>Risiko-Faustrechnung</h4><p class="mono">Verlust = (Basisplan + Eigene Ideen) × ${state.settings.limits.stressEquity} % + Gold × ${state.settings.limits.stressGold} %<br>= (${fmtCHF(st.by.basis + st.by.ideen)}) × ${state.settings.limits.stressEquity} % + ${fmtCHF(st.by.gold)} × ${state.settings.limits.stressGold} % = ${fmtCHF(st.risk.lossCHF || 0)} = ${fmtPct(st.risk.loss)}</p><p class="muted">Ampel: grün bis ${state.settings.limits.lossTolerance} %, gelb bis ${state.settings.limits.lossTolerance - 5} %, sonst rot. Faustregel, keine historische Simulation (folgt in Etappe 3). Liquidität gilt als verlustfrei.</p>`);
+  h += fach(fachTable(st) + `<h4>Risiko-Faustrechnung</h4><p class="mono">Verlust = (Basisplan + Eigene Ideen) × ${state.settings.limits.stressEquity} % + Gold × ${state.settings.limits.stressGold} %<br>= (${fmtCHF(st.by.basis + st.by.ideen)}) × ${state.settings.limits.stressEquity} % + ${fmtCHF(st.by.gold)} × ${state.settings.limits.stressGold} % = ${fmtCHF(st.risk.lossCHF || 0)} = ${fmtPct(st.risk.loss)}</p><p class="muted">Ampel: grün bis ${state.settings.limits.lossTolerance} %, gelb bis ${state.settings.limits.lossTolerance - 5} %, sonst rot. Faustregel. Historische Analogien und Modell-VaR liegen unter <a href="#analyse/risiko">Analyse → Risiko</a>. Liquidität gilt hier als verlustfrei.</p>`);
   return h;
 }
 
@@ -477,6 +510,8 @@ function posDialog(p) {
       <label>Stückzahl${numIn('stueck', p.stueck, 'required')}</label>
       <label>Einstandspreis${numIn('einstand', p.einstand)}</label>
       <label>Aktueller Kurs${numIn('kurs', p.kurs)}</label>
+      <label>Kaufdatum<input type="date" name="kaufdatum" value="${esc(p.kaufdatum || '')}"></label>
+      <label class="check"><input type="checkbox" name="kursManuell" ${p.kursManuell ? 'checked' : ''}> Kurs manuell festgehalten (nicht aus der Kursdatei überschreiben)</label>
     </div>
     <datalist id="themenlist">${['Energie', 'Gesundheit', 'Quantencomputing', 'Nahrung', 'Wasser', 'Robotik, Drohnen, humanoide Roboter', 'Solide Titel (Qualitätsaktien)'].map(t => `<option value="${t}">`).join('')}</datalist>
     <p class="muted small">Preise in der Handelswährung. Kategorie gilt nur für Einzeltitel.</p>
@@ -484,12 +519,17 @@ function posDialog(p) {
 }
 function savePos(form) {
   const f = new FormData(form);
-  const p = { id: f.get('id') || uid(), titel: f.get('titel').trim(), isin: f.get('isin').trim().toUpperCase(), ticker: f.get('ticker').trim().toUpperCase(), baustein: f.get('baustein'), typ: f.get('typ'), kategorie: f.get('typ') === 'aktie' ? f.get('kategorie') : '', thema: f.get('thema').trim(), waehrung: (f.get('waehrung').trim() || 'CHF').toUpperCase(), schweiz: !!f.get('schweiz'), stueck: parseNum(f.get('stueck')), einstand: parseNum(f.get('einstand')), kurs: parseNum(f.get('kurs')) };
+  const p = { id: f.get('id') || uid(), titel: f.get('titel').trim(), isin: f.get('isin').trim().toUpperCase(), ticker: f.get('ticker').trim().toUpperCase(), baustein: f.get('baustein'), typ: f.get('typ'), kategorie: f.get('typ') === 'aktie' ? f.get('kategorie') : '', thema: f.get('thema').trim(), waehrung: (f.get('waehrung').trim() || 'CHF').toUpperCase(), schweiz: !!f.get('schweiz'), stueck: parseNum(f.get('stueck')), einstand: parseNum(f.get('einstand')), kurs: parseNum(f.get('kurs')), kaufdatum: (f.get('kaufdatum') || '').trim() || null, kursManuell: !!f.get('kursManuell') };
   if (!(p.stueck > 0)) return toast('Bitte eine gültige Stückzahl eingeben.');
   const old = state.positions.find(x => x.id === p.id);
   p.kursDatum = old && old.kurs === p.kurs ? old.kursDatum : (p.kurs != null ? today() : null);
   if (old) Object.assign(old, p); else state.positions.push(p);
   closeDialog(); persist();
+  if (p.typ === 'aktie' && lookCatalog) {
+    const lt = A.lookThroughPortfolio(status().positions, state.fx, lookCatalog);
+    const hit = A.alreadyInEtfs(p.titel, lt).concat(A.alreadyInEtfs(p.ticker, lt))[0];
+    if (hit && hit.pct > 0.3) toast(`Hinweis Durchblick: ${hit.name} steckt über ETFs bereits zu rund ${C.fmtPct(hit.pct)} im Depot (Index-Näherung).`);
+  }
 }
 
 // CSV-Import
@@ -571,14 +611,28 @@ function vRebal() {
   const buys = all.filter(o => o.chf > 0), sells = all.filter(o => o.chf < 0);
   const sentence = all.length ? `${sells.length ? `${sells.length} Verkauf/Kürzung${sells.length > 1 ? 'en' : ''} und ` : ''}${buys.length} Kauf${buys.length !== 1 ? 'e' : ''}: ${rb.mode === 'einzahlung' ? 'so fliesst die Einzahlung in die untergewichteten Bausteine.' : 'so kommt das Portfolio zurück in die Bandbreiten.'}` : rb.mode === 'einzahlung' && !(parseNum(rb.betrag) > 0) ? 'Gib den Betrag der neuen Einzahlung ein.' : 'Kein Handlungsbedarf: alles liegt in den Bandbreiten und innerhalb der Limiten.';
   const noAmt = rb.mode === 'einzahlung' && !(parseNum(rb.betrag) > 0) && !all.length;
-  h += head(noAmt ? 'grau' : all.length ? (sells.some(o => o.aktion === 'Kürzen') ? 'rot' : 'gelb') : 'gruen', sentence, 'Gehandelt wird von Hand bei Saxo. Die Liste ist ein Vorschlag.');
+  const due = A.nextRebalanceDate(state.lastRebalance, 6, today());
+  const dueTxt = state.lastRebalance
+    ? `Letztes Rebalancing: ${fmtDate(state.lastRebalance)}. Nächster Termin (6 Monate): ${fmtDate(due.due)}${due.overdue ? ' — fällig' : ''}.`
+    : `Noch kein Datum hinterlegt. Typisch zweimal jährlich (z. B. 30.06. und 31.12.). Nächster Kalendertermin: ${fmtDate(due.due)}.`;
+  h += head(noAmt ? 'grau' : all.length ? (sells.some(o => o.aktion === 'Kürzen') ? 'rot' : 'gelb') : 'gruen', sentence, 'Gehandelt wird von Hand bei Saxo. Die Liste ist ein Vorschlag. ' + dueTxt);
   if (pi?.active) h += `<div class="card note">Der <a href="#aufbau">Aufbauplan</a> läuft noch. Für die Erstinvestition dort die Tranchen abarbeiten; hier nur für zusätzliche Einzahlungen oder Limiten.</div>`;
   h += `<section class="card"><div class="seg" role="tablist"><button class="${rb.mode === 'einzahlung' ? 'on' : ''}" data-action="rb-mode" data-m="einzahlung">Neue Einzahlung</button><button class="${rb.mode === 'ordentlich' ? 'on' : ''}" data-action="rb-mode" data-m="ordentlich">Ordentliches Rebalancing</button></div>
     <form id="rbForm" class="inline"><label>${rb.mode === 'einzahlung' ? 'Betrag der Einzahlung (CHF)' : 'Zusätzliches neues Geld (optional, CHF)'}${numIn('betrag', rb.betrag, 'placeholder="z.B. 10\'000"')}</label><button class="btn primary" type="submit">Berechnen</button></form>
     <p class="muted small">${rb.mode === 'einzahlung' ? 'Die Einzahlung geht zuerst in den am stärksten untergewichteten Baustein (auch Liquidität). Keine Verkäufe.' : 'Zweimal pro Jahr: Bausteine ausserhalb der Bandbreite zurück auf Ziel, zuerst mit vorhandener Liquidität und neuem Geld, Verkäufe nur wenn nötig.'} Limiten-Verletzungen werden immer gekürzt.</p></section>`;
   if (all.length) {
     h += `<section class="card"><div class="sechead"><h2>Checkliste für Saxo</h2><button class="btn" data-action="rb-copy">Liste kopieren</button></div><ul class="checklist">${all.map((o, k) => { const key = `${o.aktion}|${o.isin || o.titel}|${Math.round(o.chf)}`; return `<li class="${rb.checks[key] ? 'done' : ''}"><label class="tick"><input type="checkbox" data-action="rb-check" data-key="${esc(key)}" ${rb.checks[key] ? 'checked' : ''}></label><div class="ib"><div class="it"><span class="tag ${o.chf < 0 ? 'rot' : 'gruen'}">${o.aktion}</span> <b>${esc(o.titel)}</b> <span class="tag b-${o.baustein}">${LABEL[o.baustein]}</span></div><span class="etfmeta">${esc([o.isin, o.ticker].filter(Boolean).join(' · '))}${o.grund ? ' · ' + esc(o.grund) : ''}</span><div class="irow"><span class="chf">${fmtCHF(Math.abs(o.chf))}</span><span>${o.stueck != null ? `≈ <b>${fmtNum(Math.abs(o.stueck))}</b> Stück à ${fmtNum(o.kurs, 2)} ${esc(o.waehrung)}` : '<span class="tag gelb">Kurs fehlt für Stückzahl</span>'}</span></div></div></li>`; }).join('')}</ul>
-      <p class="muted small">Nach dem Handel: Positionen im Portfolio nachtragen (Stückzahl, Kurs) und Liquidität anpassen.</p></section>`;
+      <p class="muted small">Nach dem Handel: Positionen im Portfolio nachtragen (Stückzahl, Kurs) und Liquidität anpassen. Einzahlungen zuerst nutzen — das spart Verkaufskosten und schont die Haltedauer (KS 36).</p></section>`;
+    const costs = A.costOfOrders(all, costAssumptions || G.defaultCostAssumptions(fundamentData));
+    const shortHold = sells.filter(o => {
+      const pos = (state.positions || []).find(x => (x.isin && x.isin === o.isin) || x.titel === o.titel);
+      return pos && pos.kaufdatum && A.daysBetween(pos.kaufdatum, today()) < 182;
+    });
+    h += `<section class="card"><h2>Kosten- und Steuerhinweis (Schätzung)</h2>
+      <p>Geschätzte Handelskosten für diesen Vorschlag (Kommission Classic, Umsatzabgabe, FX, angenommener Spread): <b>${fmtCHF(costs.total, 0)}</b>. ${esc(costs.hinweis)}</p>
+      ${shortHold.length ? `<p class="warn">Verkauf von Positionen mit Haltedauer unter 6 Monaten: ${shortHold.map(o => esc(o.titel)).join(', ')}. Das berührt das Vorprüfungskriterium der Haltedauer im <a href="#analyse/kosten">Kreisschreiben 36</a>.</p>` : ''}
+      <form id="rebalDateForm" class="inline"><label>Letztes Rebalancing<input type="date" name="lastRebalance" value="${esc(state.lastRebalance || '')}"></label><button class="btn" type="submit">Datum speichern</button></form>
+    </section>`;
   }
   const st = status();
   h += fach(`<h4>Berechnungsweg</h4><ol>${(res.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
@@ -620,10 +674,16 @@ function vSettings() {
   h += `<section class="card"><h2>Ideen-JSON</h2><p class="muted">Monatliche Forschungsdatei laden (Schema mit <code>themes</code>, Steckbriefen und <code>topPicks</code>, oder das kompakte App-Format mit <code>themen</code> und <code>ideeDesMonats</code>). Eine neue Datei ersetzt die angezeigten Ideen, nicht dein Depot.</p>
     <div class="btns"><label class="btn">Ideen-JSON importieren<input type="file" id="ideasFile" accept=".json,application/json" hidden></label>${state.ideas ? '<button class="btn ghost" type="button" data-action="ideas-reset">Mitgelieferte Vorschau verwenden</button>' : ''}</div>
     <p class="muted small">${state.ideas ? 'Eigene Datei aktiv.' : 'Mitgelieferte Vorschau (data/ideas.json) ist aktiv.'}</p></section>`;
-  h += `<section class="card"><h2>Daten und Sicherung</h2><p class="muted">Alle Daten liegen nur in diesem Browser (localStorage). Für PC und Handy: Sicherung exportieren und auf dem anderen Gerät importieren. Dropbox-Sync folgt.</p>
+  h += `<section class="card"><h2>Dropbox-Sync (Vorbereitung)</h2>
+    <p class="muted">${esc(DBX.statusLabel(state))} Persönliche Depotdaten liegen nie im Git-Repository, nur in diesem Browser oder — nach deiner Auslösung — in deinem Dropbox-App-Ordner.</p>
+    <form id="dropboxForm" class="inline"><label>Dropbox-App-Key (PKCE)<input name="appKey" value="${esc(state.dropbox?.appKey || '')}" autocomplete="off" placeholder="noch leer"></label><button class="btn" type="submit">Key speichern</button></form>
+    <div class="btns">${state.dropbox?.appKey ? `<button class="btn" data-action="dbx-connect">${DBX.loadToken() ? 'Erneut verbinden' : 'Mit Dropbox verbinden'}</button>
+      ${DBX.loadToken() ? '<button class="btn" data-action="dbx-upload">Jetzt in Dropbox sichern</button><button class="btn" data-action="dbx-download">Aus Dropbox laden</button><button class="btn ghost" data-action="dbx-off">Verbindung trennen</button>' : ''}` : ''}</div>
+    <p class="muted small">Redirect-URI in der Dropbox-App: die Adresse dieser Seite (GitHub Pages). Ohne App-Key bleibt der Sync inaktiv.</p></section>`;
+  h += `<section class="card"><h2>Daten und Sicherung</h2><p class="muted">Alle Daten liegen nur in diesem Browser (localStorage). Für PC und Handy: Sicherung exportieren und auf dem anderen Gerät importieren, oder Dropbox sobald der App-Key steht.</p>
     <div class="btns"><button class="btn" data-action="backup-export">Sicherung exportieren (JSON)</button><label class="btn">Sicherung importieren<input type="file" id="backupFile" accept=".json,application/json" hidden></label></div>
     <div class="btns"><button class="btn ghost" data-action="demo-load">Beispieldaten laden</button>${state.demo ? '<button class="btn ghost" data-action="demo-clear">Beispieldaten entfernen</button>' : ''}<button class="btn ghost danger" data-action="wipe">Alle Daten löschen</button></div>
-    <p class="muted small">Kurse: werden von Hand eingetragen (Portfolio und Aufbauplan). Ein kostenloser, zuverlässiger Kursdienst ohne Schlüssel, der direkt aus dem Browser abrufbar ist, existiert derzeit nicht; ein Anbieter wird in einer nächsten Etappe angebunden. Wechselkurse: frankfurter.dev.</p>
+    <p class="muted small">Kurse: aus der öffentlichen Datei <code>data/kurse.json</code> (Updater, mit Quelle und Datum) oder manuell. Manuell festgehaltene Kurse werden nicht überschrieben. Anzeige «Kurse vom …» in der Analyse. Wechselkurse: frankfurter.dev, plus FX aus der Kursdatei wenn vorhanden.</p>
     <p class="muted small">Zuletzt gespeichert: ${state.updated ? new Date(state.updated).toLocaleString('de-CH') : '–'}</p>
     <p class="muted small">App-Version: <b>${esc(versionText())}</b>. Wenn hier eine ältere Nummer steht als auf GitHub Pages, einmal neu laden – es erscheint auch ein Banner, sobald eine neue Version bereitliegt.</p></section>`;
   return h;
@@ -656,7 +716,51 @@ function openDialog(html) { const d = $('#dlg'); $('#dlgBody').innerHTML = html;
 function closeDialog() { $('#dlg').close(); }
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3200); }
-function download(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+function download(name, text, mime = 'application/json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+
+function saveJournal(form) {
+  const fd = new FormData(form);
+  const typ = fd.get('typ');
+  const entry = {
+    id: uid(), typ, date: fd.get('date') || today(),
+    titel: (fd.get('titel') || '').trim(),
+    isin: (fd.get('isin') || '').trim(),
+    ticker: (fd.get('ticker') || '').trim(),
+    expectation: (fd.get('expectation') || '').trim(),
+    preMortem: (fd.get('preMortem') || '').trim(),
+    until: fd.get('until') || null,
+    kaufdatum: fd.get('kaufdatum') || null,
+    ideaId: fd.get('ideaId') || null,
+    review6: null, review12: null, closed: false,
+  };
+  if (typ === 'kauf' && !entry.preMortem) return toast('Das Pre-Mortem ist Pflicht — warum wäre die Wette in zwei Jahren gescheitert?');
+  if (!state.journal) state.journal = { entries: [] };
+  state.journal.entries.push(entry);
+  if (typ === 'nein') {
+    const idea = AU.findIdeaFromKey(ideasData, entry.ideaId);
+    (state.rejectedIdeas || (state.rejectedIdeas = [])).push({
+      ideaId: entry.ideaId, date: entry.date, name: entry.titel, ticker: entry.ticker || idea?.ticker, yahooTicker: idea?.yahooTicker, seen: entry.date, rejectedAt: entry.date,
+    });
+  }
+  closeDialog(); persist(); toast('Im Journal festgehalten.');
+}
+function bindJournalDialog() {
+  const sel = document.querySelector('#jlForm [name=ideaId]');
+  if (!sel) return;
+  const paint = () => {
+    const idea = AU.findIdeaFromKey(ideasData, sel.value);
+    const box = document.getElementById('advocatusBox');
+    if (box) box.innerHTML = AU.advocatusHtml(idea, A.lookThroughPortfolio(status().positions, state.fx, lookCatalog));
+    if (idea) {
+      const titel = document.querySelector('#jlForm [name=titel]');
+      const isin = document.querySelector('#jlForm [name=isin]');
+      if (titel && !titel.value) titel.value = idea.kurzname || idea.name || '';
+      if (isin && !isin.value) isin.value = idea.isin || idea.ticker || '';
+    }
+  };
+  sel.addEventListener('change', paint);
+  paint();
+}
 
 // ---------- Events ----------
 document.getElementById('themeBtn')?.addEventListener('click', ev => { ev.preventDefault(); D.cycleTheme(); });
@@ -715,6 +819,28 @@ document.addEventListener('click', async ev => {
       persist();
       toast('Manuelle Gewichte gelöst. Die Sichten gelten wieder.');
     },
+    'an-print': () => { document.body.classList.add('print-bericht'); window.print(); setTimeout(() => document.body.classList.remove('print-bericht'), 500); },
+    'an-csv-pos': () => download(`anlage-positionen-${today()}.csv`, AU.csvPositions(analyseCtx()), 'text/csv'),
+    'an-csv-cf': () => download(`anlage-cashflows-${today()}.csv`, AU.csvCashflows(analyseCtx()), 'text/csv'),
+    'an-csv-lt': () => download(`anlage-lookthrough-${today()}.csv`, AU.csvLookthrough(analyseCtx()), 'text/csv'),
+    'ertrag-del': () => { state.steuerErtraege = (state.steuerErtraege || []).filter(x => x.id !== el.dataset.id); persist(); },
+    'jl-new': () => { openDialog(AU.journalDialog(el.dataset.typ || 'kauf', analyseCtx())); bindJournalDialog(); },
+    'jl-review': () => {
+      const e = (state.journal.entries || []).find(x => x.id === el.dataset.id);
+      if (e) openDialog(AU.reviewDialog(e, el.dataset.which));
+    },
+    'jl-close': () => { const e = (state.journal.entries || []).find(x => x.id === el.dataset.id); if (e) { e.closed = true; persist(); } },
+    'jl-del': () => { if (confirm('Eintrag löschen?')) { state.journal.entries = state.journal.entries.filter(x => x.id !== el.dataset.id); persist(); } },
+    'dbx-connect': () => { if (!state.dropbox?.appKey) return toast('Zuerst den App-Key speichern.'); DBX.beginAuth(state.dropbox.appKey); },
+    'dbx-upload': async () => { try { await DBX.uploadBackup(state.dropbox.appKey, makeBackup(state)); toast('In Dropbox gesichert.'); } catch (e) { toast(e.message || 'Upload fehlgeschlagen.'); } },
+    'dbx-download': async () => {
+      try {
+        const data = await DBX.downloadBackup(state.dropbox.appKey);
+        const s = validateBackup(data);
+        if (confirm('Sicherung aus Dropbox importieren? Die aktuellen Daten im Browser werden ersetzt.')) { state = s; persist(); toast('Aus Dropbox geladen.'); }
+      } catch (e) { toast(e.message || 'Download fehlgeschlagen.'); }
+    },
+    'dbx-off': () => { DBX.disconnect(); persist(); toast('Dropbox-Verbindung in diesem Browser getrennt.'); },
     'star': () => {
       const key = el.dataset.key; if (!key) return;
       const list = Array.isArray(state.watchlist) ? state.watchlist : (state.watchlist = []);
@@ -743,7 +869,7 @@ document.addEventListener('change', ev => {
   else if (a === 'rb-check') { rb.checks[el.dataset.key] = el.checked; el.closest('li').classList.toggle('done', el.checked); }
   else if (a === 'etf-kurs') { const e = etfByKey(el.dataset.k); e.kurs = parseNum(el.value); e.kursDatum = today(); persist(); }
   else if (a === 'item-stueck') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); const i = t.items.find(x => x.id === el.dataset.i); const v = parseNum(el.value); i.stueckOverride = v > 0 ? Math.floor(v) : undefined; persist(); }
-  else if (a === 'pos-kurs') { const p = state.positions.find(x => x.id === el.dataset.id); p.kurs = parseNum(el.value); p.kursDatum = today(); persist(); }
+  else if (a === 'pos-kurs') { const p = state.positions.find(x => x.id === el.dataset.id); p.kurs = parseNum(el.value); p.kursDatum = today(); p.kursManuell = true; persist(); }
   else if (a === 'genius-anker') {
     const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
     p.ankerGdp = Number(el.value);
@@ -813,6 +939,34 @@ document.addEventListener('submit', ev => {
   else if (f.id === 'rbForm') { rb.betrag = new FormData(f).get('betrag'); rb.checks = {}; render(); }
   else if (f.id === 'setForm') saveSettings(f);
   else if (f.id === 'etfForm') saveEtfs(f);
+  else if (f.id === 'ksForm') {
+    const fd = new FormData(f);
+    state.ks36 = state.ks36 || {};
+    for (const k of ['reineinkommen', 'realisierteGewinne', 'startbestandJahr', 'umsatzJahr']) {
+      const v = parseNum(fd.get(k)); state.ks36[k] = v;
+    }
+    state.ks36.fremdkapital = !!fd.get('fremdkapital');
+    state.ks36.derivate = fd.get('derivate') || 'keine';
+    persist(); toast('Steuer-Ampel aktualisiert.');
+  }
+  else if (f.id === 'ertragForm') {
+    const fd = new FormData(f);
+    const row = { id: uid(), jahr: fd.get('jahr'), titel: fd.get('titel'), betrag: parseNum(fd.get('betrag')), typ: fd.get('typ') || 'Ertrag', quelle: 'manuell' };
+    if (!(row.betrag != null) || !row.titel) return toast('Titel und Betrag angeben.');
+    (state.steuerErtraege || (state.steuerErtraege = [])).push(row); persist(); toast('Ertrag eingetragen.');
+  }
+  else if (f.id === 'rebalDateForm') {
+    state.lastRebalance = new FormData(f).get('lastRebalance') || null; persist(); toast('Rebalancing-Datum gespeichert.');
+  }
+  else if (f.id === 'dropboxForm') {
+    state.dropbox = state.dropbox || {}; state.dropbox.appKey = (new FormData(f).get('appKey') || '').trim(); persist(); toast(state.dropbox.appKey ? 'App-Key gespeichert.' : 'App-Key entfernt.');
+  }
+  else if (f.id === 'jlForm') saveJournal(f);
+  else if (f.id === 'reviewForm') {
+    const fd = new FormData(f);
+    const e = (state.journal.entries || []).find(x => x.id === fd.get('id'));
+    if (e) { e[fd.get('which')] = fd.get('text'); closeDialog(); persist(); toast('Review gespeichert.'); }
+  }
 });
 window.addEventListener('hashchange', () => { render.enter = true; render(); window.scrollTo(0, 0); });
 window.addEventListener('storage', e => { if (e.key === 'anlage-app-v1') { state = load(); render(); } });
@@ -833,12 +987,26 @@ Promise.all([
   fetchJson('data/etf-universum.json').then(u => u.etfs || []),
   fetchJson('data/bl-annahmen-2026-12.json').catch(() => null),
   fetchJson('data/fundament-2026-12.json').catch(() => null),
-]).then(([lage, etfs, ann, fund]) => {
+  fetchJson('data/etf-lookthrough-2026-12.json').catch(() => null),
+  fetchJson('data/stress-szenarien-2026-12.json').catch(() => null),
+  fetchJson('data/kurse.json').catch(() => null),
+  fetchJson('data/thesen-status.json').catch(() => null),
+  fetchJson(`data/monatsbrief-${new Date().toISOString().slice(0, 7)}.json`).catch(() => null),
+]).then(([lage, etfs, ann, fund, look, stress, kurse, thesen, brief]) => {
   bundledLage = lage; etfUniversum = etfs; blAnnahmen = ann; fundamentData = fund;
+  lookCatalog = look; stressBundle = stress; kurseData = kurse; thesenStatus = thesen; monatsbrief = brief;
   if (state.lagebild) { try { lageData = G.normalizeLagebild(state.lagebild); } catch { lageData = lage; } }
   else lageData = lage;
-  if (['start','lage','genius','aufbau'].includes(currentView())) render();
+  if (kurseData) {
+    const r = Kurse.applyKurseToState(state, kurseData);
+    if (r.applied) save(state);
+  }
+  if (['start','lage','genius','aufbau','analyse','rebalancing','portfolio'].includes(currentView())) render();
 }).catch(e => console.warn(e));
+// Dropbox OAuth-Rückkehr (?code=)
+if (new URLSearchParams(location.search).get('code') && state.dropbox?.appKey) {
+  DBX.consumeRedirect(state.dropbox.appKey).then(() => { toast('Dropbox verbunden.'); render(); }).catch(e => toast(e.message || 'Dropbox-Anmeldung fehlgeschlagen.'));
+}
 if (state.ideas) ideasData = D.normalizeIdeas(state.ideas);
 if (!state.geniusPrefs) state.geniusPrefs = G.DEFAULT_PREFS;
 function paintVersion() {
@@ -875,4 +1043,4 @@ function setupUpdates() {
 // Wechselkurse beim Start automatisch holen, wenn älter als 1 Tag
 if (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 1) fxRefresh(true).catch(() => {});
 setupUpdates();
-window.__app = { get state() { return state; }, C };
+window.__app = { get state() { return state; }, C, A, AU };

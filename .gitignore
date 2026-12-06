@@ -1,3 +1,5 @@
 node_modules
 tests/shots
 .netlify
+__pycache__/
+*.pyc

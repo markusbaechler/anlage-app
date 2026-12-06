@@ -3,7 +3,7 @@ import { DEFAULT_ETFS } from './etfs.js';
 const KEY = 'anlage-app-v1';
 export const clone = o => JSON.parse(JSON.stringify(o));
 export function emptyState() {
-  return { version: 1, settings: { ...defaultSettings(), etfs: clone(DEFAULT_ETFS), vermoegenZiel: 500000 }, positions: [], liquiditaet: 0, fx: { rates: {}, date: null, quelle: null }, plan: null, demo: false, rebalChecks: {}, milestones: {}, ideas: null, watchlist: [], geniusPrefs: null, geniusComplete: false, lagebild: null, updated: null };
+  return { version: 1, settings: { ...defaultSettings(), etfs: clone(DEFAULT_ETFS), vermoegenZiel: 500000 }, positions: [], liquiditaet: 0, fx: { rates: {}, date: null, quelle: null }, plan: null, demo: false, rebalChecks: {}, milestones: {}, ideas: null, watchlist: [], geniusPrefs: null, geniusComplete: false, lagebild: null, journal: { entries: [] }, deposits: [], transactions: [], rejectedIdeas: [], lastRebalance: null, ks36: {}, steuerErtraege: [], dropbox: { appKey: '' }, updated: null };
 }
 export function normalize(s) {
   const e = emptyState();
@@ -21,6 +21,14 @@ export function normalize(s) {
   if (!out.geniusPrefs) out.geniusPrefs = null;
   if (out.geniusComplete == null) out.geniusComplete = false;
   if (!out.lagebild) out.lagebild = null;
+  if (!out.journal || !Array.isArray(out.journal.entries)) out.journal = { entries: [] };
+  if (!Array.isArray(out.deposits)) out.deposits = [];
+  if (!Array.isArray(out.transactions)) out.transactions = [];
+  if (!Array.isArray(out.rejectedIdeas)) out.rejectedIdeas = [];
+  if (!Array.isArray(out.steuerErtraege)) out.steuerErtraege = [];
+  if (!out.ks36) out.ks36 = {};
+  if (!out.dropbox) out.dropbox = { appKey: '' };
+  if (out.lastRebalance === undefined) out.lastRebalance = null;
   return out;
 }
 export function load() {

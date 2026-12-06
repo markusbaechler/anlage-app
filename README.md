@@ -20,12 +20,12 @@ python3 -m http.server 18431
 # http://localhost:18431/app/  (oder einen Symlink anlage-app → app anlegen)
 ```
 
-- Rechentests: `node tests/calc.test.mjs`
+- Rechentests: `node tests/calc.test.mjs` und `node tests/analyse.test.mjs`
 - Browser-Smoke-Test: `python3 tests/smoke.py http://localhost:18431/` (Playwright)
 
 Die App liegt in `app/`. GitHub Pages wird über GitHub Actions aus diesem Ordner veröffentlicht. Daten bleiben im Browser (localStorage); der Programmcode enthält keine persönlichen Daten.
 
-Module: `js/calc.js` (Rechnungen), `js/etfs.js` (ETF-Vorschläge), `js/csv.js` (CSV + Spaltenzuordnung), `js/store.js` (localStorage, Sicherung), `js/demo.js` (Beispieldaten), `js/app.js` (UI).
+Module: `js/calc.js` (Rechnungen), `js/etfs.js` (ETF-Vorschläge), `js/csv.js` (CSV + Spaltenzuordnung), `js/store.js` (localStorage, Sicherung), `js/demo.js` (Beispieldaten), `js/analyse.js` / `js/analyse-ui.js` (Analyse), `js/kurse.js` (Kursdatei), `js/dropbox-sync.js` (Dropbox-PKCE), `js/app.js` (UI).
 
 ## Darstellung
 
@@ -53,3 +53,49 @@ Der Bereich **Lage** und die Karte auf der Startseite führen zum Fundament-Geni
 Der Neutralanker mischt MSCI-ACWI-Marktkapitalisierung und IWF-BIP-Anteile (Standard 50/50). Regionen lassen sich von «raus (0 %)» bis «stark über» setzen, optional mit einem direkten Gewicht («Auf Modell zurücksetzen» löst Overrides). Bewertung, Meinungen und eine Diversifikationskappe (Standard 45 %) führen zum Mix; Lagebild-Tilts heben eine auf 0 % gesetzte Region nicht wieder an. Szenarien Basis/Bull/Bär zeigen die Haus-Spanne. Ein Kostenrechner schätzt TER, Saxo-Kommission, gesetzliche Umsatzabgabe, Devisenmarge und einen angenommenen Spread über 20 Jahre; gewählt wird die günstigste liquide SIX-Linie, Abweichungen (etwa eine thesaurierende statt einer CHF-Linie) sind in der Fachansicht begründet.
 
 Annahmen: `app/data/bl-annahmen-2026-12.json`, `app/data/fundament-2026-12.json`. Universum und Lagebild: `app/data/etf-universum.json`, `app/data/lagebild-2026-12.json` (in den Einstellungen ersetzbar). App-Version im Footer und in den Einstellungen; bei einem Update erscheint ein Banner «Neue Version verfügbar – neu laden». Der Knopf «Als Basisplan übernehmen» schreibt die Gewichte in den Aufbauplan und gleicht Gold-Ziel und Gold-ETF an. Kennzahlen: justETF (06.12.2026) und die im Lagebild bzw. Fundament-JSON genannten Quellen. Keine Anlageberatung. Saxo-Verfügbarkeit: «SIX-kotiert, wahrscheinlich» – vor dem Kauf in der Saxo-Suche prüfen.
+
+
+## Analyse (v10)
+
+Der Tab **Analyse** bündelt die Profisichten, ohne die Navigation mit acht neuen Reitern zu füllen. Unterseiten:
+
+| Bereich | Tiefer Link |
+| --- | --- |
+| Übersicht | https://markusbaechler.github.io/anlage-app/#analyse |
+| Zielpfad (Monte-Carlo) | https://markusbaechler.github.io/anlage-app/#analyse/ziel |
+| Durchblick (Look-through) | https://markusbaechler.github.io/anlage-app/#analyse/blick |
+| Performance, Scoreboard | https://markusbaechler.github.io/anlage-app/#analyse/performance |
+| Risiko / Szenarien | https://markusbaechler.github.io/anlage-app/#analyse/risiko |
+| Kosten & Steuer-Ampel (KS 36) | https://markusbaechler.github.io/anlage-app/#analyse/kosten |
+| Journal, Thesen-Wächter, Verhaltens-Spiegel | https://markusbaechler.github.io/anlage-app/#analyse/journal |
+| Monatsbrief, Drucken, CSV | https://markusbaechler.github.io/anlage-app/#analyse/bericht |
+
+Alle Modellzahlen (Monte-Carlo, VaR/CVaR, erwartete Volatilität) sind als Schätzung gekennzeichnet. Historische Stress-Analogien tragen Quelle und Datum; Gold ohne geprüfte Zahl im selben Fenster bleibt unberührt. Die Taiwan-Krise ist kein historisches Ereignis — die Schocks sind ausdrückliche, änderbare Annahmen. Performance: Modified Dietz und XIRR, wenn Kaufdaten vorliegen; ein echter TWR braucht eine lückenlose Kursreihe, die die App nicht speichert. Look-through der Kern-Welt-ETFs über das MSCI-World-Factsheet vom 30.11.2026 (Index-Näherung, nicht die exakte Fondsbestandsliste). Die Steuer-Ampel folgt den fünf Vorprüfungskriterien von Kreisschreiben Nr. 36 (ESTV, 27.07.2012) und ist ein Hilfsraster, keine Steuerberatung — unerfüllte Kriterien bedeuten nicht automatisch gewerbsmässigen Handel.
+
+Quellen: `app/data/stress-szenarien-2026-12.json`, `app/data/etf-lookthrough-2026-12.json`.
+
+**Journal:** Vor einem Kauf drei Gegenargumente (Advocatus Diaboli aus Steckbrief-Gegenthese plus datierte Warnsignale) und ein Pflicht-Pre-Mortem. Reviews nach 6 und 12 Monaten gegen das Nichtstun. Taktische Abweichungen mit Ablaufdatum. Abgelehnte Ideen («Was hat dein Nein gekostet?») brauchen eine Kurs-Historie seit dem Entscheiddatum.
+
+**Kurse:** Die App lädt `app/data/kurse.json` (öffentlich, mit Quelle und Datum) und füllt Positionen nach ISIN/Ticker, sofern der Kurs nicht manuell festgehalten ist. Anzeige «Kurse vom …».
+
+**Dropbox:** In den Einstellungen einen App-Key eintragen; OAuth 2 PKCE sichert auf Auslösung in den Dropbox-App-Ordner (`/anlage-app-backup.json`). Ohne Key bleibt der Sync inaktiv. Persönliche Depotdaten liegen nie im Git-Repository.
+
+## Daten-Updater (öffentliche Marktdaten)
+
+Box-seitig, im Ordner `updater/`. Es werden **nur öffentliche Marktdaten** geschrieben, niemals das persönliche Depot.
+
+```bash
+# Wöchentlich: Kurse, FX, ausgewählte Fundamentaldaten, Thesen-Status, Wochenhistorie
+python3 updater/weekly.py
+
+# Dieselben Dateien committen und pushen (nur app/data/kurse.json, thesen-status.json, kurs-historie/)
+python3 updater/weekly.py --push
+
+# Monatlich: mitgelieferte Recherche-JSON prüfen und nach app/data/ kopieren
+python3 updater/monthly.py --lage pfad/lagebild-YYYY-MM.json
+python3 updater/monthly.py --ideas pfad/ideas.json
+python3 updater/monthly.py --brief pfad/monatsbrief-YYYY-MM.json
+python3 updater/monthly.py --push
+```
+
+Quelle der Kurse: inoffizielle Yahoo-Finance-API, oft verzögert, jeder Wert mit Zeitstempel. Einzelne Ticker, die nicht antworten, werden übersprungen (keine erfundenen Zahlen). Entdecken-JSON wird vom Updater mitabgefragt, sobald die Datei liegt; die Entdecken-Oberfläche kommt in einem späteren Schritt.

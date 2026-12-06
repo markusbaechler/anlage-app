@@ -1,0 +1,106 @@
+{
+  "schema": "anlage-app-stress-szenarien",
+  "version": 1,
+  "id": "2026-12",
+  "stand": "06.12.2026",
+  "titel": "Historische Stressszenarien für das Risikodashboard",
+  "disclaimer": "Historische Index-Drawdowns sind keine Prognose und keine 1:1-Abbildung eines konkreten ETF. Wo das Fenster ein Kalenderjahr und kein Peak-to-Trough ist, steht das ausdrücklich. Gold und einzelne Märkte ohne geprüfte Zahl in genau diesem Fenster werden nicht mit einer erfundenen Rendite beaufschlagt. Modellgrössen (VaR, CVaR, erwartete Volatilität) sind Schätzungen.",
+  "szenarien": [
+    {
+      "id": "gfc-2008",
+      "titel": "Finanzkrise 2007–09",
+      "fenster": "31.10.2007–09.03.2009 (MSCI World und ACWI); EM: 29.10.2007–27.10.2008",
+      "art": "Peak-to-Trough, brutto, USD",
+      "quelle": "MSCI World Index Factsheet, 30.11.2026 (Maximum Drawdown auf Basis monatlicher Bruttoerträge). MSCI Emerging Markets und MSCI ACWI: dieselben Factsheet-Kennzahlen.",
+      "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+      "stand": "30.11.2026",
+      "schocks": {
+        "welt": { "pct": -57.46, "reihe": "MSCI World", "art": "Fakt" },
+        "acwi": { "pct": -58.06, "reihe": "MSCI ACWI", "art": "Fakt" },
+        "em": { "pct": -65.14, "reihe": "MSCI Emerging Markets", "art": "Fakt" }
+      },
+      "nichtAngewendet": [
+        "Gold: World Gold Council beschreibt qualitativ einen Rückgang im 4. Quartal 2008 und eine Erholung über das Vorkrisenniveau bis März 2009; ein Peak-to-Trough genau in diesem Aktien-Fenster liegt hier nicht als geprüfte Zahl vor — Gold bleibt unberührt.",
+        "SPI/SMI: kein geprüfter Peak-to-Trough in genau diesem Fenster in der Datei; Schweizer Aktien erhalten den MSCI-World-Schock als unsichere Näherung (gekennzeichnet)."
+      ]
+    },
+    {
+      "id": "covid-2020",
+      "titel": "Covid-Schock 2020",
+      "fenster": "19.02.2020–23.03.2020",
+      "art": "Peak-to-Trough",
+      "quelle": "Dimensional, «The Coronavirus Stock Market», 19.01.2021: MSCI World Index −33.76 % vom 19.02.2020 bis 23.03.2020.",
+      "url": "https://www.dimensional.com/us-en/insights/the-coronavirus-stock-market",
+      "stand": "19.01.2021",
+      "schocks": {
+        "welt": { "pct": -33.76, "reihe": "MSCI World", "art": "Fakt" }
+      },
+      "nichtAngewendet": [
+        "Schwellenländer und SPI: in dieser Quelle nicht als eigenes Peak-to-Trough ausgewiesen — EM und CH erhalten den World-Schock als unsichere Näherung (gekennzeichnet).",
+        "Gold: Kalenderjahr 2020 +24.6 % USD (World Gold Council, Gold Outlook 2021) gehört nicht in dieses enge Aktien-Fenster und wird nicht vermischt."
+      ]
+    },
+    {
+      "id": "zinsen-2022",
+      "titel": "Zins- und Inflationsjahr 2022",
+      "fenster": "Kalenderjahr 2022",
+      "art": "Kalenderjahr, brutto, USD — kein Peak-to-Trough",
+      "quelle": "MSCI World / EM / ACWI Index Factsheet, 30.11.2026, Tabelle Annual Performance (Gross Returns).",
+      "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+      "stand": "30.11.2026",
+      "schocks": {
+        "welt": { "pct": -17.73, "reihe": "MSCI World 2022", "art": "Fakt" },
+        "em": { "pct": -19.74, "reihe": "MSCI Emerging Markets 2022", "art": "Fakt" },
+        "acwi": { "pct": -17.96, "reihe": "MSCI ACWI 2022", "art": "Fakt" }
+      },
+      "nichtAngewendet": [
+        "Das ist die Kalenderjahr-Bruttorendite, nicht der maximale Zwischenhoch-Tief-Verlust innerhalb 2022.",
+        "Gold: in USD 2022 etwa unverändert (In Gold We Trust / LBMA-Jahresreihe); kein geprüfter Peak-to-Trough in der Datei — Gold bleibt unberührt."
+      ]
+    },
+    {
+      "id": "dotcom-2000-02",
+      "titel": "Dotcom-Baisse 2000–2002",
+      "fenster": "Kalenderjahre 2000, 2001 und 2002",
+      "art": "Drei Kalenderjahre, brutto, USD, kumuliert — kein offizielles MSCI-Peak-to-Trough dieses Fensters in der vorliegenden Factsheet-Ausgabe",
+      "quelle": "MSCI World Jahresrenditen brutto USD, zusammengestellt aus MSCI-Factsheet-Jahrestabellen, wiedergegeben bei Business Statistics: 2000 −12.92 %, 2001 −16.52 %, 2002 −19.54 %. Kumuliert: (1−0.1292)×(1−0.1652)×(1−0.1954)−1 = −41.5 %. Sekundärquelle, nicht das Nov-2026-Factsheet (dessen Jahrestabelle erst 2012 beginnt).",
+      "url": "https://www.businessstatistics.co.uk/msci-world-index-historical-annual-returns",
+      "stand": "Sekundärzusammenstellung, in der App übernommen 06.12.2026",
+      "schocks": {
+        "welt": { "pct": -41.5, "reihe": "MSCI World, drei Kalenderjahre kumuliert", "art": "Sekundärquelle" }
+      },
+      "nichtAngewendet": [
+        "EM und SPI ohne eigenständige geprüfte Zahl in derselben Zusammenstellung — sie erhalten den World-Schock als unsichere Näherung.",
+        "Kein Peak-to-Trough (der intra-periodische Verlust kann höher gewesen sein)."
+      ]
+    },
+    {
+      "id": "chf-2015",
+      "titel": "SNB-Mindestkurs 15.01.2015",
+      "fenster": "15.01.2015 (Handelstag der Aufhebung des EUR/CHF-Mindestkurses von 1.20)",
+      "art": "Tagesschluss (SPI/SMI); Intraday nur als Hinweis",
+      "quelle": "NZZ/AWP, 15.01.2015: SMI-Schluss 8400.61 (−8.67 %), SPI-Schluss 8284.45 (−8.58 %). Intraday SMI-Hoch 9277, Tief 7932 (rund 14–15 %). Bestätigt u. a. durch swissinfo.",
+      "url": "https://www.nzz.ch/wirtschaft/aktienmaerkte-im-freien-fall-1.18458539",
+      "stand": "15.01.2015",
+      "schocks": {
+        "schweiz": { "pct": -8.58, "reihe": "SPI Schlusskurs 15.01.2015", "art": "Fakt" }
+      },
+      "intradayHinweis": "SMI Intraday vom Tageshoch 9277 zum Tagestief 7932 entspricht rund −14.5 %; die App wendet den Schlusskurs des SPI an (−8.58 %).",
+      "nichtAngewendet": [
+        "Fremdwährungsaktien (Welt, USA, EM): Der EUR/CHF-Sprung ist dokumentiert, ein geprüfter USD/CHF-Schlusskurs des Tages liegt in diesem Datenstand nicht vor. Deshalb wird auf nicht-schweizerische Aktien kein Währungsschock erfunden.",
+        "Gold: nicht angewendet."
+      ]
+    },
+    {
+      "id": "oel-2014-16",
+      "titel": "Ölpreisverfall 2014–2016",
+      "fenster": "Mitte 2014 bis Anfang 2016",
+      "art": "Hinweis, ohne automatischen Portfolio-Multiplikator",
+      "quelle": "Kein einheitlicher, in diesem Lauf geprüfter Aktienindex-Drawdown, der sich sauber auf ein ganzes Weltportfolio übertragen liesse. Ein Rohstoffpreis ist nicht 1:1 die Aktienrendite (auch nicht für einen Energie-ETF).",
+      "url": null,
+      "stand": "06.12.2026",
+      "schocks": {},
+      "hinweis": "Das Szenario erscheint im Dashboard als Einordnung, ohne eine erfundene Aktienrendite auf das Depot anzuwenden. Energie-Themenpositionen kannst du selbst mit einer Annahme im Fachteil nachrechnen, sobald eine geprüfte Indexzahl vorliegt."
+    }
+  ]
+}
