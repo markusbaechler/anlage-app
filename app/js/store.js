@@ -1,0 +1,31 @@
+import { defaultSettings } from './calc.js';
+import { DEFAULT_ETFS } from './etfs.js';
+const KEY = 'anlage-app-v1';
+export const clone = o => JSON.parse(JSON.stringify(o));
+export function emptyState() {
+  return { version: 1, settings: { ...defaultSettings(), etfs: clone(DEFAULT_ETFS) }, positions: [], liquiditaet: 0, fx: { rates: {}, date: null, quelle: null }, plan: null, demo: false, rebalChecks: {}, updated: null };
+}
+export function normalize(s) {
+  const e = emptyState();
+  const out = { ...e, ...s };
+  out.settings = { ...e.settings, ...(s.settings || {}) };
+  out.settings.targets = { ...e.settings.targets, ...((s.settings || {}).targets || {}) };
+  out.settings.limits = { ...e.settings.limits, ...((s.settings || {}).limits || {}) };
+  out.settings.crash = { ...e.settings.crash, ...((s.settings || {}).crash || {}) };
+  if (!Array.isArray(out.settings.etfs) || !out.settings.etfs.length) out.settings.etfs = clone(DEFAULT_ETFS);
+  out.positions = Array.isArray(out.positions) ? out.positions : [];
+  out.fx = { ...e.fx, ...(s.fx || {}) };
+  return out;
+}
+export function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) { console.warn(e); }
+  return emptyState();
+}
+export function save(state) { state.updated = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(state)); }
+export function validateBackup(obj) {
+  if (!obj || typeof obj !== 'object') throw new Error('Keine gültige Sicherungsdatei.');
+  if (obj.app !== 'anlage-app' || !obj.data) throw new Error('Diese Datei ist keine Sicherung dieser App.');
+  return normalize(obj.data);
+}
+export function makeBackup(state) { return { app: 'anlage-app', version: 1, exportiert: new Date().toISOString(), data: state }; }
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);

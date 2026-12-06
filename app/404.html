@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<script>
+(function () {
+  var p = location.pathname;
+  var last = p.split('/').pop();
+  var isFile = /\.[a-zA-Z0-9]+$/.test(last);
+  var dir = p.endsWith('/') ? p : (isFile ? p.replace(/\/[^/]+$/, '/') : p + '/');
+  if (!p.endsWith('/') && !isFile) {
+    location.replace(dir + location.search + location.hash);
+    return;
+  }
+  var b = document.createElement('base');
+  b.href = dir;
+  document.head.appendChild(b);
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anlage-App</title>
+<meta name="description" content="Persönlicher Anlage-Advisor: Bin ich auf Kurs?">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anlage">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#start"><img src="icons/icon-192.png" alt="" width="28" height="28"><span>Anlage-App</span><small>Etappe 1</small></a>
+  <a id="settingsLink" class="gear" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen">⚙<span> Einstellungen</span></a>
+</header>
+<div id="demoBanner" class="demo" hidden>Beispieldaten aktiv – das sind nicht deine Zahlen. <a href="#einstellungen">Entfernen</a></div>
+<div class="layout">
+  <nav id="nav" class="nav" aria-label="Bereiche"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<footer class="foot"><p><b>Keine Anlageberatung.</b> Die App ist ein Werkzeug; die Anlageentscheide bleiben beim Anleger. Gehandelt wird immer von Hand bei Saxo. Daten bleiben lokal in diesem Browser.</p></footer>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript>Diese App benötigt JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
