@@ -220,7 +220,7 @@ function stockCard(th, st, data, watched, ctx, large = false) {
     </div>
     ${scoreBars(st.scores, E.weightsOf(data))}
     ${flags.length ? `<ul class="flags">${flags.map(f => `<li class="${f.defence ? 'def' : ''} ${f.ungeprueft ? 'unge' : ''}">${f.ungeprueft ? '<span class="tag gelb">ungeprüft</span> ' : ''}${esc(f.text)}</li>`).join('')}</ul>` : ''}
-    ${st.isin ? `<p class="muted small">ISIN ${esc(st.isin)}${st.isinCheck?.checkDigitOk ? ' · Prüfziffer ok' : ''}${st.isinCheck?.source ? ' · ' + esc(st.isinCheck.source) : ''}${st.saxo ? ' · Saxo: ' + esc(st.saxo) : ''}</p>` : ''}
+    ${st.isin ? `<p class="muted small">ISIN ${esc(st.isin)}${st.isinCheck?.checkDigitOk ? ' · Prüfziffer ok' : ''}${st.saxo ? ' · Saxo: ' + esc(st.saxo) : ''}</p>` : ''}
     ${actionBtns(th, st, def)}
   </article>`;
 }
@@ -232,11 +232,12 @@ function fact(label, value, node, sources) {
 
 function srcLine(node, sources) {
   if (!node) return '';
-  const s = E.sourceLabel(node.src, sources);
+  const s = E.sourceLabel(node.src, sources, { short: true });
   const bits = [];
-  if (s) bits.push(typeof s === 'string' ? s : ((s.name || s.code) + (s.asOf ? ', ' + s.asOf : '')));
+  if (s) bits.push(typeof s === 'string' ? s : (s.name || s.code));
   else if (node.src) bits.push(node.src);
   if (node.date) bits.push(fmtDate(node.date));
+  else if (s && typeof s === 'object' && s.asOf) bits.push(s.asOf);
   return bits.length ? bits.join(' · ') : '';
 }
 

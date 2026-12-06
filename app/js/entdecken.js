@@ -114,11 +114,23 @@ export function flagsForStock(st) {
   }));
 }
 
-export function sourceLabel(src, sources) {
+export const SHORT_SOURCES = {
+  Y_QS: 'Yahoo quoteSummary',
+  Y_TS: 'Yahoo Zeitreihe',
+  Y_CH: 'Yahoo Kurshistorie',
+  Y_ET: 'Yahoo earningsTrend',
+  Y_AN: 'Yahoo Analysten',
+  FX: 'Yahoo Devisen',
+  CALC: 'eigene Rechnung',
+  ISIN: 'ISIN-Check',
+};
+
+export function sourceLabel(src, sources, { short = false } = {}) {
   if (!src) return null;
   const row = sources?.[src];
-  if (!row) return src;
-  return { name: row.name, asOf: row.asOf, code: src };
+  const name = short ? (SHORT_SOURCES[src] || src) : (row?.name || src);
+  if (!row && !SHORT_SOURCES[src]) return src;
+  return { name, asOf: row?.asOf, code: src };
 }
 
 export function metric(node) {
