@@ -679,6 +679,7 @@ document.addEventListener('click', async ev => {
     'genius-region': () => {
       const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
       p.regionen[el.dataset.key] = el.dataset.value;
+      if (p.regionGewichte && el.dataset.key in p.regionGewichte) delete p.regionGewichte[el.dataset.key];
       state.geniusPrefs = p; persist();
     },
     'genius-adopt': () => adoptGeniusMix(),
@@ -692,6 +693,16 @@ document.addEventListener('click', async ev => {
   };
   if (map[a]) { ev.preventDefault(); await map[a](); }
 });
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el && el.dataset && el.dataset.action === 'genius-weight') {
+    const lab = el.closest('.q-slider')?.querySelector('.w-val');
+    if (lab) {
+      const n = Number(el.value);
+      lab.textContent = Number.isFinite(n) ? (n % 1 ? n.toFixed(1) : String(Math.round(n))) + ' %' : '—';
+    }
+  }
+});
 document.addEventListener('change', ev => {
   const el = ev.target; const a = el.dataset?.action;
   if (a === 'tick') tickItem(el.dataset.t, el.dataset.i, el.checked);
@@ -700,6 +711,29 @@ document.addEventListener('change', ev => {
   else if (a === 'etf-kurs') { const e = etfByKey(el.dataset.k); e.kurs = parseNum(el.value); e.kursDatum = today(); persist(); }
   else if (a === 'item-stueck') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); const i = t.items.find(x => x.id === el.dataset.i); const v = parseNum(el.value); i.stueckOverride = v > 0 ? Math.floor(v) : undefined; persist(); }
   else if (a === 'pos-kurs') { const p = state.positions.find(x => x.id === el.dataset.id); p.kurs = parseNum(el.value); p.kursDatum = today(); persist(); }
+  else if (a === 'genius-weight') {
+    const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
+    const n = Number(el.value);
+    if (Number.isFinite(n)) {
+      p.regionGewichte = { ...(p.regionGewichte || {}), [el.dataset.key]: n };
+      state.geniusPrefs = p; persist();
+    }
+  }
+  else if (a === 'genius-weight-toggle') {
+    const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
+    const key = el.dataset.key;
+    p.regionGewichte = { ...(p.regionGewichte || {}) };
+    if (el.checked) {
+      const def = (G.REGION_DEFS || []).find(d => d.key === key);
+      const mix = currentMix().mix;
+      const cur = def && mix.weights ? mix.weights[def.block] : 0;
+      p.regionGewichte[key] = Math.max(0, Math.min(G.WEIGHT_CAP, Number(cur) || 0));
+      if (p.regionGewichte[key] === 0) p.regionen[key] = 'raus';
+    } else {
+      delete p.regionGewichte[key];
+    }
+    state.geniusPrefs = p; persist();
+  }
   else if (el.id === 'lageFile') {
     const f = el.files && el.files[0]; if (!f) return;
     const r = new FileReader();

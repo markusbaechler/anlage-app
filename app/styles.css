@@ -343,12 +343,24 @@ tr.ungeprueft{background:color-mix(in srgb,var(--gelb) 8%,transparent)}
 .q-opt:hover{transform:translateY(-2px);border-color:var(--brand2)}
 .q-opt.on{border-color:var(--brand2);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand2) 18%,transparent)}
 .q-opt span{color:var(--muted);font-size:.9rem}
-.q-regions{display:grid;gap:.85rem;margin:1rem 0}
-.q-reg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
-.q-reg > span{font-weight:600}
-.qseg{display:flex;gap:.25rem}
-.qseg .seg-btn,.seg-btn{appearance:none;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:.86rem;padding:.4rem .7rem;border-radius:10px;cursor:pointer}
+.q-regions{display:grid;gap:1rem;margin:1rem 0}
+.q-reg{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;padding:.75rem 0;border-top:1px solid var(--line)}
+.q-reg:first-child{border-top:0;padding-top:0}
+.q-reg-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.q-reg-head > span{font-weight:600}
+.qseg{display:flex;flex-wrap:wrap;gap:.25rem}
+.qseg .seg-btn,.seg-btn{appearance:none;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:.78rem;padding:.35rem .55rem;border-radius:10px;cursor:pointer}
 .qseg .seg-btn.on{background:var(--brand);color:var(--onbrand,#fff);border-color:var(--brand)}
+.q-slider{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem}
+.q-slider input[type=range]{flex:1;min-width:10rem;width:auto;min-height:0;padding:0;border:0;border-radius:0;background:transparent;accent-color:var(--brand2)}
+.q-slider .w-val{min-width:3.6rem;font-variant-numeric:tabular-nums;font-weight:600}
+.sl-toggle{display:flex;align-items:center;gap:.4rem;font-size:.84rem;color:var(--muted);cursor:pointer}
+.sl-toggle input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;border:1px solid var(--line);border-radius:5px;flex:none;accent-color:var(--brand2);background:var(--card)}
+.warn-card{border-color:color-mix(in srgb,var(--gelb,#c9a227) 45%,var(--line));background:color-mix(in srgb,var(--gelb,#c9a227) 10%,var(--card))}
+.warn-list{margin:.4rem 0 0;padding-left:1.1rem}
+.warn-list li{margin:.3rem 0}
+.bars li.is-zero{opacity:.7}
+.mix-editor .q-regions{margin:.6rem 0 0}
 .q-nav{display:flex;gap:1rem;align-items:center;margin:.8rem 0 0}
 .mix-hero{display:flex;flex-wrap:wrap;align-items:center;gap:1.4rem 2rem}
 .donut-wrap{position:relative;width:var(--size,220px);height:var(--size,220px);flex:none}

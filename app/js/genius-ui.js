@@ -48,6 +48,43 @@ export function geniusTeaser(hasMix) {
   </section>`;
 }
 
+export function regionEditor(prefs, opts = {}) {
+  const p = G.normalizePrefs(prefs);
+  const weights = opts.weights || {};
+  const rows = (G.REGION_DEFS || []).map(def => {
+    const cur = p.regionen[def.key];
+    const ov = p.regionGewichte[def.key];
+    const hasOv = ov != null;
+    const shown = hasOv ? ov : (weights[def.block] != null ? weights[def.block] : '');
+    const vals = G.VIEW_OPTIONS.slice();
+    const extra = def.key === 'em' ? [{ value: 'acwi', label: 'Wie ACWI', kurz: 'ACWI' }] : [];
+    const btns = vals.concat(extra).map(v =>
+      `<button type="button" class="seg-btn${cur === v.value && !hasOv ? ' on' : ''}" data-action="genius-region" data-key="${esc(def.key)}" data-value="${esc(v.value)}">${esc(v.kurz || v.label)}</button>`
+    ).join('');
+    const sliderVal = hasOv ? ov : Math.max(0, Math.min(G.WEIGHT_CAP, Number(shown) || 0));
+    const slider = `<div class="q-slider">
+      <label class="sl-toggle"><input type="checkbox" data-action="genius-weight-toggle" data-key="${esc(def.key)}" ${hasOv ? 'checked' : ''}> Gewicht selbst festlegen</label>
+      <input type="range" min="0" max="${G.WEIGHT_CAP}" step="0.5" value="${sliderVal}" data-action="genius-weight" data-key="${esc(def.key)}" ${hasOv ? '' : 'disabled'}>
+      <span class="w-val">${hasOv ? fmtNum(ov, 1) + ' %' : '—'}</span>
+    </div>`;
+    return `<div class="q-reg">
+      <div class="q-reg-head"><span>${esc(def.label)}</span>${hasOv ? '<span class="tag gelb">direkt</span>' : ''}</div>
+      <div class="seg qseg">${btns}</div>
+      ${slider}
+      ${def.hint ? `<p class="muted small">${esc(def.hint)}</p>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="q-regions">${rows}</div>`;
+}
+
+export function warningList(warnings) {
+  if (!warnings || !warnings.length) return '';
+  return `<section class="card warn-card"><h2>Hinweise</h2>
+    <ul class="warn-list">${warnings.map(w => `<li>${esc(w.text)}</li>`).join('')}</ul>
+    <p class="muted small">Das sind weiche Warnungen, kein Stopp. Du kannst die Gewichte so lassen oder im Editor anpassen.</p>
+  </section>`;
+}
+
 export function questionsPage(prefs, step) {
   const qs = G.QUESTIONS;
   const i = Math.max(1, Math.min(qs.length, Number(step) || 1)) - 1;
@@ -56,16 +93,8 @@ export function questionsPage(prefs, step) {
   const n = qs.length;
   let body = '';
   if (q.kind === 'regions') {
-    body = `<div class="q-regions">${q.options.map(row => {
-      const cur = p.regionen[row.key];
-      const vals = row.values || [
-        { value: 'unter', label: 'Unter' }, { value: 'neutral', label: 'Neutral' }, { value: 'ueber', label: 'Über' },
-      ];
-      return `<div class="q-reg"><span>${esc(row.label)}</span><div class="seg qseg">${vals.map(v =>
-        `<button type="button" class="seg-btn${cur === v.value ? ' on' : ''}" data-action="genius-region" data-key="${esc(row.key)}" data-value="${esc(v.value)}">${esc(v.label)}</button>`
-      ).join('')}</div></div>`;
-    }).join('')}</div>
-    <p class="muted small">Unter und Über bedeuten ±3 Prozentpunkte gegenüber der Neutralposition, begrenzt und später mit dem Lagebild kombiniert.</p>
+    body = `${regionEditor(p, { sliders: true, compact: false })}
+    <p class="muted small">«Raus» setzt 0 % fest; Lagebild-Tilts dürfen diese Region nicht wieder anheben. Freies Gewicht geht anteilig an die übrigen Regionen, die Schweiz-Regel bleibt bestehen, bis du sie selbst übersteuerst. Warnungen bei 0 % oder hoher Konzentration (etwa USA über 70 %) erscheinen im Mix – du darfst es trotzdem so lassen.</p>
     <div class="btns"><a class="btn primary" href="#genius/fragen/${i + 2}">Weiter</a></div>`;
   } else {
     body = `<div class="q-opts">${q.options.map(o => {
@@ -109,6 +138,13 @@ export function mixPage(mix, baseline, opts = {}) {
       <span>${esc(shortEtf(l.etf))}${l.chf != null ? ' · ' + fmtCHF(l.chf) : ''}</span></div></li>`).join('')}</ul>
   </section>`;
 
+  h += warningList(mix.warnings);
+
+  h += `<section class="card mix-editor"><h2>Gewichtung anpassen</h2>
+    <p>Hier kannst du Regionen stark untergewichten, auf 0 % setzen oder ein Gewicht direkt wählen. Der Mix rechnet sofort neu. Die Schweiz-Regel bleibt, bis du sie hier übersteuerst.</p>
+    ${regionEditor(mix.prefs, { sliders: true, weights: mix.weights })}
+  </section>`;
+
   h += `<section class="card"><h2>Warum dieser Mix</h2>
     <p>${esc(whyPlain(mix))}</p>
     <ul class="why">${whyBullets(mix).map(t => `<li>${t}</li>`).join('')}</ul>
@@ -145,9 +181,12 @@ function whyPlain(mix) {
   const p = mix.prefs;
   const bits = [];
   bits.push(`Dein Horizont (${p.horizont === '10-20' ? '10 bis 20 Jahre' : p.horizont}) und die Risikobereitschaft «${p.risiko}» führen zu einem reinen Aktien-Kern – ohne Obligationen${p.obligationen ? ' (ausser dem eingeschalteten Schalter)' : ''}.`);
-  bits.push(`Die Schweiz bleibt bei ${fmtNum(p.chAnteil, 0)} %, wie im Konzept vorgesehen.`);
-  if (p.regionen.japan === 'ueber') bits.push('Japan bekommt eine eigene Linie, weil du es übergewichten willst.');
-  if (p.regionen.europa === 'unter') bits.push('Europa fällt kleiner aus als in der marktkapitalisierten Neutralposition.');
+  const chW = mix.weights && mix.weights.schweiz != null ? mix.weights.schweiz : p.chAnteil;
+  if (p.regionen.schweiz === 'raus' || (p.regionGewichte.schweiz === 0)) bits.push('Die Schweiz steht bei 0 % – die Heimmarkt-Regel ist bewusst ausgesetzt.');
+  else bits.push(`Die Schweiz liegt bei ${fmtNum(chW, 0)} %${p.regionGewichte.schweiz != null || p.regionen.schweiz !== 'neutral' ? ' (von dir gesetzt)' : ', wie im Konzept vorgesehen'}.`);
+  if (p.regionen.japan === 'leicht-ueber' || p.regionen.japan === 'stark-ueber' || p.regionen.japan === 'ueber') bits.push('Japan bekommt eine eigene Linie, weil du es übergewichten willst.');
+  if (p.regionen.europa === 'raus' || p.regionGewichte.europa === 0) bits.push('Europa (und in diesem Block UK, Kanada, Pazifik) ist vollständig raus – der Europa-ETF entfällt, das Gewicht geht an die übrigen Regionen.');
+  else if (p.regionen.europa === 'leicht-unter' || p.regionen.europa === 'stark-unter' || p.regionen.europa === 'unter') bits.push('Europa fällt kleiner aus als in der marktkapitalisierten Neutralposition.');
   if (p.taktik === 'leicht') bits.push('Das Lagebild vom Dezember 2026 wirkt nur mit halber Kraft: die USA etwas leichter, Japan etwas schwerer.');
   if (p.taktik === 'keine') bits.push('Das Lagebild hat die Gewichte nicht verschoben.');
   if (p.taktik === 'kraeftig') bits.push('Das Lagebild wirkt mit voller, aber begrenzter Kraft (höchstens 5 Prozentpunkte je Block).');
@@ -164,9 +203,10 @@ function whyBullets(mix) {
 function regionCard(mix) {
   const r = mix.region || {};
   return `<section class="card"><h2>Regionen und Währung</h2>
-    <ul class="bars">${['usa','europa','japan','schweiz','em'].filter(k => r[k] > 0.2).map(k => {
-      const lab = { usa:'USA', europa:'Europa und übrige', japan:'Japan', schweiz:'Schweiz', em:'Schwellenländer' }[k];
-      return `<li><span>${lab}</span><span class="bar"><i style="width:${Math.min(100, r[k])}%;background:${BLOCK_COLOR[k === 'europa' ? 'europaRest' : k]}"></i></span><b>${fmtNum(r[k], 1)} %</b></li>`;
+    <ul class="bars">${['usa','europa','japan','schweiz','em'].map(k => {
+      const lab = { usa:'USA', europa:'Europa und übrige', japan:'Japan', schweiz:'Schweiz', em:'Schwellenländer / Asien' }[k];
+      const v = r[k] || 0;
+      return `<li class="${v < 0.2 ? 'is-zero' : ''}"><span>${lab}</span><span class="bar"><i style="width:${Math.min(100, v)}%;background:${BLOCK_COLOR[k === 'europa' ? 'europaRest' : k]}"></i></span><b>${fmtNum(v, 1)} %</b></li>`;
     }).join('')}</ul>
     <p class="muted small">Die regionale Aufteilung bei einem Welt-ETF ist aus den offiziellen MSCI-World-Gewichten vom 30.11.2026 abgeleitet. ${esc(r.handelsWaehrungHinweis || '')}</p>
   </section>`;
@@ -182,7 +222,7 @@ function baselineCard(mix, base) {
 function fach(mix) {
   const rows = (mix.steps || []).map(s => `<li>${esc(s.text)}${s.weights ? ` <span class="mono">${Object.entries(s.weights).filter(([,v]) => v).map(([k,v]) => `${k} ${fmtNum(v,1)} %`).join(' · ')}</span>` : ''}</li>`).join('');
   return `<details class="fach"><summary>Fachansicht<span class="hint">Jeder Rechenschritt</span></summary><div class="fach-body">
-    <p>Der Genius rechnet deterministisch in drei Schichten: (1) Neutral aus MSCI-World-Marktkapitalisierung plus Heimmarkt-Quote, (2) Präferenzen (±3 Pp je Region), (3) Lagebild-Tilts skaliert mit der Taktik-Lust, gekappt auf ±5 Pp, danach Mapping auf möglichst wenige ETFs aus dem geprüften Universum.</p>
+    <p>Der Genius rechnet deterministisch in Schichten: (1) Neutral aus MSCI-World-Marktkapitalisierung plus Heimmarkt-Quote (oder deinem Schweiz-Override), (2) regionale Sichten – «raus» setzt 0 % fest, leicht/stark unter oder über sind ±5 bzw. ±15 Prozentpunkte, optionale Direktgewichte, danach Umverteilung des freien Gewichts auf die nicht gesperrten Regionen, (3) Lagebild-Tilts skaliert mit der Taktik-Lust, gekappt auf ±5 Pp; Tilts heben eine auf 0 % gesetzte Region nicht wieder an, (4) Mapping auf möglichst wenige ETFs aus dem geprüften Universum – Blöcke mit 0 % erhalten keine Linie.</p>
     <ol class="steps-fach">${rows}</ol>
     <p class="muted small">${esc(mix.disclaimer)}</p>
   </div></details>`;
