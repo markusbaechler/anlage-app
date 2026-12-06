@@ -74,7 +74,27 @@ with sync_playwright() as p:
         pg.screenshot(path=OUT + f'{name}-6-rebal-einzahlung.png', full_page=True)
         pg.click('nav a[href="#start"]'); pg.wait_for_timeout(200)
         pg.screenshot(path=OUT + f'{name}-7-start-demo.png', full_page=True)
-        pg.click('nav a[href="#themen"]'); pg.wait_for_timeout(200); assert 'Etappe 2' in pg.inner_text('main')
+        # Ideen: Start-Teaser und Etappe-2-Ansichten
+        pg.click('nav a[href="#start"]'); pg.wait_for_selector('text=Kurita', timeout=8000)
+        assert 'Kurita' in pg.inner_text('.teasers')
+        assert 'Reinstwasser' in pg.inner_text('.teasers') or 'Reinstwasser' in pg.inner_text('main')
+        pg.click('nav a[href="#themen"]'); pg.wait_for_selector('.theme-row')
+        txt = pg.inner_text('main')
+        assert 'Stromnetze' in txt and 'Kurita' in txt and 'Helus' in txt
+        pg.click('a.theme-row[href="#themen/wasser"]')
+        pg.wait_for_selector('text=Hype-Check')
+        assert 'Kurita' in pg.inner_text('main')
+        pg.click('a.idea-main[href="#themen/wasser/6370"]')
+        pg.wait_for_selector('.steck')
+        assert 'These' in pg.inner_text('main') and 'Gegenthese' in pg.inner_text('main')
+        assert 'Kernposition' in pg.inner_text('main')
+        pg.goto(URL + '#themen/gesundheit/HELP'); pg.wait_for_selector('.steck')
+        assert 'Helus' in pg.inner_text('h1') and 'Wette' in pg.inner_text('main')
+        assert 'ungeprüft' in pg.inner_text('main')
+        pg.locator('.steck-head .star').click(); pg.wait_for_timeout(200)
+        wl = pg.evaluate("window.__app.state.watchlist")
+        assert any('HELP' in x for x in wl), wl
+
         # Sicherung exportieren
         pg.goto(URL + '#einstellungen'); pg.wait_for_selector('#setForm')
         with pg.expect_download() as dl: pg.click('button[data-action=backup-export]')
@@ -101,3 +121,6 @@ with sync_playwright() as p:
     pg.goto(URL + '#rebalancing'); pg.wait_for_timeout(300); pg.screenshot(path=OUT + 'm-rebal.png')
     b.close()
 print('CSV ok; ERRORS:', errors or 'none')
+if errors:
+    print("FAIL: JS errors")
+    sys.exit(1)

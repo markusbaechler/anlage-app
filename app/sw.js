@@ -1,7 +1,7 @@
-const CACHE = 'anlage-app-v4';
+const CACHE = 'anlage-app-v5';
 const ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/calc.js', './js/store.js', './js/etfs.js', './js/csv.js', './js/demo.js', './js/delight.js',
+  './js/app.js', './js/calc.js', './js/store.js', './js/etfs.js', './js/csv.js', './js/demo.js', './js/delight.js', './js/ideas.js',
   './data/ideas.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png',
   './fonts/is-400.woff2', './fonts/is-500.woff2', './fonts/is-600.woff2', './fonts/is-400-ext.woff2', './fonts/is-600-ext.woff2',

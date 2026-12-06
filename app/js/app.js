@@ -4,6 +4,7 @@ import { DEFAULT_ETFS, ETF_KRITERIEN } from './etfs.js';
 import { parseCSV, FIELDS, guessMapping } from './csv.js';
 import { demoState } from './demo.js';
 import * as D from './delight.js';
+import * as Ideas from './ideas.js';
 
 const { fmtCHF, fmtPct, fmtNum, fmtDate, parseNum, LABEL } = C;
 let state = load();
@@ -36,7 +37,13 @@ const NAV_ICONS = {
   lage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16a5 5 0 0 1 1-9 6 6 0 0 1 11 2h1a4 4 0 0 1 0 8H7"/></svg>`,
   journal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 0-2 2V4z"/><path d="M10 8h6M10 12h6"/></svg>`
 };
-const currentView = () => (location.hash.replace('#', '') || 'start');
+const hashPath = () => {
+  const raw = decodeURIComponent((location.hash || '#start').replace(/^#/, '') || 'start');
+  const parts = raw.split('/').filter(Boolean);
+  return { view: parts[0] || 'start', themeId: parts[1], ideaId: parts[2] };
+};
+const currentView = () => hashPath().view;
+
 
 // ---------- Plan-Hilfen ----------
 function planInfo() {
@@ -60,7 +67,14 @@ function render() {
   $('#demoBanner').hidden = !state.demo;
   const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, lage: () => vPlaceholder('Lage', 3, 'Monatsbriefing, Szenario-Stresstests (2008/09, 2020, 2022, Starker Franken …) und Sofort-Alarme.'), journal: () => vPlaceholder('Journal', 4, 'Entscheidungsjournal mit Erfolgskontrolle nach 6 und 12 Monaten, taktische Abweichungen und Steuer-Ampel.'), einstellungen: vSettings }[v] || vStart;
   $('#main').innerHTML = fn();
-  document.title = (VIEWS.find(x => x.id === v)?.label || 'Einstellungen') + ' · Anlage-App';
+  const path = hashPath();
+  let title = (VIEWS.find(x => x.id === v)?.label || 'Einstellungen');
+  if (v === 'themen' && path.themeId) {
+    const th = Ideas.findTheme(ideasData, path.themeId);
+    const idea = path.ideaId && Ideas.findIdea(th, path.ideaId);
+    title = (idea ? (idea.kurzname || idea.name) : (th ? th.name.split(' (')[0] : title)) + ' · Themen';
+  }
+  document.title = title + ' · Anlage-App';
   const mainEl = $('#main');
   if (render.enter) { mainEl.classList.remove('enter'); void mainEl.offsetWidth; mainEl.classList.add('enter'); render.enter = false; }
   else mainEl.classList.remove('enter');
@@ -134,11 +148,21 @@ function fachTable(st) {
 function vPlaceholder(title, etappe, txt) {
   return `<h1>${title}</h1>${head('grau', `Dieser Bereich kommt in Etappe ${etappe}.`, txt)}<div class="card"><p>Etappe 1 («Fundament») umfasst Start, Aufbauplan, Portfolio und Rebalancing. ${title} folgt als nächster Ausbauschritt.</p></div>`;
 }
+function watchedSet() { return new Set(state.watchlist || []); }
 function vThemen() {
-  return `<h1>Themen & Ideen</h1>` +
-    head('grau', 'Dieser Bereich kommt in Etappe 2: Steckbriefe, Beobachtungsliste und die ehrliche Frage, ob die Auswahl den Vergleichsindex schlägt.', 'Der Satellit wird messbar – messen statt glauben.') +
-    D.ideasTeaser(ideasData, { kicker: 'Vorschau. Die Inhalte kannst du schon jetzt als JSON laden.' }) +
-    `<div class="card"><p>Etappe 2 bringt zu jeder Idee These, Gegenthese, Kennzahlen mit Quelle, Kategorie (Kernposition oder Wette) und Ausstiegskriterium. Bis dahin bleiben «Eigene Ideen» im Aufbauplan geparkt oder als Themen-ETF vorgesehen.</p></div>`;
+  const { themeId, ideaId } = hashPath();
+  const data = ideasData || Ideas.DEFAULT_IDEAS;
+  const watched = watchedSet();
+  if (themeId && ideaId) {
+    const th = Ideas.findTheme(data, themeId);
+    const idea = Ideas.findIdea(th, ideaId);
+    return Ideas.ideaPage(data, th, idea, watched, data.helusPharma);
+  }
+  if (themeId) {
+    const th = Ideas.findTheme(data, themeId);
+    return Ideas.themePage(data, th, watched);
+  }
+  return Ideas.themesOverview(data, watched);
 }
 
 // ---------- Aufbauplan ----------
@@ -500,7 +524,7 @@ function vSettings() {
       ${e.rolle === 'thema' ? `<label class="check"><input type="checkbox" name="e${i}_aktiv" ${e.aktiv ? 'checked' : ''}> aktiv als Platzhalter</label>` : ''}</div><p class="muted small">${esc(e.hinweis || '')} · Quelle: ${esc(e.quelle)}</p></fieldset>`).join('')}
     <p class="muted small">Geänderte Werte gelten als «nicht verifiziert», bis du sie selbst geprüft hast. Spread und Handelsvolumen an der SIX sind nicht verifiziert.</p>
     <div class="btns"><button class="btn primary" type="submit">ETF speichern</button><button class="btn ghost" type="button" data-action="etf-reset">Vorschläge zurücksetzen</button></div></form>`;
-  h += `<section class="card"><h2>Ideen-JSON</h2><p class="muted">Themen und die Idee des Monats kommen später aus einer Forschungsdatei. Format: <code>ideeDesMonats</code> (titel, thema, teaser) und <code>themen</code> (Liste mit name, stand, teaser, farbe). Du kannst die Datei schon jetzt laden.</p>
+  h += `<section class="card"><h2>Ideen-JSON</h2><p class="muted">Monatliche Forschungsdatei laden (Schema mit <code>themes</code>, Steckbriefen und <code>topPicks</code>, oder das kompakte App-Format mit <code>themen</code> und <code>ideeDesMonats</code>). Eine neue Datei ersetzt die angezeigten Ideen, nicht dein Depot.</p>
     <div class="btns"><label class="btn">Ideen-JSON importieren<input type="file" id="ideasFile" accept=".json,application/json" hidden></label>${state.ideas ? '<button class="btn ghost" type="button" data-action="ideas-reset">Mitgelieferte Vorschau verwenden</button>' : ''}</div>
     <p class="muted small">${state.ideas ? 'Eigene Datei aktiv.' : 'Mitgelieferte Vorschau (data/ideas.json) ist aktiv.'}</p></section>`;
   h += `<section class="card"><h2>Daten und Sicherung</h2><p class="muted">Alle Daten liegen nur in diesem Browser (localStorage). Für PC und Handy: Sicherung exportieren und auf dem anderen Gerät importieren. Dropbox-Sync folgt.</p>
@@ -567,6 +591,13 @@ document.addEventListener('click', async ev => {
     'set-reset': () => { if (confirm('Ziele, Bandbreiten und Leitplanken auf Standard zurücksetzen?')) { const d = C.defaultSettings(); Object.assign(state.settings, { targets: d.targets, limits: d.limits, crash: { ...d.crash, high: state.settings.crash.high, current: state.settings.crash.current } }); persist(); } },
     'etf-reset': () => { if (confirm('ETF-Vorschläge auf Standard zurücksetzen? Eingetragene Kurse gehen verloren.')) { state.settings.etfs = clone(DEFAULT_ETFS); persist(); } },
     'ideas-reset': () => { state.ideas = null; ideasData = bundledIdeas; persist(); toast('Mitgelieferte Ideen-Vorschau aktiv.'); },
+    'star': () => {
+      const key = el.dataset.key; if (!key) return;
+      const list = Array.isArray(state.watchlist) ? state.watchlist : (state.watchlist = []);
+      const i = list.indexOf(key);
+      if (i >= 0) list.splice(i, 1); else list.push(key);
+      persist(); toast(i >= 0 ? 'Von der Beobachtungsliste genommen.' : 'Auf die Beobachtungsliste gesetzt.');
+    },
   };
   if (map[a]) { ev.preventDefault(); await map[a](); }
 });

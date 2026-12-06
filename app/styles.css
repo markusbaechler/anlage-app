@@ -74,7 +74,7 @@ main.enter > *:nth-child(2){animation-delay:.05s}main.enter > *:nth-child(3){ani
 .card.note{background:color-mix(in srgb,var(--brand2) 8%,var(--card));border-color:color-mix(in srgb,var(--brand2) 22%,var(--line))}
 .card.alert{border-color:color-mix(in srgb,var(--rot) 45%,var(--line));background:color-mix(in srgb,var(--rot) 8%,var(--card))}
 .lead{display:flex;gap:1rem;align-items:flex-start}
-.lead-s{font-size:1.12rem;font-weight:600;margin:.15rem 0 .25rem;letter-spacing:-.02em;line-height:1.35}
+.lead-s{font-size:1.12rem;font-weight:600;margin:.15rem 0 .25rem;letter-spacing:-.01em;word-spacing:.03em;line-height:1.35}
 .muted{color:var(--muted)}
 .small,small{font-size:.83rem}
 .warn{color:var(--rot);font-weight:600}
@@ -281,3 +281,50 @@ dialog::backdrop{background:rgba(10,14,13,.45);backdrop-filter:blur(6px)}
   *,*::before,*::after{animation:none !important;transition:none !important}
   .ring-fg{stroke-dasharray:var(--p) 100}
 }
+
+/* Etappe 2: Themen & Ideen */
+.crumb{font-size:.86rem;color:var(--muted);margin:0 0 .6rem}
+.crumb a{color:var(--brand2);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.theme-list{display:grid;gap:.85rem;margin-bottom:1.1rem}
+.theme-row{display:block;text-decoration:none;color:inherit;border-top:3px solid var(--tile,var(--accent));transition:transform .25s var(--ease)}
+.theme-row:hover{transform:translateY(-2px);border-color:var(--tile,var(--brand2))}
+.theme-head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .55rem;margin-bottom:.45rem}
+.theme-head h2{margin:0;flex:1 1 auto;font-size:1.15rem}
+.theme-hype{margin:.2rem 0 .4rem}
+.theme-row .names{margin:.5rem 0 0;font-size:.88rem;color:var(--muted)}
+.hype{display:inline-block;font-size:.68rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;padding:.1rem .45rem;border-radius:99px;vertical-align:1px}
+.hype.tief{background:color-mix(in srgb,var(--gruen) 18%,var(--card));color:var(--gruen)}
+.hype.mittel{background:color-mix(in srgb,var(--gelb) 22%,var(--card));color:color-mix(in srgb,var(--gelb) 70%,var(--ink))}
+.hype.hoch{background:color-mix(in srgb,var(--rot) 18%,var(--card));color:var(--rot)}
+.tag.accent{background:color-mix(in srgb,var(--accent) 22%,var(--card));color:color-mix(in srgb,var(--accent) 80%,var(--ink))}
+.themen-tiles .hype{margin:.15rem 0}
+.idea-grid{display:grid;grid-template-columns:1fr;gap:.8rem;margin-bottom:1.1rem}
+@media (min-width:700px){.idea-grid{grid-template-columns:1fr 1fr}}
+.idea-card-full{margin:0;padding:0;overflow:hidden}
+.idea-top{display:flex;align-items:flex-start;gap:.15rem}
+.idea-main{flex:1;min-width:0;padding:1.05rem 1.1rem 1.1rem .4rem;text-decoration:none;color:inherit;display:block}
+.idea-main h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:1.2rem;margin:.25rem 0 .25rem;letter-spacing:-.02em}
+.itags{display:flex;flex-wrap:wrap;gap:.3rem}
+.star{flex:none;width:44px;height:44px;margin:.5rem 0 0 .4rem;border:0;background:none;font-size:1.35rem;line-height:1;color:var(--muted);cursor:pointer;border-radius:10px}
+.star:hover,.star.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.star.on{color:var(--accent)}
+.steck-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+.steck-head h1{flex:1}
+.steck-head .star{margin-top:.35rem}
+.steck h2{margin:1.1rem 0 .35rem}
+.kennz td.small{font-size:.78rem;color:var(--muted);max-width:22rem}
+tr.ungeprueft{background:color-mix(in srgb,var(--gelb) 8%,transparent)}
+.pick-list,.idea-list,.notes{list-style:none;padding:0;margin:0}
+.pick-list li,.idea-list li{padding:.65rem 0;border-top:1px solid var(--line)}
+.pick-list li:first-child,.idea-list li:first-child{border-top:0}
+.pick-list a,.idea-row a{text-decoration:none;color:inherit;display:block}
+.pick-list a:hover b,.idea-row a:hover b{color:var(--brand2)}
+.idea-row{display:flex;align-items:center;gap:.35rem}
+.idea-row .star{margin:0}
+.idea-row a{flex:1}
+.notes li{padding:.35rem 0;border-top:1px solid var(--line);font-size:.92rem}
+.notes li:first-child{border-top:0}
+
+.theme-hype,.theme-chain{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.tile span.names,.tile > span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

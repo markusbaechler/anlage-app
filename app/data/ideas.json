@@ -1,20 +1,3203 @@
 {
   "version": 1,
-  "stand": "2026-12",
-  "quelle": "Platzhalter aus dem Konzept. Später ersetzt durch die Forschungsdatei (Themen- und Ideen-JSON).",
+  "stand": "Schlusskurse 04.12.2026, abgerufen 06.12.2026",
+  "quelle": "Keine Anlageberatung. Kennzahlen stammen aus Yahoo Finance (inoffiziell, nicht gegen Geschäftsberichte geprüft); Abweichungen zu anderen Anbietern sind möglich (Beispiel Fanuc: Forward-KGV Yahoo 31.9 vs. StockAnalysis 22.6, darum werden nur trailing-Werte genutzt). Aussagen mit 'Einschätzung' oder 'ungeprüft' haben keine Quelle in diesem Lauf. Saxo-Verfügbarkeit ist nicht abgefragt worden (Saxo-Login nötig): 'wahrscheinlich' = Hauptbörse in Saxo-Märkten, 'unbekannt' = vor Kauf prüfen.",
+  "disclaimer": "Keine Anlageberatung. Kennzahlen stammen aus Yahoo Finance (inoffiziell, nicht gegen Geschäftsberichte geprüft); Abweichungen zu anderen Anbietern sind möglich (Beispiel Fanuc: Forward-KGV Yahoo 31.9 vs. StockAnalysis 22.6, darum werden nur trailing-Werte genutzt). Aussagen mit 'Einschätzung' oder 'ungeprüft' haben keine Quelle in diesem Lauf. Saxo-Verfügbarkeit ist nicht abgefragt worden (Saxo-Login nötig): 'wahrscheinlich' = Hauptbörse in Saxo-Märkten, 'unbekannt' = vor Kauf prüfen.",
+  "generatedAt": "2026-12-06T22:30:00+01:00",
+  "constraints": {
+    "kernMaxProzent": 3,
+    "wetteMaxProzent": 1,
+    "alleWettenMaxProzent": 5,
+    "themaMaxProzent": 10,
+    "satellitTitel": "10-20",
+    "direkteRuestung": "ausgeschlossen",
+    "europaGewicht": "untergewichtet (kaum Titel aus Euroland; London: Antofagasta, Yellow Cake)",
+    "japanGewicht": "übergewichtet (16 von 31 Ideen)"
+  },
   "ideeDesMonats": {
-    "titel": "Humanoide Roboter: die Wertschöpfungskette, nicht nur die bekannten Namen",
-    "thema": "Robotik, Drohnen, humanoide Roboter",
-    "teaser": "In Etappe 2 prüft die App Kandidaten entlang der Kette – Zulieferer, Komponenten, Nischenanbieter – und stellt sie dem Themen-ETF gegenüber. So wird sichtbar, ob eine eigene Idee den Markt schlägt.",
-    "status": "teaser"
+    "titel": "Kurita Water Industries Ltd.",
+    "kurzname": "Kurita Water Industries",
+    "thema": "Wasser (Aufbereitung, Reinstwasser, Entsalzung)",
+    "themaId": "wasser",
+    "ideaId": "6370",
+    "ticker": "6370",
+    "isin": "JP3270000007",
+    "kategorie": "Kernposition",
+    "teaser": "Kurita ist Japans führender Anbieter für Wasseraufbereitung und Reinstwasser für Fabriken, mit wiederkehrendem Chemikalien- und Servicegeschäft. Der Kurs liegt 45 % unter dem Hoch, die Bewertung ist mit EV/Umsatz 1.6 niedrig.",
+    "status": "live"
   },
   "themen": [
-    { "id": "energie", "name": "Energie", "stand": "Gesetzt", "teaser": "Versorger, Übergangsenergie und die Netze, die den Umbau tragen.", "farbe": "#d9772c" },
-    { "id": "gesundheit", "name": "Gesundheit", "stand": "Gesetzt", "teaser": "Therapie, Diagnostik und die stillen Qualitätsfirmen dahinter.", "farbe": "#c45b6c" },
-    { "id": "quanten", "name": "Quantencomputing", "stand": "Gesetzt", "teaser": "Ein junges Feld. Hier gelten Wetten, nicht Kernpositionen.", "farbe": "#6b5ea7" },
-    { "id": "nahrung", "name": "Nahrung", "stand": "Gesetzt", "teaser": "Produktion, Verarbeitung, Verteilung – unabhängig vom nächsten Agrar-ETF.", "farbe": "#6a8f3a" },
-    { "id": "wasser", "name": "Wasser", "stand": "Gesetzt", "teaser": "Infrastruktur und Technologie rund um ein knappes Gut.", "farbe": "#2a7aa8" },
-    { "id": "robotik", "name": "Robotik, Drohnen, humanoide Roboter", "stand": "Gesetzt", "teaser": "Automation und die Zulieferer abseits der Schlagzeilen. Deckt Rüstung indirekt ab.", "farbe": "#1f6b5c" },
-    { "id": "qualitaet", "name": "Solide Titel (Qualitätsaktien)", "stand": "Gesetzt", "teaser": "Bilanzstarke Unternehmen als Gegengewicht zu den thematischen Wetten.", "farbe": "#8a6a2a" }
-  ]
+    {
+      "id": "energie",
+      "name": "Energie (Kernbrennstoff und Gasinfrastruktur)",
+      "stand": "Gesetzt",
+      "kind": "gesetzt",
+      "farbe": "#d9772c",
+      "hypeLevel": "tief bis mittel (Hype ist entwichen)",
+      "hypeCheck": "Uran war 2024/25 das Hype-Thema, 2026 kam der Ausverkauf: Der Uranminen-ETF URNM liegt rund 44 % unter seinem Hoch (HANetf, 01.12.2026), Produzenten stehen laut Canaccord im Schnitt 50 % im Minus seit Jahresanfang, obwohl Spot (ca. 89 USD/lb) und Langfristpreis (ca. 99 USD/lb) laut TradeTech gestiegen sind (FNArena, 01.12.2026). Ursache ist die Korrelation mit KI-Aktien und Risikoabbau, nicht ein Nachfragekollaps. Cameco verfehlte zudem die Q3-Erwartungen (EPS 0.07 USD statt 0.23 USD, Gems Economy 05.12.2026). Ehrliche Einordnung: Hier gilt nicht 'unentdeckt', sondern 'Hype vorbei, Fundament intakt', also ein antizyklischer Einstieg mit hoher Schwankung.",
+      "hypeSources": [
+        {
+          "claim": "URNM ca. 44 % unter Hoch; Miner entkoppelt vom Spotpreis",
+          "source": "HANetf, Uranium Miners Monthly Report November 2026",
+          "url": "https://hanetf.com/monthly-reports/uranium-miners-monthly-report-november-2026/",
+          "date": "2026-12-01"
+        },
+        {
+          "claim": "Produzenten YTD ca. -50 %, Spot 89 USD/lb, Langfristpreis 99 USD/lb, implizierter Sektorpreis 72 USD/lb",
+          "source": "FNArena, Uranium Week",
+          "url": "https://fnarena.com/2026/12/01/uranium-week-ai-sell-off-ignores-future-deficit/",
+          "date": "2026-12-01"
+        },
+        {
+          "claim": "Cameco Q3-Miss, Produktionsprognose oben gesenkt",
+          "source": "Gems Economy",
+          "url": "https://gemseconomy.com/2026/12/05/cameco-trims-upper-end-of-uranium-output-forecast-after-earnings-miss/",
+          "date": "2026-12-05"
+        }
+      ],
+      "valueChainAngle": "Entlang der Kette: (1) physisches Uran über Vehikel mit Abschlag auf den Inventarwert, (2) Förderer mit Anreicherung/Beteiligung am Reaktorbau, (3) Anreicherung (Centrus, nur Beobachtungsliste wegen Schwankung), (4) Komponenten für Gas- und Wärmeinfrastruktur wie Kompressoren. Weniger beachtet ist die Seite der Ausrüster (Burckhardt) statt der Minen.",
+      "justification": "",
+      "benchmarkEtf": {
+        "name": "VanEck Uranium and Nuclear Technologies UCITS ETF A (NUCL)",
+        "isin": "IE000M7V94E1",
+        "ter": "0.55 %",
+        "fundSizeEur": "1520 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Entlang der Kette: (1) physisches Uran über Vehikel mit Abschlag auf den Inventarwert, (2) Förderer mit Anreicherung/Beteiligung am Reaktorbau, (3) Anreicherung (Centrus, nur Beobachtungsliste wegen Schwankung), (4) Komponenten für Gas- und Wärmeinfrastruktur wie Kompressoren. We",
+      "ideas": [
+        {
+          "id": "CCJ",
+          "name": "Cameco Corporation",
+          "kurzname": "Cameco",
+          "ticker": "CCJ",
+          "isin": "CA13321L1085",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Zweitlisting TSX bzw. SIX, Prüfziffer ok)",
+          "yahooTicker": "CCJ",
+          "exchange": "NYSE (auch TSX: CCO, CAD)",
+          "currency": "USD",
+          "category": "Kernposition",
+          "thesis": "Cameco ist der grosse westliche Uranproduzent und hat mit der Westinghouse-Beteiligung auch Anteil am Reaktorbau, deckt also mehr vom Brennstoffzyklus ab als ein reiner Minenwert. Nach dem Kursrutsch von rund 51 % vom 52-Wochen-Hoch ist der Hype raus, der Langfristpreis aber laut TradeTech auf Rekordniveau.",
+          "counterThesis": "Q3 klar unter den Erwartungen, Produktionsprognose gesenkt und Kostenprognose erhoeht; der Aktienkurs folgt derzeit KI-Aktien statt dem Uranpreis. Das trailing-KGV von rund 100 zeigt, dass die Gewinne noch nicht den Preisen folgen.",
+          "exitCriterion": "Langfristpreis (TradeTech) fällt unter 70 USD/lb und bleibt zwei Quartale darunter, oder Produktion verfehlt die Prognose zwei Quartale in Folge ohne Sonderfaktor.",
+          "tradability": "NYSE in USD (CCJ) oder TSX in CAD (CCO). Saxo: wahrscheinlich (Grosskonzern an US-Börse).",
+          "benchmarkEtf": "VanEck Uranium and Nuclear Technologies UCITS ETF A (NUCL)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "100.1",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "8.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung CAD)",
+              "value": "23.1 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "13 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "0.2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-51 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-46 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "38 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "9",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "28.8 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Q3 2026 EPS vs. Konsens",
+              "value": "0.07 USD vs. 0.23 USD erwartet",
+              "source": "Gems Economy",
+              "date": "2026-12-05"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "YCA",
+          "name": "Yellow Cake plc",
+          "kurzname": "Yellow Cake",
+          "ticker": "YCA",
+          "isin": "JE00BF50RG45",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "YCA.L",
+          "exchange": "London Stock Exchange (Segment AIM, ungeprüft)",
+          "currency": "GBP (Kurs in Pence)",
+          "category": "Wette",
+          "thesis": "Yellow Cake hält physisches Uran (24.375 Mio. lb U3O8) und handelt mit rund 22.7 % Abschlag auf den Inventarwert, man kauft Uran also günstiger als im Physical-Fonds-Markt. Bei einer Erholung der Uranaktien oder einem Rückkauf/Abschlagsabbau gibt es einen doppelten Hebel.",
+          "counterThesis": "Der Abschlag kann dauerhaft bleiben oder sich ausweiten, der Wert folgt dem Uranpreis ohne Ertragsstrom, Handel in Pence/London mit enger Liquidität und Wechselkursrisiko GBP.",
+          "exitCriterion": "Abschlag auf NAV über 40 % ohne Massnahmen des Verwaltungsrats, oder Uran-Spotpreis unter 60 USD/lb.",
+          "tradability": "London (Pence, GBP). Saxo: unbekannt (AIM-Titel, Verfügbarkeit in Saxo vorab prüfen).",
+          "benchmarkEtf": "VanEck Uranium and Nuclear Technologies UCITS ETF A (NUCL)",
+          "metrics": [
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-31 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-24 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "-25 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (GBP)",
+              "value": "1.3 Mrd. GBP",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Abschlag auf Inventarwert (NAV)",
+              "value": "22.7 % (Kurs 5.24 GBP vs. NAV 6.78 GBP je Aktie)",
+              "source": "Yellow Cake Investor Presentation Nov. 2026",
+              "date": "2026-11-10"
+            },
+            {
+              "name": "Uranbestand",
+              "value": "24.375 Mio. lb U3O8, Wert 2.230 Mrd. USD",
+              "source": "Yellow Cake Investor Presentation Nov. 2026",
+              "date": "2026-11-10"
+            }
+          ],
+          "topPick": true
+        },
+        {
+          "id": "BCHN",
+          "name": "Burckhardt Compression Holding AG",
+          "kurzname": "Burckhardt Compression",
+          "ticker": "BCHN",
+          "isin": "CH0025536027",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "BCHN.SW",
+          "exchange": "SIX Swiss Exchange",
+          "currency": "CHF",
+          "category": "Kernposition",
+          "thesis": "Burckhardt baut Kolbenkompressoren für Gas, LNG, Wasserstoff und Industrie, eine Nische mit hohen Eintrittshürden und Servicegeschäft; die Firma hat Nettoliquidität. Energie wird knapp und teurer, ohne dass die Bewertung (EV/Umsatz 1.8) irgendetwas einpreist.",
+          "counterThesis": "Aufträge hängen an Investitionszyklen im Oel-, Gas- und LNG-Geschäft; der Wasserstoffmarkt entwickelt sich langsamer als geplant (Einschätzung); Umsatz laut Yahoo zuletzt rund -11 % zum Vorjahresquartal.",
+          "exitCriterion": "Auftragseingang fällt zwei Halbjahre in Folge und die operative Marge sinkt unter 10 %.",
+          "tradability": "SIX Swiss Exchange in CHF. Saxo: wahrscheinlich (Schweizer Nebenwert, Verfügbarkeit prüfen).",
+          "benchmarkEtf": "VanEck Uranium and Nuclear Technologies UCITS ETF A (NUCL)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "17.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung CHF)",
+              "value": "8.4 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "14 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-0.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-8 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "2 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "12 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (CHF)",
+              "value": "1.8 Mrd. CHF",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Kazatomprom (KAP, London GDR): Anti-Korruptionsverfahren und Abgang von drei Managern (Energy Intelligence), Steuerlast MET stieg in 9M 2026 um 90 % (fbroker.kz) - Governance-Risiko, daher nur beobachten"
+        },
+        {
+          "text": "Centrus Energy (LEU, NYSE): westliche Anreicherung, aber Kurs -76 % vom Hoch und operative Marge -3 % (Yahoo, 06.12.2026) - sehr spekulativ"
+        },
+        {
+          "text": "Sprott Physical Uranium Trust / Global X Uranium UCITS (URNU, IE000NDWFGA5, TER 0.65 %): Alternativen zum Einzeltitel"
+        }
+      ]
+    },
+    {
+      "id": "gesundheit",
+      "name": "Gesundheit",
+      "stand": "Gesetzt",
+      "kind": "gesetzt",
+      "farbe": "#c45b6c",
+      "hypeLevel": "mittel (Obesity/GLP-1 gehypt, Zulieferer und Plattformen nicht)",
+      "hypeCheck": "Gehypt ist alles rund um Abnehmspritzen (GLP-1) und KI-Biotech; Lonza (+32 % in 1 Jahr, KGV 46) und Roche stehen nahe am Hoch (Yahoo, 06.12.2026). Vernachlässigt sind Peptid-Zulieferer wie Bachem (-26 % vom Hoch, 5-Jahres-Kurs -42 %) und die Roche-Tochter Chugai (-30 % vom Hoch). Beim Beispiel Helus Pharma ist das Ereignis schon passiert: Die Phase-3-Studie APPROACH war positiv (16.11.2026), danach folgte eine Kapitalerhöhung zu 8.00 USD (02.12.2026). Das Risiko liegt jetzt bei Studie Nr. 2 (EMBRACE, erwartet Q4 2027), nicht mehr bei der Frage 'wirkt es überhaupt'.",
+      "hypeSources": [
+        {
+          "claim": "Helus: Phase-3 APPROACH positiv, MADRS -7.6 Punkte vs. Placebo, p<0.0001",
+          "source": "Helus Pharma Pressemitteilung (GlobeNewswire)",
+          "url": "https://ir.helus.com/news-releases/news-release-details/helus-pharma-announces-positive-topline-results-phase-3-approach",
+          "date": "2026-11-16"
+        },
+        {
+          "claim": "Helus: Kapitalerhöhung 143.75 Mio. USD zu 8.00 USD, Aktien neu 97'840'999",
+          "source": "Mugglehead (nach SEC-Prospektergänzung)",
+          "url": "https://mugglehead.com/helus-pharma-public-offering-closing/",
+          "date": "2026-12-03"
+        }
+      ],
+      "valueChainAngle": "Unter dem Radar liegen die 'Schaufelverkäufer': Peptid-Hersteller (Bachem) und Antikörper-Plattformen mit Lizenzerträgen (Chugai) statt der bekannten Pharma-Riesen. Als kleine Wette auf einen neuen Therapiebereich dient Helus (psychedelische Therapien bei Depression/Angst); nicht-gehypt ist das Segment erst seit dem Kursrutsch der letzten Jahre.",
+      "justification": "",
+      "benchmarkEtf": {
+        "name": "iShares Healthcare Innovation UCITS ETF (HEAL)",
+        "isin": "IE00BYZK4776",
+        "ter": "0.40 %",
+        "fundSizeEur": "1511 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Unter dem Radar liegen die 'Schaufelverkäufer': Peptid-Hersteller (Bachem) und Antikörper-Plattformen mit Lizenzerträgen (Chugai) statt der bekannten Pharma-Riesen. Als kleine Wette auf einen neuen Therapiebereich dient Helus (psychedelische Therapien bei Depression/Angst); nicht",
+      "ideas": [
+        {
+          "id": "HELP",
+          "name": "Helus Pharma Inc. (früher Cybin)",
+          "kurzname": "Helus Pharma",
+          "ticker": "HELP",
+          "isin": "CA4234921076",
+          "isinCheck": "Quelle: Web-Recherche (SEC/Helus IR), Prüfziffer ok; in Saxo vor Kauf prüfen",
+          "yahooTicker": "HELP",
+          "exchange": "Nasdaq Global Market (auch Cboe Canada: HELP, CAD)",
+          "currency": "USD",
+          "category": "Wette",
+          "thesis": "Helus entwickelt mit HLP003 (deuteriertes Psilocin, Breakthrough-Therapy-Status der FDA) ein Medikament gegen mittelschwere bis schwere Depression, und die erste von zwei zulassungsrelevanten Phase-3-Studien war eindeutig positiv. Mit Kasse von rund 305 Mio. USD (inkl. Kapitalerhöhung) ist die zweite Studie finanziert.",
+          "counterThesis": "Die zweite Studie (EMBRACE) kommt erst Q4 2027; bei Psychedelika ist die Verblindung schwierig, die FDA könnte kritisch sein. Verwässerung (Aktienzahl +22.5 % auf 97.8 Mio.), Konkurrenz (u. a. Compass Pathways), kein Umsatz, binäres Risiko.",
+          "exitCriterion": "EMBRACE verfehlt den primären Endpunkt, die FDA verlangt eine zusätzliche Zulassungsstudie, oder die Kasse reicht ohne weitere Finanzierung weniger als 12 Monate.",
+          "tradability": "Nasdaq in USD (HELP) oder Cboe Canada in CAD (HELP). Saxo: unbekannt (US-Small-Cap, kürzlich umbenannt von CYBN, Verfügbarkeit prüfen).",
+          "benchmarkEtf": "iShares Healthcare Innovation UCITS ETF (HEAL)",
+          "metrics": [
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-42 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "32 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "-39 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "10",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "0.9 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatz",
+              "value": "keiner (vorkommerziell)",
+              "source": "Helus Pharma, Q2 FY2027 Abschluss",
+              "date": "2026-09-30"
+            },
+            {
+              "name": "Kasse",
+              "value": "171.1 Mio. USD (vor Kapitalerhöhung)",
+              "source": "Helus Pharma, Q2 FY2027 Abschluss",
+              "date": "2026-09-30"
+            },
+            {
+              "name": "Netto-Erlös Kapitalerhöhung",
+              "value": "ca. 133.8 Mio. USD (Brutto 143.75 Mio. USD, 97'840'999 Aktien danach)",
+              "source": "Mugglehead nach SEC-Prospektergänzung",
+              "date": "2026-12-03"
+            },
+            {
+              "name": "Operativer Mittelabfluss",
+              "value": "35.3 Mio. USD im Quartal (Tendenz steigend wegen Phase 3)",
+              "source": "Helus Pharma, Q2 FY2027 Pressemitteilung",
+              "date": "2026-11-16"
+            },
+            {
+              "name": "Reichweite (berechnet)",
+              "value": "ca. 8-9 Quartale (305 Mio. / 35.3 Mio.); ungeprüft, Ausgaben steigen",
+              "source": "Eigene Rechnung aus obigen Zahlen",
+              "date": "2026-12-06",
+              "ungeprueft": true
+            },
+            {
+              "name": "Marktkapitalisierung (berechnet)",
+              "value": "ca. 0.83 Mrd. USD (97.84 Mio. Aktien x 8.54 USD am 03.12.2026)",
+              "source": "Eigene Rechnung aus Mugglehead/Google-Finance-Angaben",
+              "date": "2026-12-03"
+            },
+            {
+              "name": "Wirksamkeit Phase 3",
+              "value": "MADRS -19.5 vs. -11.9 Punkte (Placebo), Differenz -7.6, p<0.0001, 222 Patienten; Remission Woche 6: 50.9 % vs. 18.2 %",
+              "source": "Helus Pharma Pressemitteilung",
+              "date": "2026-11-16"
+            }
+          ],
+          "topPick": true
+        },
+        {
+          "id": "4519",
+          "name": "Chugai Pharmaceutical Co., Ltd.",
+          "kurzname": "Chugai Pharmaceutical",
+          "ticker": "4519",
+          "isin": "JP3519400000",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "4519.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Chugai ist eine Roche-Tochter mit eigener Antikörper-Plattform und Lizenzerträgen; die operative Marge von rund 48 % ist für Pharma aussergewöhnlich, und das Unternehmen hat Nettoliquidität. Der Kurs liegt rund 30 % unter dem Hoch, während die Gewinne wachsen.",
+          "counterThesis": "Hohe Abhängigkeit von Roche und wenigen Produkten (Patentabläufe, Einschätzung); EV/Umsatz 8.1 ist nicht billig; Yen-Schwankungen.",
+          "exitCriterion": "Operative Marge fällt unter 35 % oder Roche ändert die Lizenz-/Vertriebsvereinbarungen deutlich zu Chugais Nachteil.",
+          "tradability": "Tokyo Stock Exchange in JPY (Handelseinheit 100 Stück, ungeprüft bei Saxo). Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Healthcare Innovation UCITS ETF (HEAL)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "24.4",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "8.1",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung JPY)",
+              "value": "-0.0 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "48 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-1.2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-30 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-15 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "39 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "15",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "12266.1 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "BANB",
+          "name": "Bachem Holding AG",
+          "kurzname": "Bachem",
+          "ticker": "BANB",
+          "isin": "CH1176493729",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "BANB.SW",
+          "exchange": "SIX Swiss Exchange",
+          "currency": "CHF",
+          "category": "Kernposition",
+          "thesis": "Bachem stellt Peptid-Wirkstoffe her, den Grundstoff der GLP-1-Medikamente und vieler neuer Therapien, und verdient am Boom, egal welcher Hersteller gewinnt. Die Aktie liegt rund 26 % unter dem Hoch und fünf Jahre im Minus, der Hype ist also nicht eingepreist.",
+          "counterThesis": "Kundenkonzentration und Preisdruck bei Grossaufträgen; trailing-KGV 32 ist nicht tief; Konkurrenz durch Kapazitätsausbau in Asien und bei Lonza (Einschätzung).",
+          "exitCriterion": "Umsatzwachstum unter 5 % in zwei aufeinanderfolgenden Geschäftsjahren oder Verlust eines Grosskunden mit mehr als 15 % Umsatzanteil.",
+          "tradability": "SIX Swiss Exchange in CHF. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Healthcare Innovation UCITS ETF (HEAL)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "32.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "7.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung CHF)",
+              "value": "9.3 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "22 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "0.7",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-26 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-9 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "10 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "10",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (CHF)",
+              "value": "4.8 Mrd. CHF",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": true
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Siegfried Holding (SFZN, SIX): Wirkstoff-Auftragshersteller, -32 % vom Hoch, KGV 17.7 (Yahoo, 06.12.2026)"
+        },
+        {
+          "text": "Lonza (LONN, SIX): hochwertig, aber nahe Hoch und KGV 46 - nicht unterbewertet"
+        }
+      ]
+    },
+    {
+      "id": "quantencomputing",
+      "name": "Quantencomputing",
+      "stand": "Gesetzt",
+      "kind": "gesetzt",
+      "farbe": "#6b5ea7",
+      "hypeLevel": "hoch bei Reinen Wetten, mittel bei Zulieferern und Konzernen",
+      "hypeCheck": "Die bekannten Pure Plays sind trotz Kurseinbruch extrem bewertet: Preis/Umsatz laut Auswertung der Q3-Zahlen etwa 39 (IonQ), 322 (Rigetti) und 304 (D-Wave) (Schlusskurse 03.12.2026). IonQ-Umsatz besteht fast zur Hälfte aus dem zugekauften Chip-Foundry-Geschäft SkyWater (83.5 von 173.8 Mio. USD im Q3), Rigetti-Umsatz sank um 28 % und die Verwässerung läuft weiter (IonQ: 2 Mrd. USD Kapitalerhöhung im Oktober 2026 zu 40 USD). IonQ steht laut Yahoo 58 % unter dem Hoch und ist mit rund 14 Mrd. USD bewertet. Reine Wetten sind hier teuer, die unterschätzte Seite liegt bei Konzernen mit eigener Hardware und bei Zulieferern.",
+      "hypeSources": [
+        {
+          "claim": "P/S IonQ ca. 39, Rigetti ca. 322, D-Wave ca. 304; IonQ Foundry-Anteil 83.5 von 173.8 Mio. USD; Rigetti Q3-Umsatz -28 %",
+          "source": "onemoremoney.com (nach Q3-2026-Berichten)",
+          "url": "https://onemoremoney.com/onemorestock/ionq-vs-rigetti-vs-d-wave-quantum-stocks/",
+          "date": "2026-12-03"
+        },
+        {
+          "claim": "Verwässerung: IonQ 2 Mrd. USD Oktober 2026 zu 40 USD, Warrants 69.46 USD",
+          "source": "alphio.ai",
+          "url": "https://alphio.ai/blog/quantum-computing-stocks-2026-sell-off-ibm-quantum-day-investor-guide",
+          "date": "2026-12-04"
+        }
+      ],
+      "valueChainAngle": "Nicht auf den Gewinner der Qubit-Technologie wetten, sondern auf die Gemeinsamkeiten: Laser, Kameras und Detektoren (Hamamatsu liefert für Neutralatom-, Ionen- und Photonik-Systeme), Konzerne mit eigener Maschine (Fujitsu/RIKEN, IBM) und Fertigungsgeräte für Qubit-Chips. Oxford Instruments hat sein reines Quanten-Kältegeschäft (NanoScience) am 02.01.2026 verkauft und ist heute nur noch ein indirekter Proxy.",
+      "justification": "",
+      "benchmarkEtf": {
+        "name": "VanEck Quantum Computing UCITS ETF A (QNTM)",
+        "isin": "IE0007Y8Y157",
+        "ter": "0.55 %",
+        "fundSizeEur": "682 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Nicht auf den Gewinner der Qubit-Technologie wetten, sondern auf die Gemeinsamkeiten: Laser, Kameras und Detektoren (Hamamatsu liefert für Neutralatom-, Ionen- und Photonik-Systeme), Konzerne mit eigener Maschine (Fujitsu/RIKEN, IBM) und Fertigungsgeräte für Qubit-Chips. Oxford I",
+      "ideas": [
+        {
+          "id": "IBM",
+          "name": "International Business Machines Corp.",
+          "kurzname": "International Business Machines Corp.",
+          "ticker": "IBM",
+          "isin": "US4592001014",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "IBM",
+          "exchange": "NYSE",
+          "currency": "USD",
+          "category": "Kernposition",
+          "thesis": "IBM hat von den Grosskonzernen die sichtbarste Quanten-Roadmap und einen Gewinnmotor aus Software und Beratung, der die Forschung bezahlt. Quanten ist eine Gratisoption im Preis (KGV 23), während die Reinen Wetten mit Umsatzmultiplikatoren von hundert und mehr handeln.",
+          "counterThesis": "Quanten trägt kaum zum Umsatz bei; der Kern (Software, Beratung) steht unter KI-Druck, und der Kurs liegt rund 19 % unter dem Hoch. Die Roadmap ist ein Versprechen, kein Umsatz (Roadmap-Details in diesem Lauf ungeprüft).",
+          "exitCriterion": "Umsatzwachstum negativ in zwei Jahren in Folge oder IBM verschiebt die Quanten-Roadmap mehrfach und öffentlich.",
+          "tradability": "NYSE in USD. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "VanEck Quantum Computing UCITS ETF A (QNTM)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "23.1",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "4.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung USD)",
+              "value": "3.7 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "18 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "3.4",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-19 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-12 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "47 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "24",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "255.8 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "6702",
+          "name": "Fujitsu Limited",
+          "kurzname": "Fujitsu",
+          "ticker": "6702",
+          "isin": "JP3818000006",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "6702.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Fujitsu und RIKEN stellten im April 2025 einen 256-Qubit-Supraleiter-Quantencomputer vor und planen die Inbetriebnahme einer 1000-Qubit-Maschine im Geschäftsjahr 2026 (Kawasaki); damit ist Fujitsu die japanische Quantenwette mit Nettoliquidität. Die Bewertung (EV/Umsatz 1.8, KGV 25) preist den Quantenteil nicht ein.",
+          "counterThesis": "Die 1000-Qubit-Maschine ist laut Recherche Ende 2026 noch eine Ankündigung und nicht als laufend bestätigt; Fujitsu bleibt im Kern ein IT-Dienstleister mit tiefer Marge (operativ rund 10 %) und rückläufigem Umsatz über drei Jahre.",
+          "exitCriterion": "1000-Qubit-System bis Ende Geschäftsjahr (31.03.2027) nicht in Betrieb ohne glaubwürdige neue Frist, oder operative Marge unter 8 %.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "VanEck Quantum Computing UCITS ETF A (QNTM)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "25.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "-1.9 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "10 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-0.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-16 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-8 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "89 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "13",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "6755.9 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Quantenprojekt",
+              "value": "256-Qubit-System vorgestellt (April 2025), 1000-Qubit-System geplant für GJ 2026",
+              "source": "RIKEN/Fujitsu Medienmitteilung",
+              "date": "2025-04-22"
+            }
+          ],
+          "topPick": true
+        },
+        {
+          "id": "6965",
+          "name": "Hamamatsu Photonics K.K.",
+          "kurzname": "Hamamatsu Photonics K.K.",
+          "ticker": "6965",
+          "isin": "JP3771800004",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "6965.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Wette",
+          "thesis": "Hamamatsu liefert Photodetektoren, Kameras und Laser für alle wichtigen Quantenplattformen (Neutralatom, Ionenfalle, Photonik), gewinnt also unabhängig davon, welche Technologie siegt. Der Kurs liegt rund 30 % unter dem Hoch bei zuletzt starkem Umsatzwachstum.",
+          "counterThesis": "Der Quantenanteil am Umsatz ist klein und nicht ausgewiesen, das Geschäft hängt an Halbleiter- und Medizinzyklen; KGV 32 ist nicht billig; über 3 Jahre ist der Umsatz praktisch nicht gewachsen.",
+          "exitCriterion": "Kein Anstieg des ausgewiesenen Quanten-/Photonik-Auftragseingangs innerhalb von zwei Jahren oder operative Marge unter 8 %.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich (mittelgrosser Wert, Verfügbarkeit prüfen).",
+          "benchmarkEtf": "VanEck Quantum Computing UCITS ETF A (QNTM)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "32.2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "2.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-09, Berichtswährung JPY)",
+              "value": "0.5 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "11 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-0.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-30 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "27 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "-26 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "624.8 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Quantenbezug",
+              "value": "liefert Laser, Modulatoren, Detektoren und Kameras für Neutralatom-, Ionenfallen- und Photonik-Systeme",
+              "source": "Hamamatsu Photonics, Q3-FY2026-Präsentation",
+              "date": "2026-08-06"
+            }
+          ],
+          "topPick": false
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Oxford Instruments (OXIG, London): Quantum nur noch indirekt (Qubit-Fertigungsequipment, u. a. Rigetti-Auftrag); NanoScience am 02.01.2026 verkauft; KGV 29, Yahoo 06.12.2026"
+        },
+        {
+          "text": "IonQ (IONQ, NYSE): Marktführer, aber P/S ca. 38 und Foundry-Zukauf - nur über Themen-ETF"
+        },
+        {
+          "text": "Infleqtion (INFQ, NYSE): P/S ca. 47, EV/Umsatz 36.5 (Yahoo, 06.12.2026) - zu teuer für eine Wette"
+        }
+      ]
+    },
+    {
+      "id": "nahrung",
+      "name": "Nahrung (Boden, Dünger, Mechanisierung, Bewässerung)",
+      "stand": "Gesetzt",
+      "kind": "gesetzt",
+      "farbe": "#6a8f3a",
+      "hypeLevel": "tief (kaum Interesse)",
+      "hypeCheck": "Das am wenigsten gehypte Thema der Liste: Die Themen-ETFs für Nahrung sind winzig (VanEck Future of Food 14 Mio. EUR, Global X AgTech 7 Mio. EUR, Franklin Future of Food 5 Mio. EUR, justETF 06.12.2026), und die grossen Agrar-Werte stehen 20 bis 30 % unter dem Hoch: Nutrien -20 %, Kubota -24 % (KGV 10.4), Lindsay -31 % (Yahoo, 06.12.2026). Die Fundamentaldaten sind besser als die Stimmung: Nutrien erwartet für 2026 weltweit 74 bis 77 Mt Kaliabsatz und 75 bis 79 Mt für 2027, Q3-Kali-EBITDA 730 Mio. USD, Absatzprognose angehoben (Nutrien Q3 2026). Risiko: Düngerpreise sind zyklisch und die Margen schwanken stark.",
+      "hypeSources": [
+        {
+          "claim": "Kali-Nachfrage 2026: 74-77 Mt, 2027: 75-79 Mt; Q3 Potash adj. EBITDA 730 Mio. USD; Absatzprognose 14.3-14.8 Mt",
+          "source": "Nutrien, Q3-2026-Ergebnisse",
+          "url": "https://www.nutrien.com/news/press-releases/nutrien-reports-third-quarter-2026-results-1761",
+          "date": "2026-11-05"
+        },
+        {
+          "claim": "Future-of-Food-ETFs: 5 bis 14 Mio. EUR Fondsvolumen",
+          "source": "justETF (VEGI, Franklin, KROP)",
+          "url": "https://www.justetf.com/en/how-to/invest-in-future-food.html",
+          "date": "2026-12-06"
+        }
+      ],
+      "valueChainAngle": "Unter dem Radar: der Boden (Kali und Stickstoff: Nutrien), die Mechanisierung der asiatischen Landwirtschaft (Kubota, kleine Traktoren und Reisanbau) und Wassereffizienz auf dem Feld (Lindsay, Bewässerung). Das sind Produktivitäts-Zulieferer statt 'Food-Tech'-Konzepte. Yara (Norwegen), Corteva und Mowi bleiben Beobachtungsliste, wegen Europa-Untergewicht bzw. Konzernumbau.",
+      "justification": "",
+      "benchmarkEtf": {
+        "name": "iShares Agribusiness UCITS ETF (ISAG)",
+        "isin": "IE00B6R52143",
+        "ter": "0.55 %",
+        "fundSizeEur": "486 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Unter dem Radar: der Boden (Kali und Stickstoff: Nutrien), die Mechanisierung der asiatischen Landwirtschaft (Kubota, kleine Traktoren und Reisanbau) und Wassereffizienz auf dem Feld (Lindsay, Bewässerung). Das sind Produktivitäts-Zulieferer statt 'Food-Tech'-Konzepte. Yara (Norw",
+      "ideas": [
+        {
+          "id": "NTR",
+          "name": "Nutrien Ltd.",
+          "kurzname": "Nutrien",
+          "ticker": "NTR",
+          "isin": "CA67077M1086",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Zweitlisting TSX bzw. SIX, Prüfziffer ok)",
+          "yahooTicker": "NTR",
+          "exchange": "NYSE (auch TSX: NTR, CAD)",
+          "currency": "USD",
+          "category": "Kernposition",
+          "thesis": "Nutrien ist einer der grössten Düngerproduzenten der Welt und betreibt zusätzlich ein grosses Agrarhandelsnetz; die Nachfrage nach Kali ist laut Unternehmen auf Rekordniveau. Mit KGV 15 und 20 % unter dem Hoch ist die Aktie keine Hype-Aktie.",
+          "counterThesis": "Düngerpreise sind zyklisch, Analystenschätzungen sanken zuletzt, der Umsatz liegt über drei Jahre klar im Minus (Preisnormalisierung nach 2022), und die Verschuldung ist moderat (Nettoverschuldung/EBITDA 2.4).",
+          "exitCriterion": "Kali-Preise fallen so tief, dass der operative Cashflow die Dividende nicht mehr deckt, oder die Dividende wird gekürzt.",
+          "tradability": "NYSE in USD (NTR) oder TSX in CAD. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Agribusiness UCITS ETF (ISAG)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "15.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.7",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung USD)",
+              "value": "-10.8 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "13 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "2.4",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-20 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-0 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "38 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "23",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "32.5 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kali-Nachfrage 2026 (Unternehmensprognose)",
+              "value": "74-77 Mt weltweit",
+              "source": "Nutrien Q3 2026",
+              "date": "2026-11-05"
+            }
+          ],
+          "topPick": true
+        },
+        {
+          "id": "6326",
+          "name": "Kubota Corporation",
+          "kurzname": "Kubota",
+          "ticker": "6326",
+          "isin": "JP3266400005",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "6326.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Kubota ist ein führender Hersteller von Kleintraktoren, Reiserntemaschinen und Wasserinfrastruktur-Produkten, also im Zentrum der Mechanisierung der asiatischen und weltweiten Landwirtschaft. Das KGV liegt bei 10.4 und der Kurs 24 % unter dem Hoch.",
+          "counterThesis": "Hohe Abhängigkeit vom nordamerikanischen Markt (Zölle, Zinsen; Einschätzung); die Nettoverschuldung/EBITDA von 4.0 ist durch das konzerneigene Finanzierungsgeschäft aufgebläht (Einschätzung); operative Marge unter 9 %.",
+          "exitCriterion": "Operative Marge fällt unter 7 % oder der Absatz in Nordamerika bricht über zwei Quartale deutlich ein.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Agribusiness UCITS ETF (ISAG)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "10.4",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung JPY)",
+              "value": "4.1 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "11 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "4.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-24 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "4 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "10 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "11",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "2782.8 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "LNN",
+          "name": "Lindsay Corporation",
+          "kurzname": "Lindsay",
+          "ticker": "LNN",
+          "isin": "US5355551061",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "LNN",
+          "exchange": "NYSE",
+          "currency": "USD",
+          "category": "Wette",
+          "thesis": "Lindsay baut Bewässerungssysteme (Pivot-Anlagen), die Wasser- und Ertragseffizienz in der Landwirtschaft steigern, mit Nettoliquidität und nur zwei Analysten, die die Aktie begleiten. Der Kurs liegt 31 % unter dem Hoch und fünf Jahre im Minus.",
+          "counterThesis": "Kleine Firma (Marktkapitalisierung rund 1 Mrd. USD) mit zyklischem Geschäft: Bewässerungsaufträge hängen am Einkommen der Landwirte; der Umsatz ist über drei Jahre leicht gesunken.",
+          "exitCriterion": "Zwei Geschäftsjahre ohne Umsatzwachstum und operative Marge unter 8 %.",
+          "tradability": "NYSE in USD. Saxo: wahrscheinlich (Small Cap).",
+          "benchmarkEtf": "iShares Agribusiness UCITS ETF (ISAG)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "19.1",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-08, Berichtswährung USD)",
+              "value": "-1.9 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "10 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-0.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-31 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-19 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "-22 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "1.0 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Yara International (YAR, Oslo): KGV 7.3, -35 % vom Hoch (Yahoo 06.12.2026), aber Europa-Untergewicht"
+        },
+        {
+          "text": "Mowi (MOWI, Oslo): Aquakultur, weltweit grösster Lachszüchter (Einschätzung), Europa"
+        },
+        {
+          "text": "Corteva (CTVA, NYSE): KGV 6.3, -44 % vom Hoch, Marktkapitalisierung 5.5 Mrd. USD laut Yahoo - Konzernstruktur nicht geprüft"
+        },
+        {
+          "text": "Nissan Chemical (4021, Tokio): Agrochemie plus Elektronikmaterialien, KGV 16.9, ISIN nicht geprüft"
+        }
+      ]
+    },
+    {
+      "id": "wasser",
+      "name": "Wasser (Aufbereitung, Reinstwasser, Entsalzung)",
+      "stand": "Gesetzt",
+      "kind": "gesetzt",
+      "farbe": "#2a7aa8",
+      "hypeLevel": "tief bis mittel",
+      "hypeCheck": "Wasseraktien haben 2026 den Markt unterboten (Paperjam, Allianz GI); die Bewertungen sind geschrumpft: Xylem -32 % vom Hoch und -27 % in einem Jahr, Kurita -45 % vom Hoch, Organo -56 % (Yahoo, 06.12.2026). Neuer Nachfragetreiber ist Reinstwasser für Chipfabriken und Rechenzentren, was einen Teil der Titel an die KI-Korrektur gekoppelt hat. Alte Qualitätsnamen wie Geberit (KGV 31, Yahoo) sind nicht billig. Fazit: Hype gering, aber die Titel sind nicht mehr so defensiv wie ihr Ruf.",
+      "hypeSources": [
+        {
+          "claim": "Wasseraktien 2026 schwach, Bewertungen zurückgesetzt, KI-Wasserbedarf als Treiber",
+          "source": "Paperjam / Allianz GI 'Investing in water technology'",
+          "url": "https://en.paperjam.lu/article/the-quiet-equity-rally-hiding-in-the-tap",
+          "date": "2026"
+        },
+        {
+          "claim": "Xylem ca. 18x FY26-Gewinn und 12.8x EV/EBITDA",
+          "source": "The Trading Hawk (Sekundärquelle)",
+          "url": "https://thetradinghawk.com/Analysis/XYL/XYL_Equity_Report.html",
+          "date": "2026"
+        }
+      ],
+      "valueChainAngle": "Unterschätzte Nischen: Reinstwasser für die Halbleiterfertigung (Kurita, Organo), Messtechnik und Pumpen (Xylem) und Meerwasser-Entsalzung (Druckaustauscher von Energy Recovery). Entsalzung bleibt als eigenes Mini-Thema in diesem Segment, weil Dürre-Regionen kaum Alternativen haben.",
+      "justification": "",
+      "benchmarkEtf": {
+        "name": "iShares Global Water UCITS ETF",
+        "isin": "IE00B1TXK627",
+        "ter": "0.65 %",
+        "fundSizeEur": "2025 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Unterschätzte Nischen: Reinstwasser für die Halbleiterfertigung (Kurita, Organo), Messtechnik und Pumpen (Xylem) und Meerwasser-Entsalzung (Druckaustauscher von Energy Recovery). Entsalzung bleibt als eigenes Mini-Thema in diesem Segment, weil Dürre-Regionen kaum Alternativen hab",
+      "ideas": [
+        {
+          "id": "XYL",
+          "name": "Xylem Inc.",
+          "kurzname": "Xylem",
+          "ticker": "XYL",
+          "isin": "US98419M1009",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "XYL",
+          "exchange": "NYSE",
+          "currency": "USD",
+          "category": "Kernposition",
+          "thesis": "Xylem ist der breiteste Anbieter für Wasserinfrastruktur (Pumpen, Messtechnik, Aufbereitung) und profitiert von der Erneuerung alternder Netze. Der Kurs liegt 32 % unter dem Hoch, das Unternehmen ist profitabel und mässig verschuldet.",
+          "counterThesis": "Aufträge für Smart-Meter wurden verzögert (Sekundärquelle), der Umsatz lag zuletzt leicht im Minus; das Umsatzwachstum von 17.8 % p. a. über drei Jahre ist durch die Evoqua-Übernahme aufgebläht (Einschätzung).",
+          "exitCriterion": "Organisches Wachstum bleibt zwei Jahre unter 3 % oder die operative Marge fällt unter 12 %.",
+          "tradability": "NYSE in USD. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Global Water UCITS ETF",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "22.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "2.8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung USD)",
+              "value": "17.8 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "16 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "1.2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-32 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-27 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "-11 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "16",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "23.0 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "6370",
+          "name": "Kurita Water Industries Ltd.",
+          "kurzname": "Kurita Water Industries",
+          "ticker": "6370",
+          "isin": "JP3270000007",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "6370.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Kurita ist Japans führender Anbieter für Wasseraufbereitung und Reinstwasser für Fabriken, mit wiederkehrendem Chemikalien- und Servicegeschäft. Der Kurs liegt 45 % unter dem Hoch, die Bewertung ist mit EV/Umsatz 1.6 niedrig.",
+          "counterThesis": "Projektrisiken (Kostenüberschreitungen bei Grossprojekten), Umsatzwachstum zuletzt nur 1 %, und die Aktie ist an die KI-/Halbleiter-Korrektur gekoppelt.",
+          "exitCriterion": "Zwei weitere Projektverluste oder operative Marge unter 8 %.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Global Water UCITS ETF",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "22.9",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "5.3 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "10 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "0.8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-45 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-29 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "1 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "579.6 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": true
+        },
+        {
+          "id": "ERII",
+          "name": "Energy Recovery, Inc.",
+          "kurzname": "Energy Recovery,",
+          "ticker": "ERII",
+          "isin": "US29270J1007",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "ERII",
+          "exchange": "Nasdaq",
+          "currency": "USD",
+          "category": "Wette",
+          "thesis": "Energy Recovery baut Druckaustauscher, die den Energieverbrauch der Meerwasser-Entsalzung stark senken, und hat Nettoliquidität. Der Kurs liegt 55 % unter dem Hoch und fünf Jahre im Minus; nur zwei Analysten decken die Aktie ab.",
+          "counterThesis": "Grossprojekt-Umsätze sind unregelmässig (Yahoo meldet -65 % zum Vorjahresquartal), die Firma ist klein (rund 0.4 Mrd. USD), und das trailing-KGV von 105 ist durch tiefe Gewinne verzerrt.",
+          "exitCriterion": "Verlust von Marktanteilen bei Druckaustauschern an Wettbewerber oder zwei Jahre ohne Umsatzwachstum.",
+          "tradability": "Nasdaq in USD. Saxo: wahrscheinlich (US Small Cap, Verfügbarkeit prüfen).",
+          "benchmarkEtf": "iShares Global Water UCITS ETF",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "105.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "3.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung USD)",
+              "value": "2.4 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "6 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-7.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-55 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-50 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "-53 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "0.4 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Organo (6368, Tokio): Reinstwasser-Anlagen, KGV 14.9, -56 % vom Hoch; ISIN nicht geprüft, nur 2 Analysten"
+        },
+        {
+          "text": "Veolia (VIE, Paris): KGV 20.8, Europa; Geberit/Georg Fischer (SIX): Qualität, aber nicht günstig"
+        }
+      ]
+    },
+    {
+      "id": "robotik",
+      "name": "Robotik, Drohnen, humanoide Roboter",
+      "stand": "Gesetzt",
+      "kind": "gesetzt",
+      "farbe": "#1f6b5c",
+      "hypeLevel": "hoch beim Humanoid-Narrativ, tief bei klassischer Automation",
+      "hypeCheck": "Humanoide sind überhitzt, ihre Zulieferer erst recht: Harmonic Drive hatte im Q3 nur 1.4 Mio. USD Humanoid-Bestellungen, 2.9 % des geplanten Umsatzes im Geschäftsjahr 2027, und die Aktie kostet das 47- bis 77-Fache der Gewinnerwartung (ARYK Research, Optimusk). Nabtesco ist günstiger (KGV 20.5), meldet aber keine Humanoid-Umsätze. Die Gewinner 2026 waren laut AktienCheck keine Humanoid-Bauer (Cognex +39 %, Teradyne +22 %, UBTech -54 %). Klassische Automation ist dagegen vernachlässigt: Fanuc steht 38 % unter dem Hoch bei Nettoliquidität von 787 Mrd. JPY (Yahoo/StockAnalysis, 06.12.2026).",
+      "hypeSources": [
+        {
+          "claim": "Harmonic Drive: Humanoid-Bestellungen 1.4 Mio. USD im Q3 = 2.9 % des geplanten Umsatzes GJ2027; 47-77x Gewinnerwartung; Nabtesco ohne Humanoid-Umsatz",
+          "source": "ARYK Research / Optimusk (Sekundärquellen)",
+          "url": "https://arykresearch.com/themes/robotics/parts",
+          "date": "2026"
+        },
+        {
+          "claim": "Robotik-Aktien 2026: Cognex +39 %, Teradyne +22 %, Harmonic Drive +14 %, UBTech -54 % (Titelzeile)",
+          "source": "AktienCheck",
+          "url": "https://aktiencheck.de/artikel/beste-roboter-aktien-2026-cognex-teradyne-harmonic-drive-ubtech-unitree",
+          "date": "2026 (Datum ungeprüft)"
+        },
+        {
+          "claim": "Fanuc: Nettoliquidität 787.09 Mrd. JPY, KGV 25.85, Operative Marge 23.21 %",
+          "source": "StockAnalysis (S&P Global Market Intelligence)",
+          "url": "https://stockanalysis.com/quote/tyo/6954/statistics/",
+          "date": "2026-12-06"
+        }
+      ],
+      "valueChainAngle": "Statt Roboter-Hersteller mit Narrativ: Präzisionsgetriebe und Bewegungssteuerung (Nabtesco, Harmonic Drive), Sensorik/Bildgebung (Teledyne) und die klassischen Industrieroboter (Fanuc), deren Nachfrage zyklisch tief ist. Drohnen werden indirekt über Sensoren und Kameras abgedeckt, ohne Rüstungs-Pure-Play (direkte Rüstung ist ausgeschlossen).",
+      "justification": "",
+      "benchmarkEtf": {
+        "name": "iShares Automation & Robotics UCITS ETF (RBOT)",
+        "isin": "IE00BYZK4552",
+        "ter": "0.40 %",
+        "fundSizeEur": "4476 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Statt Roboter-Hersteller mit Narrativ: Präzisionsgetriebe und Bewegungssteuerung (Nabtesco, Harmonic Drive), Sensorik/Bildgebung (Teledyne) und die klassischen Industrieroboter (Fanuc), deren Nachfrage zyklisch tief ist. Drohnen werden indirekt über Sensoren und Kameras abgedeckt",
+      "ideas": [
+        {
+          "id": "6954",
+          "name": "Fanuc Corporation",
+          "kurzname": "Fanuc",
+          "ticker": "6954",
+          "isin": "JP3802400006",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "6954.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Fanuc ist der Weltmarktführer bei Industrierobotern und CNC-Steuerungen, mit 787 Mrd. JPY Nettokasse und ohne Schulden. Der Umsatz stagniert seit drei Jahren am zyklischen Tiefpunkt, der Kurs liegt 38 % unter dem Hoch.",
+          "counterThesis": "Chinesische Konkurrenz drückt Preise, der Zyklus kann länger tief bleiben (Umsatz über drei Jahre flach), und das KGV von 26 ist nicht niedrig.",
+          "exitCriterion": "Operative Marge fällt unter 15 % oder der Auftragseingang bleibt vier Quartale unter dem Vorjahr.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Automation & Robotics UCITS ETF (RBOT)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "25.9",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "4.7",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "0.2 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "23 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-3.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-38 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-12 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "34 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "19",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "5111.1 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettokasse",
+              "value": "787.09 Mrd. JPY, keine Schulden",
+              "source": "StockAnalysis (S&P Global Market Intelligence)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": true
+        },
+        {
+          "id": "TDY",
+          "name": "Teledyne Technologies Inc.",
+          "kurzname": "Teledyne Technologies",
+          "ticker": "TDY",
+          "isin": "US8793601050",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "TDY",
+          "exchange": "NYSE",
+          "currency": "USD",
+          "category": "Kernposition",
+          "thesis": "Teledyne liefert Wärmebild- und Bildsensoren sowie Messtechnik für Drohnen, Roboter, Raumfahrt und Industrie, also die Augen der Maschinen, ohne reiner Rüstungswert zu sein. Hohe operative Marge (rund 19 %) und mässige Verschuldung.",
+          "counterThesis": "Die Aktie ist kein Geheimtipp: Sie liegt nur 3 % unter dem Hoch und kostet ein KGV von 31; Verteidigungsbudgets prägen einen Teil der Nachfrage.",
+          "exitCriterion": "Organisches Wachstum unter 3 % über zwei Jahre oder operative Marge unter 15 %.",
+          "tradability": "NYSE in USD. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Automation & Robotics UCITS ETF (RBOT)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "30.9",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "5.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung USD)",
+              "value": "3.9 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "20 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "0.9",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-3 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "9 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "61 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "13",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "31.0 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "6324",
+          "name": "Harmonic Drive Systems Inc.",
+          "kurzname": "Harmonic Drive Systems",
+          "ticker": "6324",
+          "isin": "JP3765150002",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "6324.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Wette",
+          "thesis": "Harmonic Drive stellt die Präzisionsgetriebe (Wellgetriebe) her, die in Gelenken von Robotern stecken, und wäre bei einem echten Humanoid-Durchbruch ein direkter Gewinner. Der Kurs ist 53 % unter dem Hoch.",
+          "counterThesis": "Die Humanoid-Hoffnung ist teuer eingepreist (KGV 96 trailing, Humanoid nur 2.9 % der Umsatzplanung); billigere chinesische Getriebe sind eine reale Gefahr; operative Marge nur rund 4 % im letzten Geschäftsjahr.",
+          "exitCriterion": "Humanoid-Bestellungen steigen in zwei Jahren nicht auf mindestens 10 % des Umsatzes oder die operative Marge bleibt unter 8 %.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: unbekannt (mittelgrosser Wert, Verfügbarkeit prüfen).",
+          "benchmarkEtf": "iShares Automation & Robotics UCITS ETF (RBOT)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "95.7",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "5.9",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "-5.9 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "9 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-0.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-53 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "27 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "19 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "10",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "408.2 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Humanoid-Anteil",
+              "value": "1.4 Mio. USD Bestellungen im Q3 = 2.9 % der geplanten Umsätze GJ2027",
+              "source": "ARYK Research (Sekundärquelle)",
+              "date": "2026"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "6268",
+          "name": "Nabtesco Corporation",
+          "kurzname": "Nabtesco",
+          "ticker": "6268",
+          "isin": "JP3651210001",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "6268.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Wette",
+          "thesis": "Nabtesco ist ein Weltmarktführer bei Präzisionsgetrieben für Industrieroboter (Cycloid-Getriebe) und hat Nettoliquidität. Mit KGV 20.5 und EV/Umsatz 1.2 ist die Humanoid-Option fast gratis.",
+          "counterThesis": "Keine gemeldeten Humanoid-Umsätze und keine bekannten Verträge mit Humanoid-Herstellern; geringe Marge (rund 7 %), Umsatz stagniert, und Chinas Hersteller holen auf.",
+          "exitCriterion": "Marktanteil bei Roboter-Getrieben sinkt oder die operative Marge fällt unter 6 %.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Automation & Robotics UCITS ETF (RBOT)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "20.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung JPY)",
+              "value": "-0.1 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "9 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-0.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-41 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-14 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "25 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "11",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "408.6 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": true
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Yaskawa Electric (6506, Tokio): -54 % vom Hoch, KGV 26.5; ISIN-Prüfung scheiterte (nicht aufgelöst)"
+        },
+        {
+          "text": "THK (6481, Tokio): Linearführungen, KGV 14.8, -42 % vom Hoch; ISIN nicht geprüft"
+        },
+        {
+          "text": "SMC (6273, Tokio): Pneumatik, -30 % vom Hoch, operative Marge 26 %; ISIN nicht geprüft"
+        }
+      ]
+    },
+    {
+      "id": "qualitaet",
+      "name": "Solide Titel (Qualität)",
+      "stand": "Gesetzt",
+      "kind": "gesetzt",
+      "farbe": "#8a6a2a",
+      "hypeLevel": "tief",
+      "hypeCheck": "Qualität ist kein Hype-Thema, sondern aus der Mode: Keyence liegt 12 %, Hoya 16 % und Shin-Etsu 25 % unter dem Hoch (Yahoo, 06.12.2026), die Margen sind weltspitze (Keyence rund 54 %, Hoya 34 %, Shin-Etsu 25 % operativ TTM), alle drei haben Nettoliquidität. Einschränkung: Hoya und Shin-Etsu hängen teilweise an der KI-Chip-Kette (Maskenrohlinge bzw. Wafer; Einschätzung) und sind daher von der KI-Korrektur betroffen. Roche und Givaudan stehen dagegen nahe am Hoch (Roche -1 %, KGV 27.5) und gehören nicht in die Kategorie 'unterschätzt'.",
+      "hypeSources": [
+        {
+          "claim": "Kurs vs. 52-Wochen-Hoch und Margen der drei Titel",
+          "source": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/quote/6861.T/",
+          "date": "2026-12-06"
+        }
+      ],
+      "valueChainAngle": "Wertschöpfung: nicht Qualität über den Index kaufen, sondern 'Nischen-Monopolisten' mit hoher Kapitalrendite: Sensoren/Messtechnik (Keyence), optische Materialien (Hoya), Silizium und Spezialchemie (Shin-Etsu). Der Basisplan hält bereits breite Weltaktien; hier gibt es bewusst Einzeltitel mit Preissetzungsmacht.",
+      "justification": "",
+      "benchmarkEtf": {
+        "name": "iShares Edge MSCI World Quality Factor UCITS ETF (IWQU)",
+        "isin": "IE00BP3QZ601",
+        "ter": "0.25 %",
+        "fundSizeEur": "6060 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Wertschöpfung: nicht Qualität über den Index kaufen, sondern 'Nischen-Monopolisten' mit hoher Kapitalrendite: Sensoren/Messtechnik (Keyence), optische Materialien (Hoya), Silizium und Spezialchemie (Shin-Etsu). Der Basisplan hält bereits breite Weltaktien; hier gibt es bewusst Ei",
+      "ideas": [
+        {
+          "id": "6861",
+          "name": "Keyence Corporation",
+          "kurzname": "Keyence",
+          "ticker": "6861",
+          "isin": "JP3236200006",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "6861.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Keyence verkauft Sensoren und Messsysteme für die Fabrikautomation direkt an Kunden und erzielt damit über 50 % operative Marge bei Nettoliquidität. Die Aktie liegt 12 % unter dem Hoch, das Unternehmen wächst seit Jahren profitabel.",
+          "counterThesis": "Hohe Bewertung (KGV 34, EV/Umsatz 12.6), Abhängigkeit vom Investitionszyklus der Industrie; Wettbewerber holen bei Sensorik auf (Einschätzung).",
+          "exitCriterion": "Operative Marge fällt unter 45 % oder der Umsatz schrumpft zwei Jahre in Folge.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Edge MSCI World Quality Factor UCITS ETF (IWQU)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "34.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "12.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "8.2 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "54 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-2.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-12 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "36 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "16 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "16",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "18727.0 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "7741",
+          "name": "HOYA Corporation",
+          "kurzname": "HOYA",
+          "ticker": "7741",
+          "isin": "JP3837800006",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "7741.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Hoya hält Marktführerschaften bei optischen Linsen, Medizinprodukten (Endoskope) und Maskenrohlingen für die EUV-Chipfertigung und verdient rund ein Drittel Marge bei Nettoliquidität. Der Kurs liegt 16 % unter dem Hoch.",
+          "counterThesis": "KGV 30 trailing ist nicht billig; Verbindung zur KI-Chipkette kann Schwankungen auslösen (Einschätzung); Währungsrisiko Yen.",
+          "exitCriterion": "Operative Marge fällt unter 28 % oder Hoya verliert die Technologieführerschaft bei EUV-Maskenrohlingen.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Edge MSCI World Quality Factor UCITS ETF (IWQU)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "30.4",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "7.9",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "10.7 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "34 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-1.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-16 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-1 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "35 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "18",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "8461.6 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "4063",
+          "name": "Shin-Etsu Chemical Co., Ltd.",
+          "kurzname": "Shin-Etsu Chemical",
+          "ticker": "4063",
+          "isin": "JP3371200001",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "4063.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Shin-Etsu ist der weltweit grösste Hersteller von Silizium-Wafern und PVC, mit hoher Marge (rund 25 %) und Nettoliquidität. Der Kurs liegt 25 % unter dem Hoch bei KGV 23.",
+          "counterThesis": "Zyklischer Halbleitermarkt und PVC-Preise; Umsatz über drei Jahre im Minus (-2.9 % p. a.); Wafer-Überkapazität in China möglich (Einschätzung).",
+          "exitCriterion": "Operative Marge unter 18 % oder Wafer-Marktanteil sinkt deutlich.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Edge MSCI World Quality Factor UCITS ETF (IWQU)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "22.8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "3.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "-2.9 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "25 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-1.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-25 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "17 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "2 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "16",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "10859.3 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Roche (RO, SIX): nahe Hoch, KGV 27.5 - Qualität, aber nicht unterschätzt"
+        },
+        {
+          "text": "Sika (SIKA, SIX): Qualitätsname, aber nahe Hoch (Yahoo, 06.12.2026)"
+        }
+      ]
+    },
+    {
+      "id": "stromnetze",
+      "name": "Stromnetze und Elektrifizierung",
+      "stand": "Neu vorgeschlagen",
+      "kind": "vorschlag",
+      "farbe": "#c4622a",
+      "hypeLevel": "mittel bis hoch bei den grossen Ausrüstern, tief bei Kabel-, Zähler- und Mittelspannungs-Nischen",
+      "hypeCheck": "Der Netz-'Superzyklus' ist bekannt: Hitachi hat in 3 Jahren +143 % und in 5 Jahren +378 % gemacht, Siemens Energy meldet einen Rekord-Auftragsbestand von 164 Mrd. EUR und Prysmian 17 Mrd. EUR im Übertragungsgeschäft (Moatpeak/Websim, Sekundärquellen). Selbst nach dem Ausverkauf kosten die Ausrüster 23 bis 28x die Gewinne. Weniger beachtet: Kabel-, Zähler- und Mittelspannungs-Nischen, die 40 bis 60 % vom Hoch entfernt sind (Sumitomo Electric -58 %, Meidensha -40 %, Daihen -44 %; Landis+Gyr drei Jahre -17 %, Yahoo 06.12.2026). Die Nachfrage hängt an US-Rechenzentren und Netzinvestitionen; fällt dort der Kapex, trifft es alle.",
+      "hypeSources": [
+        {
+          "claim": "Backlogs: Siemens Energy 164 Mrd. EUR, Prysmian 17 Mrd. EUR Übertragung; Gruppe 23-28x trailing nach Ausverkauf",
+          "source": "Moatpeak 'Europe hedged the AI sell-off' (Sekundärquelle)",
+          "url": "https://read.moatpeak.com/p/europe-hedged-the-ai-sell-off-its",
+          "date": "2026"
+        },
+        {
+          "claim": "Landis+Gyr: 509 Mio. USD Auftrag im Oktober, Auftragsbestand ca. 4.23 Mrd. USD, Umsatzprognose FY2026 1.085-1.115 Mrd. USD, bereinigte EBITDA-Marge 15-16 %",
+          "source": "Landis+Gyr H1 FY2026 / Q1-Update",
+          "url": "https://www.landisgyr.com/us/en/home/news-media/newsroom/2026/half-year-fy-2026-results",
+          "date": "2026-10-29"
+        }
+      ],
+      "valueChainAngle": "Unter dem Radar sind Nischen jenseits der Marken Hitachi, Siemens Energy und Prysmian: Kabelsysteme (Sumitomo Electric), Mittelspannung und Schaltanlagen (Meidensha), intelligente Zähler und Netzsteuerung (Landis+Gyr). Hitachi (KGV 34, +378 % in 5 Jahren) und Prysmian zählen wir bewusst nicht als unterschätzt.",
+      "justification": "Elektrifizierung (Rechenzentren, Wärmepumpen, E-Mobilität, Industrie) braucht über 10 bis 20 Jahre neue Leitungen, Transformatoren und intelligente Zähler; Netzausbau ist der Engpass, den Strom-Erzeugung allein nicht löst. Das Thema ist in der Liste nur indirekt über 'Energie' abgedeckt und verdient eigene Gewichtung.",
+      "benchmarkEtf": {
+        "name": "First Trust Nasdaq Clean Edge Smart Grid Infrastructure UCITS ETF (FGRD)",
+        "isin": "IE000J80JTL1",
+        "ter": "0.63 %",
+        "fundSizeEur": "2337 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Unter dem Radar sind Nischen jenseits der Marken Hitachi, Siemens Energy und Prysmian: Kabelsysteme (Sumitomo Electric), Mittelspannung und Schaltanlagen (Meidensha), intelligente Zähler und Netzsteuerung (Landis+Gyr). Hitachi (KGV 34, +378 % in 5 Jahren) und Prysmian zählen wir ",
+      "ideas": [
+        {
+          "id": "5802",
+          "name": "Sumitomo Electric Industries, Ltd.",
+          "kurzname": "Sumitomo Electric Industries,",
+          "ticker": "5802",
+          "isin": "JP3407400005",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "5802.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Sumitomo Electric baut Hochspannungs- und Erdkabel (auch Gleichstromübertragung), Glasfaser und Bordnetze und deckt damit die Verkabelung von Stromnetz und Rechenzentren ab. Der Kurs liegt 58 % unter dem Hoch, KGV 15.5 trailing.",
+          "counterThesis": "Das Automobil-Kabelgeschäft drückt die Marge (operativ rund 8 %) und ist zyklisch; der starke Anstieg davor war teilweise KI-Glasfaser-getrieben (Einschätzung), der Rückschlag kann sich fortsetzen.",
+          "exitCriterion": "Operative Marge fällt unter 6 % oder Aufträge im Energiekabel-Segment gehen zwei Halbjahre zurück.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "First Trust Nasdaq Clean Edge Smart Grid Infrastructure UCITS ETF (FGRD)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "15.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "8.5 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "9 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "0.7",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-58 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-8 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "212 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "11",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "4816.1 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": true
+        },
+        {
+          "id": "6508",
+          "name": "Meidensha Corporation",
+          "kurzname": "Meidensha",
+          "ticker": "6508",
+          "isin": "JP3919800007",
+          "isinCheck": "Quelle: Web-Recherche (StockAnalysis/JPX), Prüfziffer ok; in Saxo vor Kauf prüfen",
+          "yahooTicker": "6508.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Wette",
+          "thesis": "Meidensha stellt Transformatoren, Schaltanlagen und Leistungselektronik her und liefert damit an Stromversorger und Industrie, bei KGV 11 trailing und 40 % unter dem Hoch. Nur fünf Analysten decken die Aktie ab.",
+          "counterThesis": "Das Forward-KGV von 25 (Yahoo) deutet darauf hin, dass der tiefe trailing-Wert durch Einmaleffekte verzerrt ist; operative Marge nur rund 10 %; kleine, wenig liquide Aktie; Einschätzung: Kurs lief davor stark.",
+          "exitCriterion": "Operative Marge unter 7 % oder Auftragseingang im Energiesegment zwei Halbjahre rückläufig.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: unbekannt (Small/Mid Cap, Verfügbarkeit prüfen).",
+          "benchmarkEtf": "First Trust Nasdaq Clean Edge Smart Grid Infrastructure UCITS ETF (FGRD)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "11.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "6.2 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "10 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "0.1",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-40 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "27 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "187 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "347.4 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "LAND",
+          "name": "Landis+Gyr Group AG",
+          "kurzname": "Landis+Gyr Group",
+          "ticker": "LAND",
+          "isin": "CH0371153492",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "LAND.SW",
+          "exchange": "SIX Swiss Exchange",
+          "currency": "CHF (Berichtswährung USD)",
+          "category": "Wette",
+          "thesis": "Landis+Gyr liefert intelligente Stromzähler und Netz-Software; mit einem Auftragsbestand von rund 4.23 Mrd. USD nach dem 509-Mio.-Auftrag im Oktober 2026 ist ein grosser Teil der Umsätze der nächsten Jahre vertraglich gesichert. Die Aktie ist über drei Jahre im Minus und kostet EV/Umsatz 1.6.",
+          "counterThesis": "Der Umsatz ist über drei Jahre um rund 11.5 % p. a. gesunken (Yahoo-Zeitreihe), Nettoverschuldung/EBITDA 1.8, Konzentration auf US-Versorger; der Bestand muss erst in Umsatz umgesetzt werden.",
+          "exitCriterion": "Umsatzprognose FY2026 (1.085-1.115 Mrd. USD) wird verfehlt oder der Auftragsbestand sinkt zwei Quartale in Folge.",
+          "tradability": "SIX Swiss Exchange in CHF. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "First Trust Nasdaq Clean Edge Smart Grid Infrastructure UCITS ETF (FGRD)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "25.8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung USD)",
+              "value": "-11.5 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "10 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "1.8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-5 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "8 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "-17 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "4",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (CHF)",
+              "value": "1.5 Mrd. CHF",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Auftragsbestand",
+              "value": "ca. 4.23 Mrd. USD (nach 509 Mio. USD Auftrag im Oktober 2026)",
+              "source": "Landis+Gyr Q1-FY2026-Update",
+              "date": "2026-10-29"
+            }
+          ],
+          "topPick": false
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Hitachi (6501): Qualität, aber +378 % in 5 Jahren, KGV 34 - nicht unterschätzt"
+        },
+        {
+          "text": "ABB (ABBN, SIX): KGV 32, 28 Analysten - bekannt"
+        },
+        {
+          "text": "Prysmian (PRY, Mailand): Europa, -32 % vom Hoch, Rückschlag bei bekannter Story"
+        },
+        {
+          "text": "Daihen (6622, Tokio): Transformatoren, -44 % vom Hoch; ISIN nicht geprüft"
+        }
+      ]
+    },
+    {
+      "id": "amr",
+      "name": "Antibiotika-Resistenzen (AMR)",
+      "stand": "Neu vorgeschlagen",
+      "kind": "vorschlag",
+      "farbe": "#4a6e5c",
+      "hypeLevel": "tief (Markt gilt als wirtschaftlich 'kaputt')",
+      "hypeCheck": "Praktisch kein Hype: Die Börse behandelt Antibiotika als Verlustgeschäft. Basilea hat sich in 3 Jahren allerdings bereits +127 % entwickelt und steht am 52-Wochen-Hoch (Yahoo), ist also teilweise entdeckt; Shionogi (KGV 12.1) liegt 8 % unter dem Hoch. Basilea hob im Oktober 2026 die Prognose für Cresemba/Zevtera auf 250 Mio. CHF (Lizenzen 130 Mio., Meilensteine 65 Mio.) an. Politisches Risiko: Ohne Pull-Anreiz bleibt das Geschäftsmodell fragil.",
+      "hypeSources": [
+        {
+          "claim": "PASTEUR Act of 2026: 75-300 Mio. USD pro Jahr, bis zu 10 Jahre, reduziert um US-Umsatz",
+          "source": "Congress.gov H.R.7352",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/7352/text",
+          "date": "2026"
+        },
+        {
+          "claim": "Basilea: H1 2026 Cresemba/Zevtera-Umsatz 92.3 Mio. CHF; Prognose auf 250 Mio. CHF angehoben; Fosmanogepix-Phase-3-Daten Mitte 2028",
+          "source": "Basilea Medienmitteilungen",
+          "url": "https://www.basilea.com/news/news/basilea-reports-strong-2026-half-year-results-and-raises-full-year-guidance-fosmanogepix-phase-3-program-on-track",
+          "date": "2026-08-18 bzw. Oktober 2026"
+        }
+      ],
+      "valueChainAngle": "Wer verdient heute schon Geld mit AMR: Basilea (Schweiz, Antimykotika/Antibiotika mit Lizenzeinnahmen) und Shionogi (Japan, Cefiderocol; Gewinnquelle sind jedoch auch andere Produkte, ungeprüft). Beide sind profitabel und müssen nicht auf ein Gesetz warten, haben aber bei Erfolg des PASTEUR Act zusätzliches Aufwärtspotenzial.",
+      "justification": "Immer mehr Keime sind gegen Antibiotika resistent; neue Wirkstoffe lohnen sich für Hersteller kaum, weil sie als Reserve möglichst selten eingesetzt werden. Das ist ein klassisches 10- bis 20-Jahres-Problem der Menschheit mit politischem Handlungsdruck. Der entscheidende Hebel ist ein 'Pull'-Anreiz: In den USA liegt der PASTEUR Act of 2026 (H.R. 7352) mit jährlichen Verträgen von 75 bis 300 Mio. USD für bis zu 10 Jahre vor, noch nicht verabschiedet.",
+      "benchmarkEtf": {
+        "name": "iShares Healthcare Innovation UCITS ETF (HEAL)",
+        "isin": "IE00BYZK4776",
+        "ter": "0.40 %",
+        "fundSizeEur": "1511 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Wer verdient heute schon Geld mit AMR: Basilea (Schweiz, Antimykotika/Antibiotika mit Lizenzeinnahmen) und Shionogi (Japan, Cefiderocol; Gewinnquelle sind jedoch auch andere Produkte, ungeprüft). Beide sind profitabel und müssen nicht auf ein Gesetz warten, haben aber bei Erfolg ",
+      "ideas": [
+        {
+          "id": "BSLN",
+          "name": "Basilea Pharmaceutica AG",
+          "kurzname": "Basilea Pharmaceutica",
+          "ticker": "BSLN",
+          "isin": "CH0011432447",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "BSLN.SW",
+          "exchange": "SIX Swiss Exchange",
+          "currency": "CHF",
+          "category": "Wette",
+          "thesis": "Basilea ist ein profitabler Schweizer Spezialist für Antimykotika und Antibiotika, dessen Lizenzeinnahmen aus Cresemba wachsen; die Prognose wurde im Oktober 2026 angehoben. Fosmanogepix (Phase 3, Daten Mitte 2028) ist ein weiterer Wert für Pilzinfektionen.",
+          "counterThesis": "Abhängigkeit von Cresemba-Lizenzen (Patentablauf-Zeitpunkt in diesem Lauf nicht geprüft); die Aktie ist mit +127 % in 3 Jahren bereits gut gelaufen; kleine Firma (rund 1 Mrd. CHF) mit nur fünf Analysten.",
+          "exitCriterion": "Cresemba-Umsatz sinkt zwei Halbjahre in Folge oder die Phase-3-Studie zu Fosmanogepix scheitert.",
+          "tradability": "SIX Swiss Exchange in CHF. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Healthcare Innovation UCITS ETF (HEAL)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "19.2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "3.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung CHF)",
+              "value": "16.3 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "24 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "-1.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-0 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "42 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "127 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (CHF)",
+              "value": "1.0 Mrd. CHF",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Cresemba/Zevtera-Umsatz H1 2026",
+              "value": "92.3 Mio. CHF, davon Lizenzen 57.8 Mio. CHF",
+              "source": "Basilea H1-2026-Ergebnisse",
+              "date": "2026-08-18"
+            },
+            {
+              "name": "Prognose 2026 (angehoben)",
+              "value": "250 Mio. CHF Cresemba/Zevtera-Umsatz",
+              "source": "Basilea Medienmitteilung",
+              "date": "2026-10"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "4507",
+          "name": "Shionogi & Co., Ltd.",
+          "kurzname": "Shionogi &",
+          "ticker": "4507",
+          "isin": "JP3347200002",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "4507.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Shionogi ist einer der wenigen grossen Pharmakonzerne, die weiter in neue Antibiotika investieren (Cefiderocol), bei hoher operativer Marge (rund 33 %). Die Bewertung ist mit KGV 12 niedrig, und das Management fordert Pull-Anreize von der Politik.",
+          "counterThesis": "Antibiotika sind nur ein kleiner Teil des Gewinns, der Rest hängt an anderen Produkten und Beteiligungen (Einschätzung, ungeprüft); Umsatz zuletzt stark schwankend; Patent- und Politikrisiken.",
+          "exitCriterion": "Shionogi kürzt die Antibiotika-Forschung oder die operative Marge fällt unter 25 %.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Healthcare Innovation UCITS ETF (HEAL)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "12.1",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "5.1",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "5.4 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "32 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "1.2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-8 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "8 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "45 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "12",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "2928.9 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": true
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Innoviva (INVA, Nasdaq), Spero Therapeutics: kleine US-Titel, nicht geprüft"
+        },
+        {
+          "text": "Nur eine Gesetzgebung (PASTEUR Act) entscheidet über die Branche: Beobachten, ob H.R. 7352 voran kommt"
+        }
+      ]
+    },
+    {
+      "id": "alterung",
+      "name": "Alternde Gesellschaft und Langlebigkeit",
+      "stand": "Neu vorgeschlagen",
+      "kind": "vorschlag",
+      "farbe": "#7a5a7d",
+      "hypeLevel": "mittel (Hörgeräte und Dental nahe am Hoch, Augen- und Medtech-Nischen nicht)",
+      "hypeCheck": "Teilweise entdeckt: Sonova (+42 % in 1 Jahr), Straumann und Sysmex (+50 %) stehen nahe am Hoch (Yahoo, 06.12.2026). Weniger beachtet: Alcon (fünf Jahre +1 %, 12 % unter dem Hoch) und Terumo (KGV 33 trailing, aber solides Wachstum). Der ETF AGED (832 Mio. EUR) zeigt, dass das Thema bekannt ist; unterschätzt ist es kaum, aber auch nicht überhitzt.",
+      "hypeSources": [
+        {
+          "claim": "Kursdaten Sonova/Straumann/Sysmex/Alcon/Terumo",
+          "source": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/",
+          "date": "2026-12-06"
+        }
+      ],
+      "valueChainAngle": "Statt 'Longevity-Biotech' (spekulativ, kaum investierbar) lieber die Unternehmen, die heute schon mit Alterskrankheiten verdienen: Augenheilkunde (Alcon), Herz-Kreislauf-Katheter und Infusion (Terumo). Hörgeräte und Dental sind bereits stark gelaufen.",
+      "justification": "Der Anteil der über 65-Jährigen steigt in Japan, Europa und China über 10 bis 20 Jahre fast sicher (demografische Fakten); er treibt Nachfrage nach Augen-, Herz-, Hör- und Diagnostik-Produkten. Vorteil für Markus: Japan (am stärksten alternd) liefert auch die Anbieter. Das Thema ist mit Gesundheit verwandt, aber ein eigener Nachfragetreiber.",
+      "benchmarkEtf": {
+        "name": "iShares Ageing Population UCITS ETF (AGED)",
+        "isin": "IE00BYZK4669",
+        "ter": "0.40 %",
+        "fundSizeEur": "832 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Statt 'Longevity-Biotech' (spekulativ, kaum investierbar) lieber die Unternehmen, die heute schon mit Alterskrankheiten verdienen: Augenheilkunde (Alcon), Herz-Kreislauf-Katheter und Infusion (Terumo). Hörgeräte und Dental sind bereits stark gelaufen.",
+      "ideas": [
+        {
+          "id": "4543",
+          "name": "Terumo Corporation",
+          "kurzname": "Terumo",
+          "ticker": "4543",
+          "isin": "JP3546800008",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "4543.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Kernposition",
+          "thesis": "Terumo ist ein japanischer Medtech-Konzern für Katheter, Infusion und Blutmanagement, also Produkte, die mit dem Alter häufiger gebraucht werden. Der Umsatz wuchs über drei Jahre mit rund 11 % p. a. und das Unternehmen hat kaum Netto-Schulden.",
+          "counterThesis": "KGV 33 trailing ist hoch, der Kurs nur 8 % unter dem Hoch; Preisdruck der Spitäler und Yen-Risiko.",
+          "exitCriterion": "Umsatzwachstum unter 5 % für zwei Jahre oder operative Marge unter 12 %.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Ageing Population UCITS ETF (AGED)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "32.8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "3.1",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "11.3 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "14 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "0.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-8 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "25 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "1 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "13",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "3730.9 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        },
+        {
+          "id": "ALC",
+          "name": "Alcon Inc.",
+          "kurzname": "Alcon",
+          "ticker": "ALC",
+          "isin": "CH0432492467",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Zweitlisting TSX bzw. SIX, Prüfziffer ok)",
+          "yahooTicker": "ALC",
+          "exchange": "NYSE (auch SIX: ALC, CHF)",
+          "currency": "USD",
+          "category": "Kernposition",
+          "thesis": "Alcon ist ein weltweit führender Anbieter für Augenheilkunde (Linsen, Katarakt-Chirurgie, Augenpflege), ein Bereich mit klarer demografischer Nachfrage. Der Kurs liegt 12 % unter dem Hoch und fünf Jahre auf dem gleichen Niveau.",
+          "counterThesis": "Operative Marge nur rund 13 %, Umsatzwachstum bescheiden (rund 5 bis 6 % p. a.); das trailing-KGV von 56 ist durch Sonderposten verzerrt, das Forward-KGV von rund 20 ist nur geschätzt.",
+          "exitCriterion": "Marktanteilsverlust bei Intraokularlinsen oder Marge bleibt zwei Jahre unter 13 %.",
+          "tradability": "NYSE in USD oder SIX in CHF. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "iShares Ageing Population UCITS ETF (AGED)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "56.3",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "3.7",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung USD)",
+              "value": "6.1 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "13 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "1.5",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-12 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-5 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "3 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "16",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (USD)",
+              "value": "37.1 Mrd. USD",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            }
+          ],
+          "topPick": false
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Sonova (SOON, SIX): +42 % in 1 Jahr, nahe Hoch"
+        },
+        {
+          "text": "Straumann (STMN, SIX): KGV 49, nahe Hoch"
+        },
+        {
+          "text": "Olympus (7733, Tokio): KGV 24, drei Jahre -9 %; Governance-Historie, ISIN-Prüfung nicht abgeschlossen"
+        }
+      ]
+    },
+    {
+      "id": "kupfer",
+      "name": "Kritische Metalle (Kupfer)",
+      "stand": "Neu vorgeschlagen",
+      "kind": "vorschlag",
+      "farbe": "#b87333",
+      "hypeLevel": "tief bis mittel (Hype ist entwichen)",
+      "hypeCheck": "Der Hype ist vorbei: Kupfer fiel im November auf ein Jahrestief, Minenwerte verloren im Monat rund 145 Mrd. USD Wert (Brokerpick); zuletzt notierte Kupfer bei ca. 11'596 USD/t (LME) bzw. 5.25 USD/lb (Comex) (Northern Miner). Antofagasta liegt 34 % unter dem Hoch, Freeport 33 %, Sumitomo Metal Mining 53 % (KGV 8) (Yahoo, 06.12.2026). Kurzfristig droht ein Überschuss 2027 und das Risiko durch US-Zölle/Lagerhaltung; langfristig bleibt das Angebot knapp.",
+      "hypeSources": [
+        {
+          "claim": "Kupfer auf 2026-Tief, Minen verlieren 145 Mrd. USD im November; Überschuss 2027 projiziert",
+          "source": "Brokerpick / Northern Miner",
+          "url": "https://www.brokerpick.com/news/copper-hits-2026-low-as-miners-lose-145-billion-in-november",
+          "date": "2026-12"
+        },
+        {
+          "claim": "Antofagasta Produktionsprognose 2026: 625-655 kt, 2027: 630-690 kt",
+          "source": "Antofagasta Q3-2026 Production Report",
+          "url": "https://www.antofagasta.co.uk/media/4976/20261015_aplc26q3prodreport-oct26-vf.pdf",
+          "date": "2026-10-15"
+        }
+      ],
+      "valueChainAngle": "Unterschätzt sind Kupfer-Produzenten mit niedrigen Kosten und Bergbau-Beteiligungen über japanische Handels- und Metallkonzerne (Sumitomo Metal Mining) statt der bekannten Freeport/BHP-Namen. Die gehypten Uran-/Seltenerd-Neuemissionen lassen wir weg.",
+      "justification": "Elektrifizierung, Netze und Rechenzentren brauchen viel Kupfer; neue Minen brauchen 10 bis 15 Jahre bis zur Produktion (Branchenerfahrung, ungeprüft), das Angebot reagiert also langsam. Rohstoff als Ergänzung zu 'Energie' und 'Netze', weil diese Themen ohne Metalle nicht skalieren.",
+      "benchmarkEtf": {
+        "name": "Global X Copper Miners UCITS ETF (COPX)",
+        "isin": "IE0003Z9E2Y3",
+        "ter": "0.55 %",
+        "fundSizeEur": "802 Mio.",
+        "source": "justETF",
+        "date": "2026-12-06"
+      },
+      "teaser": "Unterschätzt sind Kupfer-Produzenten mit niedrigen Kosten und Bergbau-Beteiligungen über japanische Handels- und Metallkonzerne (Sumitomo Metal Mining) statt der bekannten Freeport/BHP-Namen. Die gehypten Uran-/Seltenerd-Neuemissionen lassen wir weg.",
+      "ideas": [
+        {
+          "id": "ANTO",
+          "name": "Antofagasta plc",
+          "kurzname": "Antofagasta",
+          "ticker": "ANTO",
+          "isin": "GB0000456144",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "ANTO.L",
+          "exchange": "London Stock Exchange",
+          "currency": "GBP (Kurs in Pence)",
+          "category": "Kernposition",
+          "thesis": "Antofagasta ist ein reiner Kupferproduzent in Chile mit sehr hoher operativer Marge (rund 40 %) und tiefer Verschuldung; die Produktion soll 2027 steigen. Der Kurs liegt 34 % unter dem Hoch.",
+          "counterThesis": "Starke Abhängigkeit vom Kupferpreis, der 2026 auf ein Tief fiel, mögliche Überschüsse 2027 und politische Risiken in Chile; Aktie in GBp (Währungsrisiko).",
+          "exitCriterion": "Kupferpreis fällt unter die Vollkosten der Gruppe oder Produktion verfehlt die Prognose zwei Quartale in Folge.",
+          "tradability": "London (GBp). Saxo: wahrscheinlich (FTSE-100-Wert).",
+          "benchmarkEtf": "Global X Copper Miners UCITS ETF (COPX)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "23.6",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "4.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2025-12, Berichtswährung USD)",
+              "value": "13.7 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "43 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "0.7",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-34 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-19 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "70 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "21",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (GBP)",
+              "value": "29.1 Mrd. GBP",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Produktionsprognose 2026",
+              "value": "625-655 kt Kupfer (2027: 630-690 kt)",
+              "source": "Antofagasta Q3-2026 Production Report",
+              "date": "2026-10-15"
+            }
+          ],
+          "topPick": true
+        },
+        {
+          "id": "5713",
+          "name": "Sumitomo Metal Mining Co., Ltd.",
+          "kurzname": "Sumitomo Metal Mining",
+          "ticker": "5713",
+          "isin": "JP3402600005",
+          "isinCheck": "bestätigt (Yahoo-Suche liefert Ticker, Prüfziffer ok)",
+          "yahooTicker": "5713.T",
+          "exchange": "Tokyo Stock Exchange",
+          "currency": "JPY",
+          "category": "Wette",
+          "thesis": "Sumitomo Metal Mining verbindet Kupfer-, Nickel- und Goldproduktion mit Batteriematerialien und hält Beteiligungen an Kupferminen in Chile; Bewertung KGV 8 und EV/Umsatz 1.2. Der Kurs liegt 53 % unter dem Hoch.",
+          "counterThesis": "Verschuldung moderat (Nettoverschuldung/EBITDA 1.9), Batteriematerial-Geschäft (Nickel/Kathoden) leidet unter tiefen Preisen und Konkurrenz (Einschätzung); Rohstoffzyklus.",
+          "exitCriterion": "Operative Marge unter 6 % oder Verlustausweis im Batteriematerial-Segment über zwei Jahre.",
+          "tradability": "Tokyo Stock Exchange in JPY. Saxo: wahrscheinlich.",
+          "benchmarkEtf": "Global X Copper Miners UCITS ETF (COPX)",
+          "metrics": [
+            {
+              "name": "KGV (trailing)",
+              "value": "8.0",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "EV/Umsatz (TTM)",
+              "value": "1.2",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Umsatzwachstum p. a. (3 Geschäftsjahre bis 2026-03, Berichtswährung JPY)",
+              "value": "7.0 %",
+              "source": "Yahoo Finance Fundamentals-Zeitreihe (Geschäftsberichte, jährlich)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Operative Marge (TTM)",
+              "value": "11 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Nettoverschuldung/EBITDA (berechnet, negativ = Nettoliquidität)",
+              "value": "1.9",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026); eigene Rechnung",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kurs vs. 52-Wochen-Hoch (Hype-Indikator)",
+              "value": "-53 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 1 Jahr (ca.)",
+              "value": "-33 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Kursentwicklung 3 Jahre (ca.)",
+              "value": "53 %",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Analystenabdeckung (Anzahl, Hype-Indikator)",
+              "value": "8",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Marktkapitalisierung (JPY)",
+              "value": "1684.2 Mrd. JPY",
+              "source": "Yahoo Finance (inoffizielle API, Schlusskurse 04.12.2026, abgerufen 06.12.2026)",
+              "date": "2026-12-06"
+            },
+            {
+              "name": "Minenbeteiligungen",
+              "value": "Beteiligungen an Kupferminen in Chile (Namen/Anteile in diesem Lauf nicht geprüft)",
+              "source": "ungeprüft (Hintergrundwissen)",
+              "date": "2026-12-06",
+              "ungeprueft": true
+            }
+          ],
+          "topPick": false
+        }
+      ],
+      "watchNotes": [
+        {
+          "text": "Freeport-McMoRan (FCX, NYSE): KGV 22.7, Grasberg-Wiederanlauf; gut bekannt, -33 % vom Hoch"
+        },
+        {
+          "text": "JX Advanced Metals (5016, Tokio): Halbleitermaterialien plus Kupfer, -65 % vom Hoch; ISIN nicht geprüft, erst seit 2025 börsennotiert (ungeprüft)"
+        }
+      ]
+    }
+  ],
+  "topPicks": [
+    {
+      "name": "Fanuc Corporation",
+      "ticker": "6954",
+      "isin": "JP3802400006",
+      "themeId": "robotik",
+      "category": "Kernposition",
+      "why": "Fanuc: Weltmarktführer, 787 Mrd. JPY Nettokasse, 38 % unter dem Hoch, kein Humanoid-Hype im Preis."
+    },
+    {
+      "name": "Nabtesco Corporation",
+      "ticker": "6268",
+      "isin": "JP3651210001",
+      "themeId": "robotik",
+      "category": "Wette",
+      "why": "Nabtesco: Humanoid-Option fast gratis (KGV 20.5, EV/Umsatz 1.2), Wette 1 %."
+    },
+    {
+      "name": "Kurita Water Industries Ltd.",
+      "ticker": "6370",
+      "isin": "JP3270000007",
+      "themeId": "wasser",
+      "category": "Kernposition",
+      "why": "Kurita: Reinstwasser-Marktführer in Japan, 45 % unter dem Hoch."
+    },
+    {
+      "name": "Nutrien Ltd.",
+      "ticker": "NTR",
+      "isin": "CA67077M1086",
+      "themeId": "nahrung",
+      "category": "Kernposition",
+      "why": "Nutrien: Kali-Nachfrage auf Rekord, Aktie 20 % unter Hoch, KGV 15."
+    },
+    {
+      "name": "Sumitomo Electric Industries, Ltd.",
+      "ticker": "5802",
+      "isin": "JP3407400005",
+      "themeId": "stromnetze",
+      "category": "Kernposition",
+      "why": "Sumitomo Electric: Netz- und Glasfaserkabel, 58 % unter Hoch, KGV 15.5."
+    },
+    {
+      "name": "Shionogi & Co., Ltd.",
+      "ticker": "4507",
+      "isin": "JP3347200002",
+      "themeId": "amr",
+      "category": "Kernposition",
+      "why": "Shionogi: AMR-Spezialist mit Marge 33 %, KGV 12."
+    },
+    {
+      "name": "Fujitsu Limited",
+      "ticker": "6702",
+      "isin": "JP3818000006",
+      "themeId": "quantencomputing",
+      "category": "Kernposition",
+      "why": "Fujitsu: Quantum-Gratisoption mit eigener Hardware, Nettoliquidität."
+    },
+    {
+      "name": "Bachem Holding AG",
+      "ticker": "BANB",
+      "isin": "CH1176493729",
+      "themeId": "gesundheit",
+      "category": "Kernposition",
+      "why": "Bachem: Peptid-Zulieferer des GLP-1-Booms, 5 Jahre im Minus."
+    },
+    {
+      "name": "Yellow Cake plc",
+      "ticker": "YCA",
+      "isin": "JE00BF50RG45",
+      "themeId": "energie",
+      "category": "Wette",
+      "why": "Yellow Cake: Uran mit 22.7 % Abschlag auf NAV, Wette 1 %."
+    },
+    {
+      "name": "Helus Pharma Inc. (früher Cybin)",
+      "ticker": "HELP",
+      "isin": "CA4234921076",
+      "themeId": "gesundheit",
+      "category": "Wette",
+      "why": "Helus Pharma: erste positive Phase 3 bei Depression, Wette 1 % (hohes Binärrisiko)."
+    },
+    {
+      "name": "Antofagasta plc",
+      "ticker": "ANTO",
+      "isin": "GB0000456144",
+      "themeId": "kupfer",
+      "category": "Kernposition",
+      "why": "Antofagasta: Kupfer mit 40 % Marge, 34 % unter Hoch."
+    }
+  ],
+  "helusPharma": {
+    "verified": true,
+    "summary": "Helus Pharma Inc. existiert wie genannt: früher Cybin Inc. (Toronto), seit 05.01.2026 Handelsname Helus Pharma, seit 01.10.2026 juristisch umbenannt. Börsenplätze: Nasdaq (HELP, USD, vorher NYSE American CYBN) und Cboe Canada (HELP, CAD). Klinische Biopharma für psychedelische 'Novel Serotonergic Agonists' bei Depression/Angst, vorkommerziell, ohne Umsatz.",
+    "leadProgram": "HLP003 (deuteriertes Psilocin, oral) als Zusatzbehandlung (adjuvant) bei mittelschwerer bis schwerer Major Depression, FDA Breakthrough Therapy; Phase 3 PARADIGM: APPROACH positiv (16.11.2026), EMBRACE erwartet Q4 2027. HLP004 (deuteriertes DMT, intramuskulär) bei Angststörung, Phase 2 positiv (Q1 2026), Monotherapie-Phase-2 ab Q1 2027.",
+    "sources": [
+      {
+        "source": "Helus IR: Phase-3-Ergebnis",
+        "url": "https://ir.helus.com/news-releases/news-release-details/helus-pharma-announces-positive-topline-results-phase-3-approach",
+        "date": "2026-11-16"
+      },
+      {
+        "source": "Helus IR: Nasdaq-Listing und Namensänderung",
+        "url": "https://ir.helus.com/news-releases/news-release-details/helus-pharma-propels-therapeutic-innovation-mental-health-and",
+        "date": "2026-01-05"
+      },
+      {
+        "source": "Helus Q2 FY2027 Abschluss",
+        "url": "https://ir.helus.com/static-files/4c52a43e-85f5-4cc6-8ed5-8a4312be6f6d",
+        "date": "2026-09-30"
+      },
+      {
+        "source": "Mugglehead: Kapitalerhöhung",
+        "url": "https://mugglehead.com/helus-pharma-public-offering-closing/",
+        "date": "2026-12-03"
+      },
+      {
+        "source": "Wikipedia: Helus Pharma",
+        "url": "https://en.wikipedia.org/wiki/Helus_Pharma",
+        "date": "2026-12-06"
+      }
+    ]
+  }
 }

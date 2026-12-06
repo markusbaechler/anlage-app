@@ -1,5 +1,6 @@
 // Darstellung, Meilensteine und Ideen-Teaser. Keine Depotlogik.
 import { fmtCHF, fmtPct, fmtNum } from './calc.js';
+import { esc } from './ideas.js';
 
 export const THEME_KEY = 'anlage-app-theme';
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,64 +81,7 @@ export function animateHero() {
   });
 }
 
-export const DEFAULT_IDEAS = {
-  version: 1, stand: '', quelle: '',
-  ideeDesMonats: { titel: 'Ideen des Monats folgen', thema: '', teaser: 'Sobald eine Forschungsdatei geladen ist, erscheint hier die Idee des Monats.', status: 'teaser' },
-  themen: [],
-};
-
-export function normalizeIdeas(obj) {
-  if (!obj || typeof obj !== 'object') throw new Error('Keine gültige Ideen-Datei (JSON-Objekt erwartet).');
-  const idee = obj.ideeDesMonats || obj.idee_des_monats || obj.featured || null;
-  const themen = obj.themen || obj.themes || obj.themenliste || [];
-  if (!Array.isArray(themen)) throw new Error('Feld «themen» muss eine Liste sein.');
-  return {
-    version: obj.version || 1,
-    stand: obj.stand || obj.datum || '',
-    quelle: obj.quelle || obj.source || '',
-    ideeDesMonats: idee ? {
-      titel: idee.titel || idee.title || idee.name || 'Idee des Monats',
-      thema: idee.thema || idee.theme || '',
-      teaser: idee.teaser || idee.zusammenfassung || idee.summary || idee.text || '',
-      status: idee.status || 'teaser',
-    } : DEFAULT_IDEAS.ideeDesMonats,
-    themen: themen.map((t, i) => ({
-      id: t.id || 't' + i,
-      name: t.name || t.titel || t.thema || 'Thema',
-      stand: t.stand || t.status || '',
-      teaser: t.teaser || t.beschreibung || t.text || '',
-      farbe: t.farbe || t.color || '',
-    })),
-  };
-}
-
-export async function fetchBundledIdeas() {
-  const url = new URL('data/ideas.json', document.baseURI);
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return normalizeIdeas(await r.json());
-}
-
-function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-
-export function ideasTeaser(ideas, opts = {}) {
-  const d = ideas || DEFAULT_IDEAS;
-  const m = d.ideeDesMonats || {};
-  const themen = d.themen || [];
-  const kicker = opts.kicker || 'Vorschau auf Etappe 2';
-  return `<section class="card teasers">
-    <div class="sechead"><div><h2>Ideen des Monats</h2><p class="muted small">${esc(kicker)}${d.stand ? ' · Stand ' + esc(d.stand) : ''}</p></div><span class="tag">kommt bald</span></div>
-    <a class="idee-card" href="#themen">
-      ${m.thema ? `<span class="idee-thema">${esc(m.thema)}</span>` : ''}
-      <h3>${esc(m.titel)}</h3>
-      <p>${esc(m.teaser)}</p>
-      <span class="linkish">Steckbrief, Gegenthese und Vergleichsindex folgen in Etappe 2</span>
-    </a>
-    ${themen.length ? `<h3 class="teaser-h">Deine Themen</h3>
-    <div class="themen-tiles">${themen.map(t => `<a class="tile" href="#themen" ${t.farbe ? `style="--tile:${esc(t.farbe)}"` : ''}><b>${esc(t.name)}</b><span>${esc(t.stand || t.teaser || '')}</span></a>`).join('')}</div>` : '<p class="muted">Noch keine Themen geladen. In den Einstellungen kannst du ein Ideen-JSON importieren.</p>'}
-    ${d.quelle ? `<p class="muted small src-line">${esc(d.quelle)}</p>` : ''}
-  </section>`;
-}
+export { DEFAULT_IDEAS, normalizeIdeas, fetchBundledIdeas, ideasTeaser } from './ideas.js';
 
 export function snapshot(state, st, pi) {
   return {

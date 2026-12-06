@@ -33,13 +33,15 @@ Helle und dunkle Darstellung (Button oben rechts, oder Systemeinstellung). Schri
 
 ## Ideen-JSON
 
-Themen und die Idee des Monats liegen in `app/data/ideas.json` und können in den Einstellungen durch eine eigene Forschungsdatei ersetzt werden. Erwartetes Format:
+Themen und Steckbriefe liegen in `app/data/ideas.json` (Stand Dezember 2026). In den Einstellungen kannst du eine neue monatliche Forschungsdatei laden — sowohl das kompakte App-Format als auch das reichere Recherche-Schema mit `themes`, `ideas`, `topPicks`, `helusPharma` und `asOf`. Die Datei ersetzt nur die angezeigten Ideen, nicht das Depot.
 
 ```json
 {
-  "stand": "2026-12",
-  "quelle": "…",
-  "ideeDesMonats": { "titel": "…", "thema": "…", "teaser": "…" },
-  "themen": [{ "id": "energie", "name": "Energie", "stand": "Gesetzt", "teaser": "…", "farbe": "#d9772c" }]
+  "asOf": "Schlusskurse 04.12.2026, abgerufen 06.12.2026",
+  "themes": [{ "id": "wasser", "name": "Wasser", "kind": "gesetzt", "hypeLevel": "tief", "ideas": [] }],
+  "topPicks": [],
+  "helusPharma": {}
 }
 ```
+
+Die Beobachtungsliste (Stern) bleibt im Browser gespeichert (`localStorage`).
