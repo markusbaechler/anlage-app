@@ -45,3 +45,7 @@ Themen und Steckbriefe liegen in `app/data/ideas.json` (Stand Dezember 2026). In
 ```
 
 Die Beobachtungsliste (Stern) bleibt im Browser gespeichert (`localStorage`).
+
+## Portfolio Genius
+
+Der Bereich **Lage** und die Karte auf der Startseite führen zum Portfolio Genius: ein Fragebogen (Präferenzen), das monatliche Lagebild und ein nachvollziehbarer ETF-Mix für den Basisplan (50 % des Vermögens). Universum und Lagebild liegen in `app/data/etf-universum.json` und `app/data/lagebild-2026-12.json` und können in den Einstellungen durch eine neuere Datei ersetzt werden. Der Knopf «Als Basisplan übernehmen» schreibt die Gewichte in den Aufbauplan. Kennzahlen stammen aus justETF (abgerufen 06.12.2026) und den im Lagebild genannten Quellen. Keine Anlageberatung. Saxo-Verfügbarkeit: «SIX-kotiert, wahrscheinlich» – vor dem Kauf in der Saxo-Suche prüfen.

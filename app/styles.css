@@ -328,3 +328,56 @@ tr.ungeprueft{background:color-mix(in srgb,var(--gelb) 8%,transparent)}
 
 .theme-hype,.theme-chain{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .tile span.names,.tile > span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* Portfolio Genius */
+.genius-teaser{background:
+  radial-gradient(120% 80% at 100% 0%, color-mix(in srgb,var(--accent) 18%, transparent), transparent 55%),
+  var(--card);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.genius-teaser h2{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.03em;margin:.15rem 0 .5rem;font-size:1.55rem}
+.q-prog{display:flex;align-items:center;gap:.75rem;color:var(--muted);font-size:.86rem;margin:0 0 1rem}
+.q-bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.q-bar i{display:block;height:100%;background:var(--brand2);border-radius:99px;transition:width .35s var(--ease)}
+.q-card h2{margin-top:0;font-family:Fraunces,Georgia,serif;font-weight:500}
+.q-opts{display:grid;gap:.65rem;margin:1rem 0 0}
+.q-opt{text-align:left;padding:1rem 1.1rem;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:.2rem;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.q-opt:hover{transform:translateY(-2px);border-color:var(--brand2)}
+.q-opt.on{border-color:var(--brand2);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand2) 18%,transparent)}
+.q-opt span{color:var(--muted);font-size:.9rem}
+.q-regions{display:grid;gap:.85rem;margin:1rem 0}
+.q-reg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.q-reg > span{font-weight:600}
+.qseg{display:flex;gap:.25rem}
+.qseg .seg-btn,.seg-btn{appearance:none;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:.86rem;padding:.4rem .7rem;border-radius:10px;cursor:pointer}
+.qseg .seg-btn.on{background:var(--brand);color:var(--onbrand,#fff);border-color:var(--brand)}
+.q-nav{display:flex;gap:1rem;align-items:center;margin:.8rem 0 0}
+.mix-hero{display:flex;flex-wrap:wrap;align-items:center;gap:1.4rem 2rem}
+.donut-wrap{position:relative;width:var(--size,220px);height:var(--size,220px);flex:none}
+.donut-wrap .donut-seg{transition:stroke-dasharray .8s var(--ease)}
+.donut-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.donut-label b{font-family:Fraunces,Georgia,serif;font-size:1.8rem;font-weight:500;line-height:1}
+.donut-label small{color:var(--muted);font-size:.8rem}
+.donut-label span{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+.mix-legend{list-style:none;padding:0;margin:0;flex:1;min-width:16rem}
+.mix-legend li{display:flex;gap:.65rem;align-items:flex-start;padding:.4rem 0;border-top:1px solid var(--line)}
+.mix-legend li:first-child{border-top:0}
+.mix-legend i{width:10px;height:10px;border-radius:99px;margin-top:.45rem;flex:none}
+.mix-legend span{display:block;color:var(--muted);font-size:.86rem}
+table.etf-mix{width:100%;border-collapse:collapse;font-size:.88rem}
+table.etf-mix th,table.etf-mix td{padding:.55rem .4rem;border-bottom:1px solid var(--line);vertical-align:top}
+.why{list-style:disc;padding-left:1.1rem}
+.why li{margin:.35rem 0}
+.bars{list-style:none;padding:0;margin:0}
+.bars li{display:grid;grid-template-columns:9rem 1fr 3.6rem;gap:.6rem;align-items:center;padding:.3rem 0}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.tilt-list,.lage-facts{list-style:none;padding:0;margin:0}
+.tilt-list li,.lage-facts li{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--line)}
+.tilt-list li:first-child,.lage-facts li:first-child{border-top:0}
+.tilt{flex:none;min-width:3.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tilt.up{color:var(--gruen)}.tilt.down{color:var(--rot)}.tilt.flat{color:var(--muted)}
+.lage-facts .src{display:block;margin-top:.25rem;font-size:.8rem;color:var(--muted)}
+.steps-fach{padding-left:1.1rem}
+.steps-fach li{margin:.45rem 0}
+@keyframes donut-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.genius-reveal .donut-wrap{animation:donut-in .6s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.genius-reveal .donut-wrap{animation:none}}

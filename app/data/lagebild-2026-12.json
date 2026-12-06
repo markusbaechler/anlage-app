@@ -1,0 +1,192 @@
+{
+  "schema": "anlage-app-lagebild",
+  "version": 1,
+  "id": "2026-12",
+  "stand": "06.12.2026",
+  "titel": "Lagebild Dezember 2026",
+  "leitSatz": "Die USA sind an den Bewertungen teuer, Europa und die Schwellenländer günstiger. Die Märkte sind seit September etwas zurückgekommen, die Nervosität ist erhöht – kein Crash-Alarm, aber auch kein grelles grünes Licht.",
+  "disclaimer": "Keine Anlageberatung. «Fakt» stützt sich auf die genannte Quelle; «Einschätzung» ist eine Einordnung des Lagebilds, keine Prognose. Kennzahlen sind Momentaufnahmen.",
+  "quellenhinweis": "Zusammengestellt am 06.12.2026. Jede Aussage ist als Fakt oder Einschätzung gekennzeichnet.",
+  "markt": {
+    "bewertung": [
+      {
+        "id": "cape-us",
+        "art": "Fakt",
+        "text": "Das Shiller-CAPE des S&P 500 lag im Dezember 2026 bei 38.33.",
+        "quelle": "Flash Finance US (Shiller-Methodik), Dezember 2026",
+        "url": "https://flashfinanceusa.com/data/markets/shiller-pe-cape-ratio/"
+      },
+      {
+        "id": "cape-regionen",
+        "art": "Fakt",
+        "text": "Zum 30.11.2026 lagen die CAPE-Werte (Research-Affiliates-Modell) bei: US Large 38.0, Europa ohne UK 21.7, Japan 26.2, Schwellenländer 20.5, All Country 29.9.",
+        "quelle": "Portfolio Lab / Research Affiliates, Stand 30.11.2026",
+        "url": "https://www.portfoliolab.app/tools/global-cape-valuations"
+      },
+      {
+        "id": "pe-msci",
+        "art": "Fakt",
+        "text": "Per 30.11.2026: MSCI World Kurs-Gewinn-Verhältnis 21.19, terminbasiert 16.54. MSCI Emerging Markets 12.05 bzw. 8.06. MSCI ACWI 19.52 bzw. 14.80.",
+        "quelle": "MSCI World Index Factsheet, 30.11.2026",
+        "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf"
+      },
+      {
+        "id": "einordnung-bewertung",
+        "art": "Einschätzung",
+        "text": "Die USA sind im Vergleich zu Europa, Japan und den Schwellenländern teuer. Das rechtfertigt eine begrenzte Untergewichtung der USA im Lagebild, nicht eine Wette gegen den US-Markt."
+      }
+    ],
+    "momentum": [
+      {
+        "id": "msci-perf",
+        "art": "Fakt",
+        "text": "MSCI World (Brutto, USD, bis 30.11.2026): −3.11 % über 1 Monat, −4.95 % über 3 Monate, +7.79 % im laufenden Jahr, +8.70 % über 12 Monate. MSCI Emerging Markets: −2.56 %, −10.84 %, +10.87 % bzw. +14.23 %.",
+        "quelle": "MSCI World Index Factsheet, 30.11.2026"
+      },
+      {
+        "id": "einordnung-momentum",
+        "art": "Einschätzung",
+        "text": "Die Industrieländer haben im Herbst einen Teil der Jahresgewinne abgegeben. Die Schwellenländer liegen auf 12 Monate vorn, sind aber über drei Monate deutlich unter Druck. Das Lagebild jagt dieser Bewegung nicht hinterher."
+      }
+    ],
+    "zinsen": [
+      {
+        "id": "ecb",
+        "art": "Fakt",
+        "text": "EZB-Einlagefazilität 2.50 %, Hauptrefinanzierung 2.65 %, gültig ab 16.09.2026. Nächste Sitzung: 17.12.2026.",
+        "quelle": "EZB, Key ECB interest rates, abgerufen 06.12.2026",
+        "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html"
+      },
+      {
+        "id": "fed",
+        "art": "Fakt",
+        "text": "Zielband der US-Federal-Funds-Rate 3.75–4.00 %, angehoben am 17.09.2026. Nächster Entscheid: 09.12.2026.",
+        "quelle": "Kairotick (Abgleich mit Fed-Daten), Stand 05.12.2026; Sitzungskalender How the World Works, 06.12.2026",
+        "url": "https://kairotick.com/markets/central-bank-interest-rates.html"
+      },
+      {
+        "id": "snb",
+        "art": "Fakt",
+        "text": "SNB-Leitzins 0.00 % (zuletzt geändert im Juni 2025, im September 2026 bestätigt). Nächster Entscheid: 10.12.2026.",
+        "quelle": "Kairotick, Stand 05.12.2026; How the World Works, 06.12.2026",
+        "url": "https://howtheworldworks.news/central-banks/"
+      },
+      {
+        "id": "boj",
+        "art": "Fakt",
+        "text": "Leitzins der Bank of Japan 1.25 %, angehoben am 18.09.2026, im Oktober gehalten. Nächster Entscheid: 18.12.2026.",
+        "quelle": "Kairotick, Stand 05.12.2026; How the World Works, 06.12.2026"
+      },
+      {
+        "id": "einordnung-zinsen",
+        "art": "Einschätzung",
+        "text": "Der Zinsabstand zwischen der Schweiz (0 %) und den USA bleibt gross. Der Franken ist fest, der Dollar hat 2026 aufgewertet. Unbesicherte US-Anlagen tragen ein Währungsrisiko nach beiden Seiten."
+      }
+    ],
+    "inflation": [
+      {
+        "id": "ch-lik",
+        "art": "Fakt",
+        "text": "Schweizer Konsumentenpreise: +1.4 % gegenüber November 2025, −0.3 % gegenüber Oktober 2026.",
+        "quelle": "Bundesamt für Statistik, Medienmitteilung 02.12.2026",
+        "url": "https://www.bfs.admin.ch/en/newnsb/ahdpI2kd9Lw7"
+      },
+      {
+        "id": "ea-hicp",
+        "art": "Fakt",
+        "text": "Inflation im Euroraum (HVPI, Schnellschätzung): +3.7 % im November 2026, nach +4.0 % im Oktober. Energie +18.1 %.",
+        "quelle": "Eurostat, Euroindikatoren, 01.12.2026",
+        "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-01122026-ap"
+      },
+      {
+        "id": "us-inflation",
+        "art": "Fakt",
+        "text": "Die US-Teuerung für November 2026 wurde in diesem Lauf nicht gegen die Primärquelle (BLS/BEA) geprüft und wird hier nicht beziffert."
+      }
+    ],
+    "devisen": [
+      {
+        "id": "fx-ecb",
+        "art": "Fakt",
+        "text": "EZB-Referenzkurse vom 04.12.2026 (letzter Arbeitstag vor dem 06.12.): EUR/CHF 0.9223, USD/CHF 0.8539, 100 JPY ≈ CHF 0.5302.",
+        "quelle": "frankfurter.dev (EZB-Referenzkurse), Stichtag 04.12.2026"
+      },
+      {
+        "id": "fx-spot",
+        "art": "Fakt",
+        "text": "Spotkurse am 06.12.2026: USD/CHF rund 0.852, EUR/CHF rund 0.923, 100 JPY/CHF rund 0.530.",
+        "quelle": "BKB-Devisen / The Market (SIX-Börsendaten), 06.12.2026",
+        "url": "https://boerse.themarket.ch/waehrungen/uebersicht/chf-spots-uebersicht"
+      },
+      {
+        "id": "fx-ytd",
+        "art": "Fakt",
+        "text": "Seit Jahresbeginn 2026 hat der Dollar gegenüber dem Franken rund 7.5 % zugelegt (USD/CHF, The Market, 06.12.2026, YTD +7.46 %). Der Euro liegt auf das Jahr gesehen leicht schwächer (EUR/CHF YTD −0.76 %).",
+        "quelle": "The Market, Währungsübersicht, 06.12.2026"
+      }
+    ]
+  },
+  "geopolitik": [
+    {
+      "id": "zoelle",
+      "art": "Fakt",
+      "text": "Die US-chinesische Zoll-Pause läuft am 10.01.2027 aus; in Shenzhen wurde bis Anfang Dezember keine Verlängerung vereinbart.",
+      "quelle": "Geopolitical Risk Monitor, Dezember 2026; Commonwealth Bank Geo-economic View, Dezember 2026"
+    },
+    {
+      "id": "taiwan",
+      "art": "Einschätzung",
+      "text": "Taiwan und der Zugang zu Halbleitern bleiben ein strategisches Risiko für globale Aktien, besonders für die USA und Asien. Das Lagebild setzt deshalb keinen zusätzlichen Technologiesektor-Tilt."
+    },
+    {
+      "id": "ukraine",
+      "art": "Fakt",
+      "text": "Für den Winter 2026/27 lag Anfang Dezember keine belastbare Waffenruhe in der Ukraine vor; Debatten über Hilfen und eine mögliche Atempause liefen weiter.",
+      "quelle": "Geopolitical Risk Monitor, Dezember 2026; Council on Foreign Relations, Dezember 2026"
+    },
+    {
+      "id": "nahost",
+      "art": "Einschätzung",
+      "text": "Eine Eskalation im Nahen Osten könnte den Ölpreis und damit die schon erhöhte Energieinflation im Euroraum weiter anheben. Das stützt die vorsichtige Haltung zu Europa, trotz günstigerer Bewertung."
+    }
+  ],
+  "stimmung": [
+    {
+      "id": "vix",
+      "art": "Fakt",
+      "text": "Der Cboe Volatility Index (VIX) schloss am 04.12.2026 bei 21.67, nach 18.46 am 03.12. (Freitag war der letzte US-Handelstag vor dem Wochenende 05./06.12.).",
+      "quelle": "Portfolio Terminal, VIX December 2026 (Tagesschlüsse); Cboe VIX",
+      "url": "https://portfolio-terminal.com/markets/vix/december-2026"
+    },
+    {
+      "id": "einordnung-vix",
+      "art": "Einschätzung",
+      "text": "Ein VIX um 22 liegt über dem langjährigen Ruhebereich, aber weit unter typischen Krisenniveaus. Das spricht für etwas mehr Qualität im Mix, nicht für einen Rückzug in Cash."
+    }
+  ],
+  "indexGewichte": {
+    "index": "MSCI World",
+    "stand": "30.11.2026",
+    "quelle": "MSCI World Index Factsheet, 30.11.2026",
+    "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+    "hinweis": "Offizielle Ländergewichte des Factsheets. «Other» (12.17 %) fasst alle nicht einzeln ausgewiesenen Industrieländer zusammen (u. a. Frankreich, Deutschland, Australien, Niederlande). Der Block europaRest bündelt UK, Kanada und Other – das ist die ehrlichste Aggregation ohne erfundene Feinaufteilung.",
+    "gewichte": {
+      "usa": 72.85,
+      "japan": 5.67,
+      "uk": 3.52,
+      "kanada": 3.42,
+      "schweiz": 2.37,
+      "other": 12.17
+    }
+  },
+  "tilts": [
+    { "id": "usa", "block": "usa", "pp": -2, "grund": "US-Bewertungen (CAPE rund 38, MSCI-World-PE 21) liegen klar über Europa, Japan und den Schwellenländern." },
+    { "id": "europa", "block": "europaRest", "pp": 1, "grund": "Europa ist günstiger als die USA; der Zuschlag bleibt klein, weil Energieinflation und Geopolitik gegen ein kräftiges Übergewicht sprechen." },
+    { "id": "japan", "block": "japan", "pp": 2, "grund": "Günstiger als die USA, mittlere Bewertung in der eigenen Geschichte, dazu die Normalisierung der japanischen Geldpolitik." },
+    { "id": "em", "block": "em", "pp": 1, "grund": "Schwellenländer sind günstiger (EM-PE 12, CAPE 20.5), nach dem Herbstrücksetzer. Der Zuschlag bleibt klein wegen Zöllen und China-Risiko." },
+    { "id": "qualitaet", "block": "qualitaet", "pp": 1, "grund": "Erhöhte, aber nicht extreme Nervosität (VIX 21.7) und hohe Konzentration in US-Grosskonzernen." },
+    { "id": "schweiz", "block": "schweiz", "pp": 0, "grund": "Kein Lagebild-Tilt; der Schweiz-Anteil folgt der Heimmarkt-Präferenz (Konzept: Richtwert 20 %)." }
+  ],
+  "tiltHinweis": "Tilts sind Einschätzungen in Prozentpunkten gegenüber der marktkapitalisierten Neutralposition, begrenzt auf −5 bis +5. Die Taktik-Lust skaliert sie (keine = 0, leicht = 0.5, kräftig = 1.0), danach wird auf 100 % normiert und gekappt.",
+  "taktikFaktor": { "keine": 0, "leicht": 0.5, "kraeftig": 1 }
+}

@@ -5,6 +5,8 @@ import { parseCSV, FIELDS, guessMapping } from './csv.js';
 import { demoState } from './demo.js';
 import * as D from './delight.js';
 import * as Ideas from './ideas.js';
+import * as G from './genius.js';
+import * as GU from './genius-ui.js';
 
 const { fmtCHF, fmtPct, fmtNum, fmtDate, parseNum, LABEL } = C;
 let state = load();
@@ -26,6 +28,7 @@ const VIEWS = [
   { id: 'rebalancing', label: 'Rebalancing', short: 'Rebal.', icon: '⇄' },
   { id: 'themen', label: 'Themen & Ideen', short: 'Ideen', icon: '✦' },
   { id: 'lage', label: 'Lage', short: 'Lage', icon: '☁' },
+  // Genius hängt unter Lage (#genius), ohne extra Tab.
   { id: 'journal', label: 'Journal', short: 'Journal', icon: '✎' },
 ];
 const NAV_ICONS = {
@@ -61,14 +64,16 @@ function isEmpty() { return !state.positions.length && !(state.liquiditaet > 0);
 // ---------- Rendering ----------
 function render() {
   const v = currentView();
-  const nav = VIEWS.map(x => `<a href="#${x.id}" class="${v === x.id ? 'active' : ''}" ${v === x.id ? 'aria-current="page"' : ''}><span class="ni">${NAV_ICONS[x.id] || x.icon}</span><span class="nl">${x.label}</span><span class="ns">${x.short}</span></a>`).join('');
+  const navOn = (id) => v === id || (id === 'lage' && v === 'genius');
+  const nav = VIEWS.map(x => `<a href="#${x.id}" class="${navOn(x.id) ? 'active' : ''}" ${navOn(x.id) ? 'aria-current="page"' : ''}><span class="ni">${NAV_ICONS[x.id] || x.icon}</span><span class="nl">${x.label}</span><span class="ns">${x.short}</span></a>`).join('');
   $('#nav').innerHTML = nav;
   $('#settingsLink').classList.toggle('active', v === 'einstellungen');
   $('#demoBanner').hidden = !state.demo;
-  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, lage: () => vPlaceholder('Lage', 3, 'Monatsbriefing, Szenario-Stresstests (2008/09, 2020, 2022, Starker Franken …) und Sofort-Alarme.'), journal: () => vPlaceholder('Journal', 4, 'Entscheidungsjournal mit Erfolgskontrolle nach 6 und 12 Monaten, taktische Abweichungen und Steuer-Ampel.'), einstellungen: vSettings }[v] || vStart;
+  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, lage: vLage, genius: vGenius, journal: () => vPlaceholder('Journal', 4, 'Entscheidungsjournal mit Erfolgskontrolle nach 6 und 12 Monaten, taktische Abweichungen und Steuer-Ampel.'), einstellungen: vSettings }[v] || vStart;
   $('#main').innerHTML = fn();
   const path = hashPath();
   let title = (VIEWS.find(x => x.id === v)?.label || 'Einstellungen');
+  if (v === 'genius') title = 'Portfolio Genius';
   if (v === 'themen' && path.themeId) {
     const th = Ideas.findTheme(ideasData, path.themeId);
     const idea = path.ideaId && Ideas.findIdea(th, path.ideaId);
@@ -97,6 +102,7 @@ function vStart() {
     h += head('grau', 'Noch ist nichts investiert. Der erste Schritt ist ein Aufbauplan: Er verteilt dein Kapital in Tranchen auf die vier Bausteine.', 'Dein Depot startet bei null. Alle Daten bleiben nur in diesem Browser.');
     h += `<div class="card cta"><h2>So startest du</h2><ol class="steps"><li><b>Aufbauplan erstellen:</b> vorhandenes Kapital, monatliche Einzahlung und Staffelung eingeben.</li><li><b>Tranche bei Saxo kaufen</b> und in der Checkliste abhaken. Die Positionen werden automatisch erfasst.</li><li><b>Kurse nachtragen</b>, dann zeigen die Ampeln, ob du auf Kurs bist.</li></ol>
       <div class="btns"><a class="btn primary" href="#aufbau">Aufbauplan erstellen</a><a class="btn" href="#portfolio">Bestehende Positionen erfassen</a><button class="btn ghost" data-action="demo-load">Beispieldaten laden</button></div></div>`;
+    h += GU.geniusTeaser(!!state.geniusComplete);
     h += D.ideasTeaser(ideasData);
     return h;
   }
@@ -134,6 +140,7 @@ function vStart() {
     ['Steuern', 'grau', 'Die Steuer-Ampel (Kriterien Kreisschreiben Nr. 36) folgt in Etappe 4.', '#journal'],
   ];
   h += `<section class="grid4">${cards.map(([t, l, s, href]) => `<a class="card ampelcard" href="${href}">${ampel(l)}<div><h3>${t}</h3><p>${s}</p></div></a>`).join('')}</section>`;
+  h += GU.geniusTeaser(!!state.geniusComplete);
   h += D.ideasTeaser(ideasData);
   h += fach(fachTable(st) + `<h4>Risiko-Faustrechnung</h4><p class="mono">Verlust = (Basisplan + Eigene Ideen) × ${state.settings.limits.stressEquity} % + Gold × ${state.settings.limits.stressGold} %<br>= (${fmtCHF(st.by.basis + st.by.ideen)}) × ${state.settings.limits.stressEquity} % + ${fmtCHF(st.by.gold)} × ${state.settings.limits.stressGold} % = ${fmtCHF(st.risk.lossCHF || 0)} = ${fmtPct(st.risk.loss)}</p><p class="muted">Ampel: grün bis ${state.settings.limits.lossTolerance} %, gelb bis ${state.settings.limits.lossTolerance - 5} %, sonst rot. Faustregel, keine historische Simulation (folgt in Etappe 3). Liquidität gilt als verlustfrei.</p>`);
   return h;
@@ -165,7 +172,62 @@ function vThemen() {
   return Ideas.themesOverview(data, watched);
 }
 
+
+function geniusCapital() {
+  const st = status();
+  if (state.plan && state.plan.input && state.plan.input.kapital > 0) return state.plan.input.kapital;
+  if (st.total > 0) return st.total;
+  return state.settings.vermoegenZiel || 500000;
+}
+function currentMix() {
+  const prefs = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
+  const lage = lageData;
+  const cap = geniusCapital();
+  const basisShare = (state.settings.targets && state.settings.targets.basis && state.settings.targets.basis.target) || 50;
+  const mix = G.composeMix(prefs, lage, etfUniversum, { capital: cap, basisShare });
+  const baseline = G.baselineWorld(etfUniversum, prefs, cap, basisShare);
+  return { mix, baseline, prefs };
+}
+function vLage() { return GU.lagePage(lageData, !!state.geniusComplete); }
+function vGenius() {
+  const path = hashPath();
+  const sub = path.themeId; // fragen | mix | undefined
+  const step = path.ideaId;
+  if (sub === 'fragen' || (!state.geniusComplete && sub !== 'mix')) {
+    const n = G.QUESTIONS.length;
+    const st = Math.max(1, Math.min(n, Number(step) || 1));
+    return GU.questionsPage(state.geniusPrefs || G.DEFAULT_PREFS, st);
+  }
+  const { mix, baseline } = currentMix();
+  const reveal = vGenius._reveal; vGenius._reveal = false;
+  return GU.mixPage(mix, baseline, { reveal });
+}
+function adoptGeniusMix() {
+  const { mix } = currentMix();
+  if (!mix.lines.length) return toast('Kein Mix zum Übernehmen.');
+  if (!confirm('Diesen Mix als Basisplan übernehmen? Offene Tranchen im Aufbauplan werden neu auf die gewählten ETFs verteilt. Bereits abgehakte Käufe bleiben unverändert. Gehandelt wird weiterhin von Hand bei Saxo.')) return;
+  for (const l of mix.lines) {
+    const rec = G.asAppEtf(l.etf);
+    const i = state.settings.etfs.findIndex(e => e.key === rec.key || e.isin === rec.isin);
+    if (i >= 0) state.settings.etfs[i] = { ...state.settings.etfs[i], ...rec };
+    else state.settings.etfs.push(rec);
+  }
+  state.settings.basisMix = G.toBasisMix(mix);
+  if (mix.prefs && mix.prefs.chAnteil != null) state.settings.limits.chShare = mix.prefs.chAnteil;
+  if (state.plan && state.plan.tranches) {
+    const E = etfSet();
+    for (const t of state.plan.tranches) {
+      if (t.items.some(i => i.done)) continue;
+      t.items = C.trancheItems(t, E, state.settings.limits.chShare, state.settings.parkIdeen, state.settings.basisMix).map(i => ({ ...i, id: uid(), done: false }));
+    }
+  }
+  persist();
+  toast('Basisplan übernommen. Nächster Schritt: Aufbauplan oder Käufe bei Saxo.');
+  location.hash = '#aufbau';
+}
+
 // ---------- Aufbauplan ----------
+
 function etfBadge(e) {
   if (!e) return '';
   return `<span class="etfmeta">${esc(e.isin)} · ${esc(e.ticker)} · SIX ${esc(e.whg)} · TER ${fmtNum(e.ter, 2)} % · Fonds ${e.groesse >= 1000 ? 'CHF ' + fmtNum(e.groesse / 1000, 1) + ' Mrd.' : 'CHF ' + fmtNum(e.groesse) + ' Mio.'} <span class="src">(${esc(e.quelle)})</span>${e.verifiziert ? '' : ' <span class="tag gelb">nicht verifiziert</span>'}${e.kriterienOk ? '' : ' <span class="tag rot">Kriterien nicht erfüllt</span>'}</span>`;
@@ -190,6 +252,12 @@ let showPlanForm = false;
 function vAufbau() {
   const p = state.plan; const pi = planInfo(); const st = status();
   let h = '<h1>Aufbauplan / Erstinvestition</h1>';
+  if (state.settings.basisMix && state.settings.basisMix.length) {
+    h += `<div class="card note">Der <a href="#genius/mix">Portfolio-Genius-Mix</a> ist als Basisplan aktiv (${state.settings.basisMix.length} ETFs). Gold und geparkte Ideen bleiben eigene Linien.</div>`;
+  } else {
+    h += `<p class="muted">Den Kern des Basisplans kann der <a href="#genius">Portfolio Genius</a> aus deinen Präferenzen und dem Lagebild vorschlagen.</p>`;
+  }
+
   if (!p) {
     h += head('grau', 'Noch kein Aufbauplan. Gib dein Kapital ein, die App verteilt es in Tranchen auf Basisplan, Eigene Ideen und Gold. 25 % bleiben als Liquidität.', 'Gestaffelt investieren senkt das Risiko, alles kurz vor einem Einbruch zu kaufen.');
     h += planForm(null) + etfOverview();
@@ -266,7 +334,7 @@ function createPlan(form) {
   const res = C.buildPlan(input, state.settings.targets, existing);
   const E = etfSet();
   const nr0 = keep.length;
-  const tranches = res.tranches.map(t => ({ ...t, nr: t.nr + nr0, einzahlungDone: false, items: C.trancheItems(t, E, state.settings.limits.chShare, state.settings.parkIdeen).map(i => ({ ...i, id: uid(), done: false })) }));
+  const tranches = res.tranches.map(t => ({ ...t, nr: t.nr + nr0, einzahlungDone: false, items: C.trancheItems(t, E, state.settings.limits.chShare, state.settings.parkIdeen, state.settings.basisMix).map(i => ({ ...i, id: uid(), done: false })) }));
   const doneInvested = keep.reduce((s, t) => s + t.items.reduce((a, i) => a + (i.appliedCHF || 0), 0), 0);
   state.plan = { input, created: today(), investShare: res.investShare, endWealth: res.endWealth + 0, endInvested: res.endInvested, tranches: [...keep, ...tranches], doneBefore: doneInvested };
   showPlanForm = false;
@@ -524,6 +592,9 @@ function vSettings() {
       ${e.rolle === 'thema' ? `<label class="check"><input type="checkbox" name="e${i}_aktiv" ${e.aktiv ? 'checked' : ''}> aktiv als Platzhalter</label>` : ''}</div><p class="muted small">${esc(e.hinweis || '')} · Quelle: ${esc(e.quelle)}</p></fieldset>`).join('')}
     <p class="muted small">Geänderte Werte gelten als «nicht verifiziert», bis du sie selbst geprüft hast. Spread und Handelsvolumen an der SIX sind nicht verifiziert.</p>
     <div class="btns"><button class="btn primary" type="submit">ETF speichern</button><button class="btn ghost" type="button" data-action="etf-reset">Vorschläge zurücksetzen</button></div></form>`;
+  h += `<section class="card"><h2>Lagebild-JSON</h2><p class="muted">Monatliches Lagebild laden (Schema mit <code>tilts</code>, <code>markt</code>, <code>indexGewichte</code>). Ersetzt nur das Lagebild, nicht Depot oder Präferenzen.</p>
+    <div class="btns"><label class="btn">Lagebild importieren<input type="file" id="lageFile" accept=".json,application/json" hidden></label>${state.lagebild ? '<button class="btn ghost" type="button" data-action="lage-reset">Mitgeliefertes Lagebild verwenden</button>' : ''}</div>
+    ${lageData ? `<p class="muted small">Aktiv: ${esc(lageData.titel || lageData.id || '')} · Stand ${esc(lageData.stand || '')}.</p>` : ''}</section>`;
   h += `<section class="card"><h2>Ideen-JSON</h2><p class="muted">Monatliche Forschungsdatei laden (Schema mit <code>themes</code>, Steckbriefen und <code>topPicks</code>, oder das kompakte App-Format mit <code>themen</code> und <code>ideeDesMonats</code>). Eine neue Datei ersetzt die angezeigten Ideen, nicht dein Depot.</p>
     <div class="btns"><label class="btn">Ideen-JSON importieren<input type="file" id="ideasFile" accept=".json,application/json" hidden></label>${state.ideas ? '<button class="btn ghost" type="button" data-action="ideas-reset">Mitgelieferte Vorschau verwenden</button>' : ''}</div>
     <p class="muted small">${state.ideas ? 'Eigene Datei aktiv.' : 'Mitgelieferte Vorschau (data/ideas.json) ist aktiv.'}</p></section>`;
@@ -591,6 +662,26 @@ document.addEventListener('click', async ev => {
     'set-reset': () => { if (confirm('Ziele, Bandbreiten und Leitplanken auf Standard zurücksetzen?')) { const d = C.defaultSettings(); Object.assign(state.settings, { targets: d.targets, limits: d.limits, crash: { ...d.crash, high: state.settings.crash.high, current: state.settings.crash.current } }); persist(); } },
     'etf-reset': () => { if (confirm('ETF-Vorschläge auf Standard zurücksetzen? Eingetragene Kurse gehen verloren.')) { state.settings.etfs = clone(DEFAULT_ETFS); persist(); } },
     'ideas-reset': () => { state.ideas = null; ideasData = bundledIdeas; persist(); toast('Mitgelieferte Ideen-Vorschau aktiv.'); },
+    'lage-reset': () => { state.lagebild = null; lageData = bundledLage; persist(); toast('Mitgeliefertes Lagebild aktiv.'); },
+    'genius-answer': () => {
+      const qid = el.dataset.qid, val = el.dataset.value;
+      const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
+      p[qid] = qid === 'chAnteil' ? Number(val) : val;
+      state.geniusPrefs = p;
+      const idx = G.QUESTIONS.findIndex(q => q.id === qid);
+      save(state);
+      if (idx >= 0 && idx === G.QUESTIONS.length - 1) {
+        state.geniusComplete = true; vGenius._reveal = true; persist(); location.hash = '#genius/mix';
+      } else {
+        persist(); location.hash = '#genius/fragen/' + (idx + 2);
+      }
+    },
+    'genius-region': () => {
+      const p = G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS);
+      p.regionen[el.dataset.key] = el.dataset.value;
+      state.geniusPrefs = p; persist();
+    },
+    'genius-adopt': () => adoptGeniusMix(),
     'star': () => {
       const key = el.dataset.key; if (!key) return;
       const list = Array.isArray(state.watchlist) ? state.watchlist : (state.watchlist = []);
@@ -609,6 +700,12 @@ document.addEventListener('change', ev => {
   else if (a === 'etf-kurs') { const e = etfByKey(el.dataset.k); e.kurs = parseNum(el.value); e.kursDatum = today(); persist(); }
   else if (a === 'item-stueck') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); const i = t.items.find(x => x.id === el.dataset.i); const v = parseNum(el.value); i.stueckOverride = v > 0 ? Math.floor(v) : undefined; persist(); }
   else if (a === 'pos-kurs') { const p = state.positions.find(x => x.id === el.dataset.id); p.kurs = parseNum(el.value); p.kursDatum = today(); persist(); }
+  else if (el.id === 'lageFile') {
+    const f = el.files && el.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try { const obj = JSON.parse(r.result); state.lagebild = G.normalizeLagebild(obj); lageData = state.lagebild; persist(); toast('Lagebild geladen.'); } catch (err) { toast('Lagebild: ' + err.message); } };
+    r.readAsText(f);
+  }
   else if (el.id === 'ideasFile') {
     const file = el.files[0]; if (!file) return;
     file.text().then(t => { try { const d = D.normalizeIdeas(JSON.parse(t)); state.ideas = d; ideasData = d; persist(); toast('Ideen-JSON geladen.'); } catch (e) { toast(e.message || 'Datei ungültig.'); } });
@@ -634,11 +731,27 @@ window.addEventListener('hashchange', () => { render.enter = true; render(); win
 window.addEventListener('storage', e => { if (e.key === 'anlage-app-v1') { state = load(); render(); } });
 
 let ideasData = D.DEFAULT_IDEAS, bundledIdeas = D.DEFAULT_IDEAS;
+let lageData = null, bundledLage = null, etfUniversum = [];
+async function fetchJson(rel) {
+  const r = await fetch(new URL(rel, document.baseURI));
+  if (!r.ok) throw new Error(rel + ' ' + r.status);
+  return r.json();
+}
 D.applyTheme();
 render.enter = true;
 render();
 D.fetchBundledIdeas().then(d => { bundledIdeas = d; if (!state.ideas) { ideasData = d; if (currentView() === 'start' || currentView() === 'themen') render(); } }).catch(() => {});
+Promise.all([
+  fetchJson('data/lagebild-2026-12.json').then(G.normalizeLagebild),
+  fetchJson('data/etf-universum.json').then(u => u.etfs || []),
+]).then(([lage, etfs]) => {
+  bundledLage = lage; etfUniversum = etfs;
+  if (state.lagebild) { try { lageData = G.normalizeLagebild(state.lagebild); } catch { lageData = lage; } }
+  else lageData = lage;
+  if (['start','lage','genius','aufbau'].includes(currentView())) render();
+}).catch(e => console.warn(e));
 if (state.ideas) ideasData = D.normalizeIdeas(state.ideas);
+if (!state.geniusPrefs) state.geniusPrefs = G.DEFAULT_PREFS;
 // Wechselkurse beim Start automatisch holen, wenn älter als 1 Tag
 if (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 1) fxRefresh(true).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: new URL('./', document.baseURI).pathname }).catch(() => {});

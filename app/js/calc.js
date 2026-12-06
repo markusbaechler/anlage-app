@@ -343,14 +343,23 @@ const round2 = x => Math.round(x * 100) / 100;
 
 // Tranche → konkrete ETF-Positionen.
 // etfs: { welt, schweiz, gold, themen: [..] }, chShare in %, parkIdeen bool
-export function trancheItems(tr, etfs, chShare, parkIdeen) {
+export function trancheItems(tr, etfs, chShare, parkIdeen, basisMix) {
   const items = [];
+  if (Array.isArray(basisMix) && basisMix.length && tr.bausteine.basis > 0.5) {
+    const wsum = basisMix.reduce((s, m) => s + (Number(m.weight) || 0), 0) || 1;
+    for (const m of basisMix) {
+      const chf = tr.bausteine.basis * (Number(m.weight) || 0) / wsum;
+      const key = m.key || m.etfKey;
+      if (chf > 0.5 && key) items.push({ baustein: 'basis', etfKey: key, chf: round2(chf) });
+    }
+  } else {
   const eq = tr.bausteine.basis + tr.bausteine.ideen;
   const chTarget = eq * chShare / 100; // Schweiz-Anteil an allen Aktien
   const ch = Math.min(chTarget, tr.bausteine.basis);
   const welt = tr.bausteine.basis - ch;
   if (welt > 0.5) items.push({ baustein: 'basis', etfKey: etfs.welt.key, chf: round2(welt) });
   if (ch > 0.5) items.push({ baustein: 'basis', etfKey: etfs.schweiz.key, chf: round2(ch) });
+  }
   if (tr.bausteine.ideen > 0.5) {
     const themen = (etfs.themen || []).filter(t => t.aktiv && t.kriterienOk);
     if (parkIdeen || !themen.length) items.push({ baustein: 'ideen', etfKey: etfs.welt.key, chf: round2(tr.bausteine.ideen), geparkt: true });
