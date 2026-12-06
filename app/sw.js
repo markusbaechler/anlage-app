@@ -1,4 +1,4 @@
-const CACHE = 'anlage-app-v10';
+const CACHE = 'anlage-app-v11';
 const ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/calc.js', './js/store.js', './js/etfs.js', './js/csv.js', './js/demo.js', './js/delight.js', './js/ideas.js', './js/genius.js', './js/genius-ui.js', './js/bl.js',
@@ -22,5 +22,5 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request, { cache: 'no-store' }));
     return;
   }
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match(new URL('./index.html', new URL('./', self.location))))));
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match(new URL('./index.html', new URL('./', self.location))))));
 });

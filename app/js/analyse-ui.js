@@ -186,8 +186,8 @@ function defaultsWhatIf(ctx) {
 
 function lookOf(ctx) {
   const lt = A.lookThroughPortfolio(ctx.status?.positions || [], ctx.state.fx, ctx.lookCatalog);
-  const ter = (ctx.tco && ctx.tco.terPct) || 0;
-  return { regionBlocks: lt.regionBlocks, ter, ...lt };
+  const tco = A.estimateTco(ctx.status?.positions || [], ctx.state.fx, ctx.costAssumptions || {}, { terOf: p => terOf(p, ctx) });
+  return { regionBlocks: lt.regionBlocks, ter: tco.terPct || 0, ...lt };
 }
 
 function zielOut(ctx, wi) {

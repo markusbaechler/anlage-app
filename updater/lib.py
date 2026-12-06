@@ -61,6 +61,8 @@ def collect_universe() -> list[dict]:
             row["isin"] = meta["isin"]
         if meta.get("kind"):
             row["kind"] = meta["kind"]
+        if meta.get("shortTicker"):
+            row["ticker"] = meta["shortTicker"]
 
     uni = APP_DATA / "etf-universum.json"
     if uni.exists():
@@ -76,7 +78,7 @@ def collect_universe() -> list[dict]:
             for i in th.get("ideas") or []:
                 add(i.get("yahooTicker") or i.get("ticker"), isin=i.get("isin"), name=i.get("name"),
                     kind="idea", ideaId=i.get("id"), themeId=th.get("id"), exitCriterion=i.get("exitCriterion"),
-                    currency=i.get("currency"), ticker=i.get("ticker"))
+                    currency=i.get("currency"), shortTicker=i.get("ticker"))
 
     # Entdecken research file may sit next to the app or under anlagen-ideen; never required.
     for cand in [

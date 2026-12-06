@@ -117,7 +117,7 @@ def main() -> int:
             continue
         parsed = parse_chart(t, chart)
         fund = {}
-        if row.get("kind") in ("idea", "entdecken", "etf"):
+        if row.get("kind") in ("idea",):  # Fundamentals nur wo Thesen geprüft werden
             time.sleep(args.sleep)
             fund = parse_fundamentals(yahoo_quote_summary(t))
         rec = {
