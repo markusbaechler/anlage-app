@@ -1,9 +1,10 @@
 import { defaultSettings } from './calc.js';
 import { DEFAULT_ETFS } from './etfs.js';
+import { migrateState, backupBeforeMigration, defaultUi, SCHEMA } from './migrate.js';
 const KEY = 'anlage-app-v1';
 export const clone = o => JSON.parse(JSON.stringify(o));
 export function emptyState() {
-  return { version: 1, settings: { ...defaultSettings(), etfs: clone(DEFAULT_ETFS), vermoegenZiel: 500000 }, positions: [], liquiditaet: 0, fx: { rates: {}, date: null, quelle: null }, plan: null, demo: false, rebalChecks: {}, milestones: {}, ideas: null, watchlist: [], geniusPrefs: null, geniusComplete: false, lagebild: null, journal: { entries: [] }, deposits: [], transactions: [], rejectedIdeas: [], lastRebalance: null, ks36: {}, steuerErtraege: [], dropbox: { appKey: '' }, updated: null };
+  return { version: 1, schema: SCHEMA, ui: defaultUi(), settings: { ...defaultSettings(), etfs: clone(DEFAULT_ETFS), vermoegenZiel: 500000 }, positions: [], liquiditaet: 0, fx: { rates: {}, date: null, quelle: null }, plan: null, demo: false, rebalChecks: {}, milestones: {}, ideas: null, watchlist: [], geniusPrefs: null, geniusComplete: false, lagebild: null, journal: { entries: [] }, deposits: [], transactions: [], rejectedIdeas: [], lastRebalance: null, ks36: {}, steuerErtraege: [], dropbox: { appKey: '' }, updated: null };
 }
 export function normalize(s) {
   const e = emptyState();
@@ -29,10 +30,19 @@ export function normalize(s) {
   if (!out.ks36) out.ks36 = {};
   if (!out.dropbox) out.dropbox = { appKey: '' };
   if (out.lastRebalance === undefined) out.lastRebalance = null;
-  return out;
+  return migrateState(out).state;
 }
+export let lastMigration = { notes: [], backup: false };
 export function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) { console.warn(e); }
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const m = migrateState(parsed);
+      if (m.changed && (Number(parsed.schema) || 12) < SCHEMA) lastMigration = { notes: m.notes, backup: backupBeforeMigration(localStorage, raw) };
+      return normalize(m.state);
+    }
+  } catch (e) { console.warn(e); }
   return emptyState();
 }
 export function save(state) { state.updated = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(state)); }

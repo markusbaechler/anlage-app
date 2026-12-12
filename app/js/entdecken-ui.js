@@ -7,7 +7,7 @@ const { fmtCHF, fmtPct, fmtNum, fmtDate } = C;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const ampel = (l, big) => `<span class="ampel ${l || 'grau'}${big ? ' big' : ''}" role="img" aria-label="Ampel ${l || 'grau'}"></span>`;
-const fach = (inner, title = 'Fachansicht') => `<details class="fach"><summary>${title}<span class="hint">Methode, Gewichte, Quellen</span></summary><div class="fach-body">${inner}</div></details>`;
+const fach = (inner, title = 'Details') => `<details class="fach"><summary>${title}<span class="hint">Methode, Gewichte, Quellen</span></summary><div class="fach-body">${inner}</div></details>`;
 
 export function subnav(current = 'entdecken') {
   return `<nav class="an-sub ent-sub" aria-label="Themen und Entdecken"><ul>
@@ -265,9 +265,8 @@ function actionBtns(th, st, defence = false) {
   const sym = esc(st.yahooSymbol || st.ticker);
   const tid = esc(th.id);
   return `<div class="btns ent-actions">
-    <button type="button" class="btn ${defence ? 'ghost' : 'primary'}" data-action="ent-buy" data-theme="${tid}" data-symbol="${sym}">Kaufen erfassen</button>
+    <button type="button" class="btn ${defence ? 'ghost' : 'primary'}" data-action="ent-buy" data-theme="${tid}" data-symbol="${sym}">${defence ? 'Trotzdem prüfen (Rüstungsnähe)' : 'Kauf erfassen'}</button>
     <button type="button" class="btn" data-action="ent-nein" data-theme="${tid}" data-symbol="${sym}">Ablehnen (Scoreboard)</button>
-    <a class="btn ghost" href="#themen/${tid}">Ideen des Monats</a>
   </div>`;
 }
 

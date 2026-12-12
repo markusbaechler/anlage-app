@@ -38,15 +38,91 @@ export function subnav(current) {
 }
 
 const ampel = (l, big) => `<span class="ampel ${l || 'grau'}${big ? ' big' : ''}" role="img" aria-label="Ampel ${l || 'grau'}"></span>`;
-const fach = (inner, title = 'Fachansicht') => `<details class="fach"><summary>${title}<span class="hint">Kennzahlen und Berechnungsweg</span></summary><div class="fach-body">${inner}</div></details>`;
+const fach = (inner, title = 'Details') => `<details class="fach"><summary>${title}<span class="hint">Kennzahlen und Berechnungsweg</span></summary><div class="fach-body">${inner}</div></details>`;
 const head = (level, sentence, sub = '') => `<section class="lead card">${ampel(level, true)}<div><p class="lead-s">${sentence}</p>${sub ? `<p class="muted">${sub}</p>` : ''}</div></section>`;
 
-export function page(ctx) {
+export function page(ctx, opts = {}) {
   const sub = subOf(ctx.path);
   const body = ({
     '': uebersicht, ziel, blick, performance, risiko, kosten, journal, bericht,
   }[sub] || uebersicht)(ctx);
+  if (opts.embedded) return `<div class="analyse" data-an-sub="${esc(sub)}">${body}</div>`;
   return `<div class="analyse" data-an-sub="${esc(sub)}"><h1>Analyse</h1>${subnav(sub)}${body}</div>`;
+}
+
+// ---------- Klartext-Zahlen für v13 (eine Zahl, ein Satz) ----------
+const REGION_NAMES = { usa: 'den USA', japan: 'Japan', schweiz: 'der Schweiz', vereinigtesKoenigreich: 'Grossbritannien', kanada: 'Kanada', uebrigeDM: 'übrigen Industrieländern', em: 'Schwellenländern' };
+export const REGION_LABEL = { usa: 'USA', japan: 'Japan', schweiz: 'Schweiz', vereinigtesKoenigreich: 'Grossbritannien', kanada: 'Kanada', uebrigeDM: 'Übrige Industrieländer', em: 'Schwellenländer' };
+const _plainCache = new Map();
+export function plain(ctx, which) {
+  const st = ctx.status;
+  const key = which + '|' + (st?.total || 0) + '|' + (ctx.state?.updated || '') + '|' + (ctx.blAnnahmen ? 1 : 0) + '|' + (ctx.lookCatalog ? 1 : 0);
+  if (_plainCache.has(key)) return _plainCache.get(key);
+  let r = null;
+  try { r = ({ risiko: plainRisk, ziel: plainZiel, durchblick: plainBlick, rueckblick: plainPerf, steuern: plainKs })[which]?.(ctx) ?? null; }
+  catch (e) { console.warn(e); r = null; }
+  if (_plainCache.size > 40) _plainCache.clear();
+  _plainCache.set(key, r);
+  return r;
+}
+function plainRisk(ctx) {
+  const st = ctx.status;
+  if (!(st?.total > 0) || !ctx.blAnnahmen) return null;
+  const lt = lookOf(ctx);
+  const muBl = BL.expectedReturns(ctx.blAnnahmen), cov = BL.covariance(ctx.blAnnahmen);
+  const total = st.total, eqW = {};
+  for (const k of A.BLOCKS) eqW[k] = ((lt.regionBlocks?.[k] || 0) / 100) * ((st.by.basis + st.by.ideen) / total);
+  const goldW = (st.by.gold || 0) / total, cashW = (st.by.liq || 0) / total;
+  const vol = A.portfolioVolFromWeights(eqW, cov);
+  const volTotal = Math.sqrt(vol * vol + (goldW * A.GOLD_VOL) ** 2);
+  const mu = A.expectedMuFromWeights(eqW, muBl, goldW, cashW);
+  const v = A.varCvarNormal(total, mu, volTotal, 0.95, 1);
+  if (!v) return null;
+  const loss = Math.round(Math.max(0, v.cvarLoss ?? (-(v.cvarPct || 0) / 100 * total)) / 1000) * 1000;
+  const tol = ctx.state.settings?.limits?.lossTolerance ?? -30;
+  const level = v.cvarPct != null && v.cvarPct < tol ? 'rot' : 'gruen';
+  return { value: loss, cvarPct: v.cvarPct, varPct: v.varPct, vol: volTotal, tol, level,
+    satz: `In einem schlechten Jahr wären etwa ${fmtCHF(loss)} weg.`, sub: `«Schlecht» heisst: eines der schlechtesten 5 von 100 Jahren. Gemessen an ${fmtCHF(total)}. Schätzung, keine Prognose.` };
+}
+function plainZiel(ctx) {
+  const st = ctx.status;
+  if (!(st?.total > 0) && !(ctx.state.plan?.input?.kapital > 0) && !(ctx.state.plan?.input?.monatlich > 0)) return null;
+  const inp = A.buildMcInputs(ctx.state, st, ctx.blAnnahmen, { nPaths: 1000, seed: 42 }, lookOf(ctx));
+  const r = A.runMonteCarlo(inp);
+  if (r.pHitEnd == null) return null;
+  const n = Math.round(r.pHitEnd * 10);
+  const level = r.pHitEnd >= 0.6 ? 'gruen' : r.pHitEnd >= 0.35 ? 'gelb' : 'rot';
+  return { value: n, p: r.pHitEnd, level, target: inp.target, years: inp.years, monthly: inp.monthlyDeposit,
+    satz: `In ${n} von 10 Szenarien erreichst du ${fmtCHF(inp.target)} in ${inp.years} Jahren.`, sub: `Mit ${fmtCHF(inp.monthlyDeposit)} pro Monat. Eine Schätzung aus Renditeannahmen, keine Prognose.` };
+}
+function plainBlick(ctx) {
+  const st = ctx.status;
+  if (!(st?.total > 0)) return null;
+  const lt = A.lookThroughPortfolio(st.positions, ctx.state.fx, ctx.lookCatalog);
+  const reg = Object.entries(lt.regionen || {}).filter(([k]) => REGION_NAMES[k]);
+  const sum = reg.reduce((s, [, v]) => s + (v.pct || 0), 0);
+  if (!reg.length || !(sum > 0)) return null;
+  reg.sort((a, b) => b[1].pct - a[1].pct);
+  const top = reg[0];
+  const pct = top[1].pct / sum * 100;
+  return { value: Math.round(pct), region: top[0], list: reg.slice(0, 5).map(([k, v]) => ({ k, label: REGION_LABEL[k], pct: v.pct / sum * 100 })),
+    satz: `Etwa ${Math.round(pct)} % deiner Aktien stecken in ${REGION_NAMES[top[0]]}.`, sub: `Aufgeschlüsselt über die Index-Factsheets deiner ETF (Stand ${lt.stand || 'datiert'}). Eine Näherung.` };
+}
+function plainPerf(ctx) {
+  const st = ctx.status;
+  if (!(st?.total > 0)) return null;
+  const rep = A.performanceReport(ctx.state, st, ctx.today);
+  const by = Object.values(rep.byBaustein || {});
+  const gv = by.reduce((s, x) => s + (x.gv || 0), 0);
+  const kosten = by.reduce((s, x) => s + (x.kosten || 0), 0);
+  if (!(kosten > 0)) return null;
+  return { value: gv, pct: gv / kosten * 100, level: gv >= 0 ? 'gruen' : 'gelb',
+    satz: gv >= 0 ? `Deine Anlagen sind ${fmtCHF(gv)} mehr wert, als du bezahlt hast.` : `Deine Anlagen sind ${fmtCHF(-gv)} weniger wert, als du bezahlt hast.`, sub: 'Einfacher Vergleich Wert gegen Einstand, ohne Liquidität. Der genaue Rechenweg steht in den Details.' };
+}
+function plainKs(ctx) {
+  const ks = A.ks36(ksInput(ctx));
+  const level = ks.missing ? 'grau' : ks.level;
+  return { level, satz: ks.allPass && !ks.missing ? 'Du giltst gemäss deinen Angaben als privater Anleger.' : ks.sentence, sub: 'Vorprüfung nach Kreisschreiben 36 der ESTV. Hilfsraster, keine Steuerberatung.' };
 }
 
 export function bind(ctx) {
@@ -607,7 +683,7 @@ export function journalDialog(typ, ctx, prefill = {}) {
   }
   return `<form id="jlForm" class="form"><h2>${typ === 'verkauf' ? 'Verkauf' : 'Eintrag'}</h2>
     <input type="hidden" name="typ" value="${esc(typ)}">
-    <label>Titel<input name="titel" required></label>
+    <label>Titel<input name="titel" required value="${esc(prefill.titel || '')}"></label>
     <label>Datum<input type="date" name="date" required value="${esc(ctx.today)}"></label>
     <label>Kaufdatum (für Haltedauer)<input type="date" name="kaufdatum"></label>
     <label class="wide">Begründung / Erwartung<textarea name="expectation" rows="3"></textarea></label>

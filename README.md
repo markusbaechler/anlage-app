@@ -1,4 +1,4 @@
-# Anlage-App – Etappe 1 «Fundament»
+# Anlage-App (v13)
 
 Persönlicher Anlage-Advisor: «Bin ich auf Kurs?» Statische PWA (HTML/JS/CSS, kein Build-Schritt). Gehandelt wird immer von Hand bei Saxo. **Keine Anlageberatung.**
 
@@ -20,12 +20,26 @@ python3 -m http.server 18431
 # http://localhost:18431/app/  (oder einen Symlink anlage-app → app anlegen)
 ```
 
-- Rechentests: `node tests/calc.test.mjs`, `node tests/analyse.test.mjs`, `node tests/entdecken.test.mjs`
-- Browser-Smoke-Test: `python3 tests/smoke.py http://localhost:18431/` (Playwright)
+- Unit-Tests: `for t in tests/*.test.mjs; do node $t; done` (calc, analyse, entdecken, genius, ideas, routes, migrate, heute)
+- Browser-Smoke-Test: `python3 tests/smoke.py http://localhost:18431/` (Playwright; leerer Start, Aufbauplan, Fachansicht pro Bildschirm, Monat abschliessen, Kauf erfassen mit Rüstungs-Hinweis, Mix, alle Zeilen der Karte, Sicherung, Migration v12→v13, alte Links, CSV-Import). Testdaten liegen nur in `tests/fixtures/` und sind frei erfunden.
 
 Die App liegt in `app/`. GitHub Pages wird über GitHub Actions aus diesem Ordner veröffentlicht. Daten bleiben im Browser (localStorage); der Programmcode enthält keine persönlichen Daten.
 
-Module: `js/calc.js` (Rechnungen), `js/etfs.js` (ETF-Vorschläge), `js/csv.js` (CSV + Spaltenzuordnung), `js/store.js` (localStorage, Sicherung), `js/demo.js` (Beispieldaten), `js/analyse.js` / `js/analyse-ui.js` (Analyse), `js/kurse.js` (Kursdatei), `js/dropbox-sync.js` (Dropbox-PKCE), `js/entdecken.js` / `js/entdecken-ui.js` (Entdecken), `js/app.js` (UI).
+Module: `js/calc.js` (Rechnungen), `js/etfs.js` (ETF-Vorschläge), `js/csv.js` (CSV + Spaltenzuordnung), `js/store.js` (localStorage, Sicherung), `js/migrate.js` (Datenmigration v12→v13), `js/routes.js` (Bereiche, alte Links, Fachansicht pro Bildschirm), `js/heute.js` (eine nächste Handlung), `js/sitemap.js` (Karte alt → neu), `js/analyse.js` / `js/analyse-ui.js` (Analyse), `js/kurse.js` (Kursdatei), `js/dropbox-sync.js` (Dropbox-PKCE), `js/entdecken.js` / `js/entdecken-ui.js` (Entdecken), `js/app.js` (UI).
+
+## Aufbau seit v13
+
+Vier Bereiche statt neun, plus Zahnrad für Einstellungen:
+
+- **Heute** (`#heute`): Ampel, Vermögen, genau *eine* nächste Handlung, alles andere klein unter «Danach». Thesen-Warnungen nur für Titel im eigenen Depot. Hinweise nur, wenn etwas zu tun ist.
+- **Mein Depot** (`#depot`, `#depot/ausgleich`, `#depot/aufbau`, `#depot/positionen`): Bausteine mit Zielband, Ausgleich, Aufbauplan, Positionen (CSV-Import).
+- **Ideen** (`#ideen`, `#ideen/entdecken`, `#ideen/merkliste`): Themen und Steckbriefe, Entdecken als Reiter, Merkliste.
+- **Verstehen** (`#verstehen/…`: lage, risiko, ziel, durchblick, rueckblick, journal, steuern, brief, karte): Klartext-Zahlen, Fachbegriffe per Antippen, Rechenweg in den Details.
+- Geführte Abläufe: **Kauf erfassen** (`#kauf/1`–`4`: Titel, Advocatus Diaboli + Durchblick, Betrag gegen Limite, Erwartung + Pre-Mortem; bei Rüstungsnähe Bestätigung nötig), **Monat abschliessen** (`#monat/1`–`3`), **Mix neu rechnen** (`#mix/1`–`3`, Fundament-Genius).
+- **Fachansicht** pro Bildschirm (Schalter oben rechts, gemerkt in `localStorage["anlage-app-fach"]`, Standard aus).
+- Alte Links (`#analyse/…`, `#entdecken/…`, `#genius/…`, `#lage`, `#themen/…` usw.) werden umgeleitet. Vollständige Karte: [`docs/sitemap-v13.md`](docs/sitemap-v13.md).
+- Daten: `localStorage["anlage-app-v1"]` bleibt; die Migration ergänzt nur `schema: 13` und `ui` und legt vorher einmalig eine Kopie unter `anlage-app-v1-vor-v13` an (in den Einstellungen herunterladbar).
+- Die klickbare Skizze liegt weiter unter `/skizze/`, ist aber nicht verlinkt.
 
 ## Darstellung
 

@@ -1,8 +1,11 @@
 import * as C from './calc.js';
-import { load, save, emptyState, makeBackup, validateBackup, uid, clone } from './store.js';
+import { load, save, emptyState, makeBackup, validateBackup, uid, clone, lastMigration } from './store.js';
 import { DEFAULT_ETFS, ETF_KRITERIEN } from './etfs.js';
 import { parseCSV, FIELDS, guessMapping } from './csv.js';
-import { demoState } from './demo.js';
+import * as R from './routes.js';
+import * as H from './heute.js';
+import { BACKUP_KEY } from './migrate.js';
+import { SITEMAP } from './sitemap.js';
 import * as D from './delight.js';
 import * as Ideas from './ideas.js';
 import * as G from './genius.js';
@@ -17,6 +20,7 @@ import * as EntUI from './entdecken-ui.js';
 
 const { fmtCHF, fmtPct, fmtNum, fmtDate, parseNum, LABEL } = C;
 let state = load();
+if (lastMigration.notes.length) { try { save(state); } catch (e) { console.warn(e); } }
 let lookCatalog = null, stressBundle = null, kurseData = null, thesenStatus = null, monatsbrief = null;
 const mig = G.migrateGeniusState(state.geniusPrefs);
 state.geniusPrefs = mig.prefs;
@@ -29,41 +33,64 @@ const today = () => new Date().toISOString().slice(0, 10);
 const persist = () => { save(state); render(); };
 const AMPEL_TXT = { gruen: 'Grün', gelb: 'Gelb', rot: 'Rot', grau: 'Keine Daten' };
 const ampel = (l, big) => `<span class="ampel ${l}${big ? ' big' : ''}" role="img" aria-label="Ampel ${AMPEL_TXT[l] || l}"></span>`;
-const fach = (inner, title = 'Fachansicht') => `<details class="fach"><summary>${title}<span class="hint">Kennzahlen und Berechnungsweg</span></summary><div class="fach-body">${inner}</div></details>`;
+const fach = (inner, title = 'Details') => `<details class="fach"><summary>${title}<span class="hint">Kennzahlen und Berechnungsweg</span></summary><div class="fach-body">${inner}</div></details>`;
 const etfByKey = k => state.settings.etfs.find(e => e.key === k);
 const rate = ccy => C.fxRate(state.fx, ccy);
 const numIn = (name, val, attrs = '') => `<input name="${name}" inputmode="decimal" autocomplete="off" value="${val == null ? '' : esc(typeof val === 'number' ? String(val) : val)}" ${attrs}>`;
 
-const VIEWS = [
-  { id: 'start', label: 'Start', short: 'Start', icon: '◉' },
-  { id: 'aufbau', label: 'Aufbauplan', short: 'Aufbau', icon: '▤' },
-  { id: 'portfolio', label: 'Portfolio', short: 'Portfolio', icon: '◔' },
-  { id: 'rebalancing', label: 'Rebalancing', short: 'Rebal.', icon: '⇄' },
-  { id: 'themen', label: 'Themen & Ideen', short: 'Ideen', icon: '✦' },
-  { id: 'entdecken', label: 'Entdecken', short: 'Entd.', icon: '✧' },
-  { id: 'lage', label: 'Lage', short: 'Lage', icon: '☁' },
-  // Genius hängt unter Lage (#genius), ohne extra Tab.
-  { id: 'analyse', label: 'Analyse', short: 'Analyse', icon: '◎' },
-];
-const NAV_ICONS = {
-  start: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>`,
-  aufbau: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-6h6v6"/></svg>`,
-  portfolio: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V8h4v10M10 18V5h4v13M16 18v-7h4v7"/></svg>`,
-  rebalancing: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>`,
-  themen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9l5.5.5L15.5 13l1.5 5.5L12 16l-5 2.5L8.5 13 4.5 9.5 10 9z"/></svg>`,
-  entdecken: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/><path d="M11 8.5v5M8.5 11h5"/></svg>`,
-  lage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16a5 5 0 0 1 1-9 6 6 0 0 1 11 2h1a4 4 0 0 1 0 8H7"/></svg>`,
-  analyse: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10l4 2 4-6 4 4 4-8v17"/><path d="M4 19h16"/></svg>`
+// ---------- Design-System v13 ----------
+const AREA_ICONS = {
+  heute: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>`,
+  depot: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V8h4v10M10 18V5h4v13M16 18v-7h4v7"/></svg>`,
+  ideen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>`,
+  verstehen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>`,
 };
-const hashPath = () => {
-  const raw = decodeURIComponent((location.hash || '#start').replace(/^#/, '') || 'start');
-  const parts = raw.split('/').filter(Boolean);
-  let view = parts[0] || 'start';
-  let themeId = parts[1], ideaId = parts[2];
-  if (view === 'journal') { themeId = themeId || 'journal'; view = 'analyse'; }
-  return { view, themeId, ideaId };
+const LV = { gruen: ['✓', 'Auf Kurs'], gelb: ['!', 'Bald prüfen'], rot: ['✕', 'Jetzt handeln'], grau: ['–', 'Keine Daten'], todo: ['→', 'Zu tun'] };
+const pill = (lv, text) => `<span class="status ${lv}"><i aria-hidden="true">${(LV[lv] || LV.grau)[0]}</i>${esc(text || (LV[lv] || LV.grau)[1])}</span>`;
+const orb = lv => `<div class="orb ${lv}" role="img" aria-label="${esc((LV[lv] || LV.grau)[1])}">${(LV[lv] || LV.grau)[0]}</div>`;
+const TERMS = {
+  cvar: ['CVaR 95 % (Expected Shortfall)', 'Der durchschnittliche Verlust in den schlechtesten 5 von 100 Jahren. Er wird aus Renditeannahmen und Schwankungen geschätzt (Normalverteilung). Echte Krisen können dickere Enden haben, deshalb ist es eine Schätzung und keine Prognose.'],
+  var: ['VaR 95 %', 'Die Verlustschwelle, die in 95 von 100 Jahren nicht überschritten wird. Sie sagt nichts darüber, wie schlimm die restlichen 5 Jahre sind (dafür gibt es den CVaR).'],
+  band: ['Zielband', 'Jeder Baustein hat ein Ziel und einen erlaubten Bereich darum (zum Beispiel Basisplan 50 %, erlaubt 40 bis 55 %). Solange du im Bereich bist, musst du nichts tun.'],
+  lookthrough: ['Look-through (Durchblick)', 'Ein Welt-ETF enthält hunderte Firmen. Die App rechnet aus, wie viel von welcher Region, Währung und Firma am Ende in deinem Depot steckt. Grundlage sind datierte Index-Factsheets, eine Näherung und nicht die exakte Fondsliste.'],
+  rebal: ['Rebalancing', 'Zurück zum Ziel: Was zu gross geworden ist, wird verkleinert, was zu klein ist, bekommt neues Geld. Die App schlägt das nur vor, gehandelt wird von Hand bei Saxo.'],
+  premortem: ['Pre-Mortem', 'Du stellst dir vor, die Wette sei in zwei Jahren gescheitert, und schreibst auf, warum. Das macht blinde Flecken sichtbar, bevor du Geld einsetzt.'],
+  mc: ['Szenario-Rechnung (Monte-Carlo)', 'Viele zufällige Marktverläufe aus den Renditeannahmen grosser Häuser (J.P. Morgan, Vanguard und andere). Der Anteil der Verläufe, die dein Ziel erreichen, ist die geschätzte Wahrscheinlichkeit. Eine Schätzung, keine Prognose.'],
+  advocatus: ['Advocatus Diaboli', 'Die drei stärksten Gegenargumente zu einer Idee: aus der Gegenthese im Steckbrief und aus datierten Warnsignalen (Bewertung, Verschuldung, Momentum, Konzentration).'],
+  ks36: ['Kreisschreiben 36 (ESTV)', 'Die Steuerverwaltung prüft mit fünf Kriterien, ob jemand als privater Anleger gilt (steuerfreie Kapitalgewinne) oder als gewerbsmässiger Wertschriftenhändler. Die App rechnet die Kriterien mit deinen Angaben vor. Hilfsraster, keine Steuerberatung.'],
+  xirr: ['Geldgewichtete Rendite (XIRR)', 'Die jährliche Rendite unter Berücksichtigung, wann wie viel Geld hinein- und hinausfloss. Braucht Kaufdaten; ohne sie zeigt die App nur Wert gegen Einstand.'],
 };
-const currentView = () => hashPath().view;
+const term = (key, label) => `<button type="button" class="term" data-action="term" data-term="${esc(key)}">${esc(label)}</button>`;
+let fachPrefs = (() => { try { return R.readFach(localStorage); } catch { return {}; } })();
+const fachOn = key => !!fachPrefs[key];
+function screenHead(title, key, opts = {}) {
+  const on = fachOn(key);
+  const crumb = opts.crumb ? `<a class="crumb" href="${opts.crumb[0]}">‹ ${esc(opts.crumb[1])}</a>` : '';
+  const tog = opts.noFach ? '' : `<button type="button" class="fach-toggle${on ? ' on' : ''}" data-action="fach-toggle" data-key="${esc(key)}" aria-pressed="${on}" title="Alle Details dieses Bildschirms zeigen"><span class="sw" aria-hidden="true"></span><span>Fachansicht</span></button>`;
+  return `${crumb}<div class="screen-head"><h1>${title}</h1>${tog}</div>${opts.lead ? `<p class="screen-lead">${opts.lead}</p>` : ''}`;
+}
+function segTabs(base, defs, cur, label) {
+  return `<nav class="tabs" aria-label="${esc(label)}">${defs.map(d => `<a href="#${base}${d.slug ? '/' + d.slug : ''}" class="${cur === d.slug ? 'on' : ''}" ${cur === d.slug ? 'aria-current="page"' : ''}>${esc(d.label)}</a>`).join('')}</nav>`;
+}
+const OLD_NAV = /<(nav|p) class="(?:an-sub|crumb)[^"]*"[\s\S]*?<\/\1>/g;
+const stripHead = html => String(html).replace(OLD_NAV, '').replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '');
+function retitle(html, key, crumb) {
+  let done = false;
+  const out = String(html).replace(OLD_NAV, '').replace(/<h1([^>]*)>([\s\S]*?)<\/h1>/, (m, a, inner) => { done = true; return screenHead(inner, key, { crumb }); });
+  return done ? out : screenHead('', key, { crumb }) + out;
+}
+function flowHead(n, total, label, back) {
+  return `<div class="flowhead"><a class="flow-x" href="${back}" aria-label="Ablauf abbrechen">✕</a><div class="grow"><div class="progress2" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}" aria-label="Schritt ${n} von ${total}"><span style="width:${(n / total * 100).toFixed(1)}%"></span></div><p class="cap">Schritt ${n} von ${total} · ${esc(label)}</p></div></div>`;
+}
+const sparks = () => Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return `<span style="--x:${Math.round(Math.cos(a) * 110)}px;--y:${Math.round(Math.sin(a) * 70 - 20)}px;animation-delay:${i * 40}ms">✦</span>`; }).join('');
+const doneBurst = (title, text) => `<div class="done-burst"><div class="sparks" aria-hidden="true">${sparks()}</div>${orb('gruen')}<h2>${title}</h2>${text ? `<p class="muted">${text}</p>` : ''}</div>`;
+const firstSentence = (t, n = 170) => { const s = String(t || '').trim(); const m = s.match(/^.+?[.!?](\s|$)/); const x = m ? m[0].trim() : s; return x.length > n ? x.slice(0, n - 1).replace(/\s+\S*$/, '') + ' …' : x; };
+const upper = s => String(s || '').trim().toUpperCase();
+const route = () => R.parseRoute(location.hash || '#heute');
+const hashPath = () => { const r = route(); const l = r.legacy || {}; return { view: l.view || r.area, themeId: l.themeId, ideaId: l.ideaId }; };
+const currentView = () => route().area;
+const ui = () => (state.ui || (state.ui = { theseChecked: {}, monatDone: null, kaufEntwurf: null }));
+
 
 
 // ---------- Plan-Hilfen ----------
@@ -96,108 +123,244 @@ function steuerAmpel() {
 // ---------- Rendering ----------
 function render() {
   paintVersion();
-  const v = currentView();
-  const navOn = (id) => v === id || (id === 'lage' && v === 'genius') || (id === 'analyse' && v === 'analyse');
-  const nav = VIEWS.map(x => `<a href="#${x.id}" class="${navOn(x.id) ? 'active' : ''}" ${navOn(x.id) ? 'aria-current="page"' : ''}><span class="ni">${NAV_ICONS[x.id] || x.icon}</span><span class="nl">${x.label}</span><span class="ns">${x.short}</span></a>`).join('');
-  $('#nav').innerHTML = nav;
-  $('#settingsLink').classList.toggle('active', v === 'einstellungen');
+  const to = R.legacyRedirect(location.hash);
+  if (to && to !== location.hash) history.replaceState(null, '', location.pathname + location.search + to);
+  const r = route();
+  const badge = heuteBadge();
+  $('#nav').innerHTML = R.AREAS.map(a => {
+    const on = r.nav === a.id;
+    return `<a href="#${a.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}><span class="ni">${AREA_ICONS[a.id]}${a.id === 'heute' && badge ? `<b class="nav-dot ${badge}" aria-label="offener Punkt"></b>` : ''}</span><span class="nl">${a.label}</span><span class="ns">${a.label}</span></a>`;
+  }).join('');
+  $('#settingsLink').classList.toggle('active', r.area === 'einstellungen');
   $('#demoBanner').hidden = !state.demo;
-  const fn = { start: vStart, aufbau: vAufbau, portfolio: vPortfolio, rebalancing: vRebal, themen: vThemen, entdecken: vEntdecken, lage: vLage, genius: vGenius, analyse: () => AU.page(analyseCtx()), einstellungen: vSettings }[v] || vStart;
-  $('#main').innerHTML = fn();
-  if (v === 'analyse') AU.bind(analyseCtx());
-  if (v === 'entdecken') EntUI.bind($('#main'));
-  const path = hashPath();
-  let title = (VIEWS.find(x => x.id === v)?.label || 'Einstellungen');
-  if (v === 'genius') title = 'Fundament-Genius';
-  if (v === 'analyse') {
-    const sub = AU.SUBS.find(s => s.id === AU.subOf(path));
-    title = (sub && sub.label && sub.id) ? (sub.label + ' · Analyse') : 'Analyse';
-  }
-  if (v === 'themen' && path.themeId) {
-    const th = Ideas.findTheme(ideasData, path.themeId);
-    const idea = path.ideaId && Ideas.findIdea(th, path.ideaId);
-    title = (idea ? (idea.kurzname || idea.name) : (th ? th.name.split(' (')[0] : title)) + ' · Themen';
-  }
-  if (v === 'entdecken') {
-    const th = entdeckenData && Ent.findTheme(entdeckenData, path.themeId);
-    const st = th && path.ideaId && Ent.findStock(th, path.ideaId);
-    if (st) title = (st.name || st.yahooSymbol) + ' · Entdecken';
-    else if (th) title = th.name.split(' (')[0] + ' · Entdecken';
-    else title = 'Entdecken';
-  }
-  document.title = title + ' · Anlage-App';
+  let html, title;
+  try { [html, title] = screen(r); }
+  catch (e) { console.error(e); html = `<h1>Diese Ansicht klemmt</h1><section class="card"><p>${esc(e.message || e)}</p><a class="btn primary" href="#heute">Zu Heute</a></section>`; title = 'Fehler'; }
   const mainEl = $('#main');
+  mainEl.innerHTML = R.rewriteLinks(html);
+  const fon = fachOn(r.key);
+  document.body.classList.toggle('fach-on', fon);
+  if (fon) mainEl.querySelectorAll('details.fach, details.more').forEach(d => { d.open = true; });
+  if (r.legacy?.view === 'analyse') AU.bind(analyseCtx());
+  if (r.legacy?.view === 'entdecken') EntUI.bind(mainEl);
+  if (r.area === 'kauf') bindKauf();
+  document.title = (title || 'Anlage-App') + ' · Anlage-App';
   if (render.enter) { mainEl.classList.remove('enter'); void mainEl.offsetWidth; mainEl.classList.add('enter'); render.enter = false; }
   else mainEl.classList.remove('enter');
   D.applyTheme();
   D.animateHero();
+}
+function screen(r) {
+  switch (r.area) {
+    case 'heute': return r.sub === 'these' ? vThese(r.rest[0]) : [vHeute(), 'Heute'];
+    case 'depot': return vDepot(r);
+    case 'ideen': return vIdeen(r);
+    case 'verstehen': return vVerstehen(r);
+    case 'kauf': return vKauf(r);
+    case 'monat': return vMonat(r);
+    case 'mix': return vMix(r);
+    case 'einstellungen': return [screenHead('Einstellungen', 'einstellungen', { noFach: true }) + stripHead(vSettings()), 'Einstellungen'];
+    default: return [vHeute(), 'Heute'];
+  }
 }
 
 function head(level, sentence, sub = '') {
   return `<section class="lead card">${ampel(level, true)}<div><p class="lead-s">${sentence}</p>${sub ? `<p class="muted">${sub}</p>` : ''}</div></section>`;
 }
 
-// ---------- Start ----------
-function vStart() {
-  const st = status(); const pi = planInfo();
-  const aA = C.ampelAufteilung(st, pi?.active), aL = C.ampelLimiten(st), aR = st.risk.level;
+// ---------- Heute ----------
+function heuteCtx() { return { state, status: status(), plan: planInfo(), thesenStatus, today: today() }; }
+function heuteActions() { try { return H.nextActions(heuteCtx()); } catch (e) { console.warn(e); return []; } }
+function heuteBadge() { const a = heuteActions()[0]; return a ? (a.level === 'todo' ? 'todo' : a.level) : ''; }
+function kurseStamp() { return kurseData?.stand ? `Kurse vom ${fmtDate(kurseData.stand)}` : ''; }
+function vHeute() {
+  const ctx = heuteCtx(); const st = ctx.status; const pi = ctx.plan;
+  const acts = H.nextActions(ctx);
+  const lv = H.overall(ctx, acts);
   const ziel = state.settings.vermoegenZiel || 500000;
-  let h = '<h1>Bin ich auf Kurs?</h1>';
-  h += D.heroCard(st.total, ziel, pi?.active ? `Aufbau ${C.fmtPct(pi.planned ? pi.done / pi.planned * 100 : 0, 0)}` : '');
-  if (isEmpty() && !state.plan) {
-    h += head('grau', 'Noch ist nichts investiert. Der erste Schritt ist ein Aufbauplan: Er verteilt dein Kapital in Tranchen auf die vier Bausteine.', 'Dein Depot startet bei null. Alle Daten bleiben nur in diesem Browser.');
-    h += `<div class="card cta"><h2>So startest du</h2><ol class="steps"><li><b>Aufbauplan erstellen:</b> vorhandenes Kapital, monatliche Einzahlung und Staffelung eingeben.</li><li><b>Tranche bei Saxo kaufen</b> und in der Checkliste abhaken. Die Positionen werden automatisch erfasst.</li><li><b>Kurse nachtragen</b>, dann zeigen die Ampeln, ob du auf Kurs bist.</li></ol>
-      <div class="btns"><a class="btn primary" href="#aufbau">Aufbauplan erstellen</a><a class="btn" href="#portfolio">Bestehende Positionen erfassen</a><button class="btn ghost" data-action="demo-load">Beispieldaten laden</button></div></div>`;
-    h += GU.geniusTeaser(!!state.geniusComplete);
-    h += D.ideasTeaser(ideasData);
-    h += EntUI.teaser(entdeckenData);
-    return h;
+  const datum = new Date().toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
+  const statement = !(st.total > 0)
+    ? (state.plan ? 'Der Aufbauplan steht. Jetzt die erste Tranche kaufen.' : 'Willkommen. Der erste Schritt ist der Aufbauplan.')
+    : lv === 'gruen' ? 'Du bist auf Kurs.' : lv === 'gelb' ? (pi?.active ? 'Der Aufbau läuft.' : 'Weitgehend auf Kurs.') : 'Nicht ganz auf Kurs.';
+  const pct = ziel > 0 ? Math.min(100, st.total / ziel * 100) : 0;
+  let h = screenHead('Heute', 'heute', { lead: esc(datum) });
+  h += `<section class="card hero2"><div class="row">${orb(lv)}<div class="grow"><p class="label">Dein Stand</p><p class="hero-statement">${statement}</p></div></div>
+    <p class="hero-amt tabular" data-count="${Math.round(st.total)}">${fmtCHF(st.total)}</p>
+    <p class="hero-sub">Gesamtvermögen${kurseStamp() ? ' · ' + kurseStamp() : ''}</p>
+    <div class="goalbar" role="img" aria-label="${fmtPct(pct, 0)} vom Ziel ${fmtCHF(ziel)}"><span style="width:${pct.toFixed(1)}%"></span></div><p class="hero-sub">${fmtPct(pct, 0)} von deinem Ziel ${fmtCHF(ziel)}</p></section>`;
+  if (acts.length) {
+    const m = acts[0];
+    const btn = m.action ? `<button type="button" class="btn primary big" data-action="${m.action}">${esc(m.cta)}</button>` : `<a class="btn primary big" href="${m.href}">${esc(m.cta)}</a>`;
+    h += `<section class="card next" data-next="${esc(m.id)}"><p class="label">Als Nächstes</p>${m.level !== 'todo' ? `<div class="mb">${pill(m.level)}</div>` : ''}<h2 class="next-t">${esc(m.titel)}</h2><p class="muted">${esc(m.warum)}</p>${btn}${m.id === 'start' ? '<a class="btn ghost" href="#depot/positionen">Ich habe schon Positionen</a>' : ''}</section>`;
+    const rest = acts.slice(1);
+    if (rest.length) h += `<section class="card flat danach"><p class="label">Danach</p><ul class="list">${rest.map(a => `<li><a href="${a.href || '#heute'}" ${a.action ? `data-action="${a.action}"` : ''}><span class="lvdot ${a.level}" aria-label="${esc((LV[a.level] || LV.todo)[1])}">${(LV[a.level] || LV.todo)[0]}</span><span class="grow"><b>${esc(a.titel)}</b><span class="cap">${esc(a.warum)}</span></span><span class="chev" aria-hidden="true">›</span></a></li>`).join('')}</ul></section>`;
+  } else {
+    h += `<section class="card">${doneBurst('Alles erledigt.', 'Heute ist nichts offen. Schön, wenn Geld einfach arbeitet.')}<a class="btn" href="#ideen">Ideen ansehen</a></section>`;
   }
-  const worst = ['rot', 'gelb', 'gruen'].find(l => [aA, aL, aR].includes(l)) || 'grau';
-  let sentence;
-  if (pi?.active) sentence = `Der Aufbau läuft: ${fmtCHF(pi.done)} von ${fmtCHF(pi.planned)} sind investiert. ${pi.next ? `Nächster Schritt: Tranche ${pi.next.nr} am ${fmtDate(pi.next.datum)}.` : ''}`;
-  else if (worst === 'gruen') sentence = 'Ja, du bist auf Kurs. Alle Bausteine liegen in ihrer Bandbreite und keine Limite ist verletzt.';
-  else if (worst === 'gelb') sentence = 'Weitgehend auf Kurs, es gibt aber Punkte, die du im Auge behalten solltest.';
-  else sentence = 'Nicht ganz auf Kurs: Mindestens ein Baustein oder eine Limite braucht eine Korrektur.';
-  h += head(pi?.active ? 'gelb' : worst, sentence, st.total > 0 ? `Gesamtvermögen in der App: <b>${fmtCHF(st.total)}</b>` : '');
-
-  // To-dos
-  const todos = [];
-  if (pi?.active && pi.next) {
-    const t = pi.next;
-    todos.push(`<li class="todo main"><div><b>Tranche ${t.nr} von ${state.plan.tranches.length} ${pi.overdue ? '<span class="tag rot">fällig</span>' : `am ${fmtDate(t.datum)}`}</b><br>${fmtCHF(t.items.filter(i => !i.done).reduce((s, i) => s + i.chf, 0))} bei Saxo kaufen, aufgeteilt auf ${t.items.filter(i => !i.done).length} ETF.</div><a class="btn primary" href="#aufbau">Zur Checkliste</a></li>`);
-  } else if (!state.plan && st.total > 0 && st.pct.liq > state.settings.targets.liq.max + 10) {
-    todos.push(`<li class="todo main"><div><b>Viel Liquidität (${fmtPct(st.pct.liq)})</b><br>Ein Aufbauplan investiert sie gestaffelt.</div><a class="btn primary" href="#aufbau">Aufbauplan erstellen</a></li>`);
+  if (st.total > 0) {
+    const reb = A.nextRebalanceDate(state.lastRebalance, 6, today());
+    h += `<p class="cap center">Nächstes Rebalancing: ${fmtDate(reb.due)}${reb.overdue ? ' (fällig)' : ''}.</p>`;
   }
-  const dd = C.drawdown(state.settings.crash.high, state.settings.crash.current);
-  if (state.settings.crash.enabled && dd != null && dd <= state.settings.crash.threshold && pi?.active) todos.push(`<li class="todo"><div><b>Markteinbruch: Weltaktien ${fmtPct(dd)} vom Höchststand.</b><br>Regel: künftige Tranchen können vorgezogen werden.</div><a class="btn" href="#aufbau">Ansehen</a></li>`);
-  if (!pi?.active) for (const b of C.BAUSTEINE) if (st.total > 0 && !st.inBand[b]) todos.push(`<li class="todo"><div><b>${LABEL[b]} ausserhalb der Bandbreite</b> (${fmtPct(st.pct[b])}, Band ${state.settings.targets[b].min}–${state.settings.targets[b].max} %).</div><a class="btn" href="#rebalancing">Vorschlag</a></li>`);
-  for (const l of st.limits.filter(l => l.level === 'rot')) todos.push(`<li class="todo"><div><b>Limite verletzt: ${esc(l.name)}</b> ${fmtPct(l.ist)} (max. ${l.max} %). ${l.excessCHF > 0 ? `Kürzen um ca. ${fmtCHF(l.excessCHF)}.` : ''}</div><a class="btn" href="#rebalancing">Kürzen</a></li>`);
-  if (st.missing.length) todos.push(`<li class="todo"><div><b>${st.missing.length} Position(en) ohne Kurs oder Wechselkurs</b>, sie fehlen in der Rechnung.</div><a class="btn" href="#portfolio">Nachtragen</a></li>`);
-  const fxNeeded = [...new Set(state.positions.map(p => (p.waehrung || 'CHF').toUpperCase()).filter(c => c !== 'CHF'))];
-  if (fxNeeded.length && (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 7)) todos.push(`<li class="todo"><div><b>Wechselkurse aktualisieren</b> (${fxNeeded.join(', ')}).</div><button class="btn" data-action="fx-refresh">Jetzt holen</button></li>`);
-  const rebalDue = A.nextRebalanceDate(state.lastRebalance, 6, today());
-  if (rebalDue.overdue) todos.push(`<li class="todo"><div><b>Rebalancing fällig</b> (Termin ${fmtDate(rebalDue.due)}).</div><a class="btn" href="#rebalancing">Vorschlag</a></li>`);
-  for (const al of (typeof lookCatalog !== 'undefined' ? AU.alertsOf(analyseCtx()) : []).filter(a => a.typ === 'these' || a.typ === 'taktik' || a.typ === 'review').slice(0, 3)) {
-    todos.push(`<li class="todo"><div><b>${esc(al.titel)}</b><br>${esc(al.text)}</div><a class="btn" href="${esc(al.href)}">Ansehen</a></li>`);
-  }
-  if (st.total > 0) todos.push(`<li class="todo"><div><b>Analyse</b><br>Zielpfad, Durchblick, Stress-Tests und die Steuer-Ampel.</div><a class="btn" href="#analyse">Öffnen</a></li>`);
-  h += `<section class="card"><h2>Was soll ich jetzt tun?</h2>${todos.length ? `<ul class="todos">${todos.join('')}</ul>` : '<p class="muted">Nichts Dringendes. Nächster Termin: ordentliches Rebalancing (zweimal pro Jahr).</p>'}</section>`;
-
-  // Ampeln
-  const chTxt = st.chShare == null ? '' : ` Schweiz-Anteil an Aktien ${fmtPct(st.chShare)}.`;
-  const cards = [
-    ['Aufteilung', aA, pi?.active ? 'Während des Aufbaus ist die Abweichung vom Ziel gewollt.' : aA === 'gruen' ? 'Alle vier Bausteine liegen in ihrer Bandbreite.' : aA === 'grau' ? 'Noch keine Werte.' : 'Mindestens ein Baustein liegt ausserhalb seiner Bandbreite.', '#portfolio'],
-    ['Limiten', aL, aL === 'gruen' ? 'Keine Position und kein Thema über dem Maximalgewicht.' + chTxt : aL === 'grau' ? 'Noch keine Werte.' : aL === 'gelb' ? 'Etwas nähert sich einer Limite (über 90 %) oder der Schweiz-Anteil ist tief.' + chTxt : 'Mindestens eine Limite ist überschritten.' + chTxt, '#rebalancing'],
-    ['Risiko', aR, st.risk.loss == null ? 'Noch keine Werte.' : `Fallen Aktien um ${-state.settings.limits.stressEquity} %, verliert das Portfolio rund ${fmtPct(-st.risk.loss, 0)} (tragbar: ${-st.risk.tol} %). Historische Szenarien in der Analyse.`, '#analyse/risiko'],
-    ['Steuern', steuerAmpel().level, steuerAmpel().kurz, '#analyse/kosten'],
-  ];
-  h += `<section class="grid4">${cards.map(([t, l, s, href]) => `<a class="card ampelcard" href="${href}">${ampel(l)}<div><h3>${t}</h3><p>${s}</p></div></a>`).join('')}</section>`;
-  h += GU.geniusTeaser(!!state.geniusComplete);
-  h += D.ideasTeaser(ideasData);
-  h += EntUI.teaser(entdeckenData);
-  h += fach(fachTable(st) + `<h4>Risiko-Faustrechnung</h4><p class="mono">Verlust = (Basisplan + Eigene Ideen) × ${state.settings.limits.stressEquity} % + Gold × ${state.settings.limits.stressGold} %<br>= (${fmtCHF(st.by.basis + st.by.ideen)}) × ${state.settings.limits.stressEquity} % + ${fmtCHF(st.by.gold)} × ${state.settings.limits.stressGold} % = ${fmtCHF(st.risk.lossCHF || 0)} = ${fmtPct(st.risk.loss)}</p><p class="muted">Ampel: grün bis ${state.settings.limits.lossTolerance} %, gelb bis ${state.settings.limits.lossTolerance - 5} %, sonst rot. Faustregel. Historische Analogien und Modell-VaR liegen unter <a href="#analyse/risiko">Analyse → Risiko</a>. Liquidität gilt hier als verlustfrei.</p>`);
+  h += fach(`<p>Auf «Heute» steht nur, was du jetzt tun kannst: rote Limiten, Hinweise zu Titeln, die du hältst, fällige Tranchen, Reviews und der Monatsabschluss. Gelbe Hinweise zu Titeln, die du nicht hältst, siehst du unter Ideen. Erledigtes verschwindet.</p>${st.total > 0 ? fachTable(st) + '<h4>Limiten</h4>' + limitsTable(st) : ''}`);
   return h;
+}
+function vThese(key) {
+  const k = upper(key);
+  const t = (thesenStatus?.ideas || []).find(x => H.thesisKey(x) === k);
+  const head0 = screenHead('These prüfen', 'heute/these', { crumb: ['#heute', 'Heute'] });
+  if (!t) return [head0 + `<section class="card"><p>${thesenStatus ? 'Für diesen Titel gibt es keinen Thesen-Eintrag.' : 'Die Thesen-Datei lädt noch …'}</p><a class="btn" href="#heute">Zurück</a></section>`, 'These prüfen'];
+  const held = H.heldTheses(status().positions, thesenStatus).find(x => H.thesisKey(x) === k);
+  const m = String(t.kurz || '').match(/(-?\d+(?:[.,]\d+)?)\s*%\s*unter dem 52-Wochen-Hoch/);
+  const big = m ? `−${Math.round(Math.abs(parseFloat(m[1].replace(',', '.'))))} %` : pill(t.level);
+  let h = screenHead(esc(t.name), 'heute/these', { crumb: ['#heute', 'Heute'] });
+  h += `<section class="card one"><p class="label">These prüfen</p><div class="big">${big}</div>${m ? `<p class="cap">unter dem Hoch der letzten 12 Monate · Yahoo, ${fmtDate(t.stand)}</p>` : ''}
+    <p class="statement">${esc(H.plainThesis(t))}</p>
+    <div class="note"><b>Dein Ausstiegskriterium:</b> ${esc(t.exitCriterion || '–')}</div>
+    <div class="stack"><button type="button" class="btn primary big" data-action="these-ok" data-key="${esc(k)}">Geprüft: Die These bleibt</button><button type="button" class="btn ghost" data-action="jl-new" data-typ="verkauf" data-titel="${esc(t.name)}">Ausstieg erfassen</button></div></section>`;
+  h += fach(`<p>${esc(t.grund || '')}</p><p class="muted small">Quelle: ${esc(t.quelle || '–')}, Stand ${fmtDate(t.stand)}. Prüfung: ${esc(t.pruefung || '–')}${t.manual ? ' (Teile des Kriteriums nur von Hand prüfbar)' : ''}.</p>${held ? `<p class="muted small">Im Depot: ${esc(held.position.titel)}, ${fmtNum(held.position.stueck)} Stück.</p>` : '<p class="muted small">Dieser Titel liegt nicht in deinem Depot.</p>'}`);
+  return [h, t.name + ' · These'];
+}
+
+// ---------- Mein Depot ----------
+const BLOCK_ICON = { basis: '🌍', ideen: '💡', liq: '💧', gold: '🪙' };
+function meter(b, st, planActive) {
+  const T = state.settings.targets[b]; const p = st.pct[b] || 0; const ok = st.inBand[b];
+  const lv = st.total > 0 ? (ok ? 'gruen' : planActive ? 'grau' : 'gelb') : 'grau';
+  const max = Math.max(60, T.max + 5);
+  return `<div class="meter"><div class="mhead"><span>${BLOCK_ICON[b]} <b>${LABEL[b]}</b></span><span class="num">${fmtPct(p, 0)} ${pill(lv, ok ? 'im Band' : planActive ? 'im Aufbau' : 'ausserhalb')}</span></div>
+    <div class="mbar" role="img" aria-label="${LABEL[b]} ${fmtPct(p, 0)}, Ziel ${T.target} Prozent"><span class="band" style="left:${T.min / max * 100}%;width:${(T.max - T.min) / max * 100}%"></span><span class="fill ${lv}" style="width:${Math.min(100, p / max * 100)}%"></span><span class="tick" style="left:${T.target / max * 100}%"></span></div>
+    <p class="cap">Ziel ${T.target} % · ${term('band', 'Zielband')} ${T.min}–${T.max} % · ${fmtCHF(st.by[b])}</p></div>`;
+}
+function vDepot(r) {
+  const sub = r.sub;
+  const top = screenHead('Mein Depot', r.key) + segTabs('depot', R.DEPOT, sub, 'Mein Depot');
+  if (sub === 'ausgleich') return [top + stripHead(vRebal()), 'Ausgleich · Mein Depot'];
+  if (sub === 'aufbau') return [top + stripHead(vAufbau()), 'Aufbau · Mein Depot'];
+  if (sub === 'positionen') return [top + stripHead(vPortfolio()), 'Positionen · Mein Depot'];
+  const st = status(); const pi = planInfo();
+  let h = top;
+  if (!(st.total > 0)) {
+    h += `<section class="card one"><p class="label">Gesamtvermögen</p><div class="big">${fmtCHF(0)}</div><p class="statement">${state.plan ? 'Der Aufbauplan steht. Hake gekaufte Tranchen ab, dann erscheinen hier deine Bausteine.' : 'Noch kein Depot erfasst. Der Aufbauplan verteilt dein Kapital in Tranchen auf die vier Bausteine.'}</p>
+      <div class="stack"><a class="btn primary big" href="#depot/aufbau">${state.plan ? 'Zur Checkliste' : 'Aufbauplan starten'}</a><a class="btn ghost" href="#depot/positionen">Bestehende Positionen erfassen</a></div></section>`;
+    return [h, 'Mein Depot'];
+  }
+  const off = C.BAUSTEINE.filter(b => !st.inBand[b]);
+  const rot = st.limits.filter(l => l.level === 'rot');
+  const statement = pi?.active ? `Der Aufbau läuft: ${fmtCHF(pi.done)} von ${fmtCHF(pi.planned)} sind investiert.`
+    : rot.length ? `${rot.map(l => l.name).join(', ')} über der Limite.`
+    : off.length ? `${off.map(b => LABEL[b]).join(', ')} ${off.length > 1 ? 'liegen' : 'liegt'} ausserhalb des Bands.`
+    : 'Alle vier Bausteine liegen in ihrem Zielband. Du musst nichts verschieben.';
+  const monatOffen = ui().monatDone !== today().slice(0, 7);
+  const cta = pi?.active ? ['#depot/aufbau', 'Zur Checkliste'] : (rot.length || off.length) ? ['#depot/ausgleich', 'Ausgleich ansehen'] : monatOffen ? ['#monat/1', 'Monat abschliessen'] : ['#depot/positionen', 'Positionen ansehen'];
+  h += `<section class="card one"><p class="label">Gesamtvermögen</p><div class="big hero-amt" data-count="${Math.round(st.total)}">${fmtCHF(st.total)}</div><p class="statement">${statement}</p>
+    ${C.BAUSTEINE.map(b => meter(b, st, pi?.active)).join('')}
+    <a class="btn primary big" href="${cta[0]}">${cta[1]}</a></section>`;
+  h += `<section class="card flat"><ul class="list">
+    <li><a href="#depot/positionen"><span class="grow"><b>${state.positions.length} Position${state.positions.length === 1 ? '' : 'en'}</b><span class="cap">Liquidität ${fmtCHF(state.liquiditaet || 0)}${kurseStamp() ? ' · ' + kurseStamp() : ''}</span></span><span class="chev">›</span></a></li>
+    <li><a href="#monat/1"><span class="grow"><b>Monat abschliessen</b><span class="cap">${monatOffen ? 'Diesen Monat noch offen' : 'Für diesen Monat erledigt'}</span></span><span class="chev">›</span></a></li>
+  </ul></section>`;
+  h += fach(fachTable(st) + '<h4>Limiten</h4>' + limitsTable(st));
+  return [h, 'Mein Depot'];
+}
+
+// ---------- Ideen ----------
+function vIdeen(r) {
+  const wn = (state.watchlist || []).length;
+  const defs = R.IDEEN.map(d => d.slug === 'merkliste' ? { ...d, label: `Merkliste${wn ? ` (${wn})` : ''}` } : d);
+  const cur = r.sub === 'entdecken' ? 'entdecken' : r.sub === 'merkliste' ? 'merkliste' : '';
+  const tabs = segTabs('ideen', defs, cur, 'Ideen');
+  if (r.sub === 'entdecken') {
+    const html = vEntdecken();
+    const p = hashPath();
+    if (p.themeId) return [retitle(html, r.key, p.ideaId ? ['#ideen/entdecken/' + encodeURIComponent(p.themeId), 'Thema'] : ['#ideen/entdecken', 'Entdecken']), 'Entdecken · Ideen'];
+    return [screenHead('Ideen', r.key) + tabs + stripHead(html), 'Entdecken · Ideen'];
+  }
+  if (r.sub === 'merkliste') return [screenHead('Ideen', r.key) + tabs + vMerkliste(), 'Merkliste · Ideen'];
+  const p = hashPath();
+  const html = vThemen();
+  if (!p.themeId) return [screenHead('Ideen', r.key) + tabs + stripHead(html), 'Ideen'];
+  let out = retitle(html, r.key, p.ideaId ? ['#ideen/' + encodeURIComponent(p.themeId), 'Thema'] : ['#ideen', 'Ideen']);
+  if (p.ideaId) {
+    const th = Ideas.findTheme(ideasData, p.themeId); const idea = Ideas.findIdea(th, p.ideaId);
+    if (idea) {
+      const def = defenceForTicker(idea.ticker, idea.name);
+      out += `<section class="card buybar">${def ? `<p class="defence-mini"><b>${esc(Ent.DEFENCE_RULE)}</b> ${esc(def)}</p>` : ''}<div class="stack"><button type="button" class="btn ${def ? 'ghost' : 'primary big'}" data-action="kauf-start" data-src="idee" data-key="${esc(th.id + '/' + idea.id)}">${def ? 'Trotzdem prüfen (Rüstungsnähe)' : 'Kauf erfassen'}</button><button type="button" class="btn ghost" data-action="jl-new" data-typ="nein">Ablehnen (Scoreboard)</button></div></section>`;
+    }
+  }
+  return [out, 'Ideen'];
+}
+function defenceForTicker(ticker, name) {
+  if (!entdeckenData) return null;
+  for (const th of entdeckenData.themes || []) {
+    const st = Ent.findStock(th, ticker) || (name ? Ent.allStocks(th).find(s => (s.name || '').toLowerCase() === String(name).toLowerCase()) : null);
+    if (st && Ent.isDefenceExposure(st)) return Ent.defenceNote(st);
+  }
+  return null;
+}
+function vMerkliste() {
+  const list = state.watchlist || [];
+  if (!list.length) return `<section class="card one"><p class="statement">Noch nichts gemerkt.</p><p class="muted">Tippe bei einer Idee auf den Stern ☆, dann erscheint sie hier.</p><a class="btn primary" href="#ideen">Themen ansehen</a></section>`;
+  const rows = list.map(key => {
+    const parts = String(key).split('/');
+    if (parts[0] === 'entdecken') {
+      const th = entdeckenData && Ent.findTheme(entdeckenData, parts[1]); const st = th && Ent.findStock(th, parts[2]);
+      return { key, name: st?.name || parts[2], sub: th ? th.name.split(' (')[0] + ' · Entdecken' : 'Entdecken', href: '#ideen/entdecken/' + encodeURIComponent(parts[1]) + '/' + encodeURIComponent(parts[2]) };
+    }
+    const th = Ideas.findTheme(ideasData, parts[0]); const idea = Ideas.findIdea(th, parts[1]);
+    return { key, name: idea ? (idea.kurzname || idea.name) : key, sub: th ? th.name.split(' (')[0] : '', href: '#ideen/' + encodeURIComponent(parts[0]) + (parts[1] ? '/' + encodeURIComponent(parts[1]) : '') };
+  });
+  return `<section class="card flat"><ul class="list">${rows.map(x => `<li class="with-star"><a href="${x.href}"><span class="grow"><b>${esc(x.name)}</b><span class="cap">${esc(x.sub)}</span></span><span class="chev">›</span></a><button type="button" class="star on" data-action="star" data-key="${esc(x.key)}" aria-label="Von der Merkliste nehmen">★</button></li>`).join('')}</ul></section>`;
+}
+
+// ---------- Verstehen ----------
+const V_ICON = { lage: '☁️', risiko: '🛡️', ziel: '🎯', durchblick: '🔍', rueckblick: '🪞', journal: '📓', steuern: '🧾', brief: '✉️' };
+const V_SUB = { lage: 'Was die Märkte gerade bewegt', risiko: 'Was in einem schlechten Jahr weg sein könnte', ziel: () => `Dein Ziel: ${fmtCHF(state.settings.vermoegenZiel || 500000)}`, durchblick: 'Regionen und grösste Firmen in deinen ETF', rueckblick: 'Wie ist es gelaufen, was hat ein Nein gekostet?', journal: 'Deine Entscheide, Reviews und der Verhaltens-Spiegel', steuern: 'Kosten und Steuer-Ampel nach Kreisschreiben 36', brief: 'Drei Dinge für diesen Monat, drucken oder als PDF' };
+function vVerstehen(r) {
+  if (r.sub === 'karte' || r.parts[1] === 'karte') return vKarte();
+  if (!r.sub) {
+    const ctx = analyseCtx();
+    const num = slug => {
+      const p = ['risiko', 'ziel', 'durchblick', 'rueckblick', 'steuern'].includes(slug) ? AU.plain(ctx, slug) : null;
+      if (slug === 'risiko') return p ? fmtCHF(p.value) : '';
+      if (slug === 'ziel') return p ? `${p.value} von 10` : '';
+      if (slug === 'durchblick') return p ? `${AU.REGION_LABEL[p.region] || p.region} ${p.value} %` : '';
+      if (slug === 'rueckblick') return p ? (p.value >= 0 ? '+' : '−') + fmtCHF(Math.abs(p.value)).replace('CHF ', 'CHF ') : '';
+      if (slug === 'journal') return String((state.journal?.entries || []).length);
+      if (slug === 'steuern') return p ? pill(p.level, (LV[p.level] || LV.grau)[0] === '✓' ? 'ok' : (LV[p.level] || LV.grau)[1]) : '';
+      return '';
+    };
+    const sub = slug => slug === 'lage' && lageData?.leitSatz ? firstSentence(lageData.leitSatz, 90) : (typeof V_SUB[slug] === 'function' ? V_SUB[slug]() : V_SUB[slug]);
+    let h = screenHead('Verstehen', 'verstehen', { lead: 'Warum sagt dir die App etwas? Hier steht es in Klartext.' });
+    h += `<div class="big-tiles">${R.VERSTEHEN.map(v => `<a class="big-tile" href="#verstehen/${v.slug}"><span class="ico" aria-hidden="true">${V_ICON[v.slug]}</span><span class="grow"><b>${esc(v.label)}</b><span class="cap">${esc(sub(v.slug) || '')}</span></span><span class="n">${num(v.slug)}</span></a>`).join('')}</div>`;
+    h += `<section class="card flat"><ul class="list"><li><a href="#mix"><span class="grow"><b>Mix neu rechnen</b><span class="cap">Fundament-Genius: Fragen, Vorschlag, übernehmen</span></span><span class="chev">›</span></a></li><li><a href="#verstehen/karte"><span class="grow"><b>Wo ist mein altes Feature?</b><span class="cap">Karte alt → neu</span></span><span class="chev">›</span></a></li></ul></section>`;
+    return [h, 'Verstehen'];
+  }
+  const v = R.VERSTEHEN.find(x => x.slug === r.sub);
+  const crumb = ['#verstehen', 'Verstehen'];
+  if (r.sub === 'lage') {
+    const h = screenHead('Lage', r.key, { crumb }) + `<section class="card one"><p class="label">Lagebild${lageData?.stand ? ' · Stand ' + esc(lageData.stand) : ''}</p><p class="statement">${esc(lageData?.leitSatz || 'Das Lagebild lädt …')}</p><a class="btn primary big" href="#mix">Mix neu rechnen</a></section>` + stripHead(vLage());
+    return [h, 'Lage · Verstehen'];
+  }
+  const ctx = analyseCtx();
+  const body = AU.page(ctx, { embedded: true });
+  let hero = '';
+  const p = AU.plain(ctx, r.sub);
+  if (r.sub === 'risiko' && p) hero = `<section class="card one"><p class="label">In einem schlechten Jahr</p><div class="big">${fmtCHF(p.value)}</div><p class="statement">${esc(p.satz)}</p>${pill(p.level, p.level === 'rot' ? `Mehr als deine Toleranz von ${fmtPct(-p.tol, 0)}` : 'Innerhalb deiner Toleranz')}<p class="cap">${esc(p.sub)} Fachbegriff: ${term('cvar', 'CVaR 95 %')}<span class="fach-only inline"> = ${fmtPct(p.cvarPct)} · ${term('var', 'VaR 95 %')} = ${fmtPct(p.varPct)} · Volatilität ${fmtPct(p.vol * 100)}</span></p></section>`;
+  if (r.sub === 'ziel' && p) hero = `<section class="card one"><p class="label">${term('mc', 'Szenario-Rechnung')}</p><div class="big">${p.value} von 10</div><p class="statement">${esc(p.satz)}</p>${pill(p.level, p.level === 'gruen' ? 'Gut möglich' : p.level === 'gelb' ? 'Knapp' : 'Unwahrscheinlich')}<p class="cap">${esc(p.sub)}<span class="fach-only inline"> Wahrscheinlichkeit ${fmtPct(p.p * 100, 0)}.</span></p></section>`;
+  if (r.sub === 'durchblick' && p) hero = `<section class="card one"><p class="label">${term('lookthrough', 'Durchblick')}</p><div class="big">${p.value} %</div><p class="statement">${esc(p.satz)}</p>${p.list.map(x => `<div class="meter"><div class="mhead"><span>${esc(x.label)}</span><span class="num">${fmtPct(x.pct, 0)}</span></div><div class="mbar"><span class="fill gruen" style="width:${Math.min(100, x.pct)}%"></span></div></div>`).join('')}<p class="cap">${esc(p.sub)}</p></section>`;
+  if (r.sub === 'rueckblick' && p) hero = `<section class="card one"><p class="label">Wert gegen Einstand</p><div class="big">${p.value >= 0 ? '+' : '−'}${fmtCHF(Math.abs(p.value))}</div><p class="statement">${esc(p.satz)}</p><p class="cap">${esc(p.sub)} Fachbegriff: ${term('xirr', 'XIRR')}<span class="fach-only inline"> · einfache Rendite ${fmtPct(p.pct)}</span></p></section>`;
+  if (r.sub === 'steuern' && p) hero = `<section class="card one"><p class="label">Steuer-Ampel</p><div class="mb">${pill(p.level, p.level === 'gruen' ? 'Kriterien erfüllt' : p.level === 'grau' ? 'Angaben fehlen' : 'Ein Kriterium wackelt')}</div><p class="statement">${esc(p.satz)}</p><p class="cap">${esc(p.sub)} ${term('ks36', 'KS 36')}</p></section>`;
+  if (r.sub === 'journal') {
+    const n = (state.journal?.entries || []).length;
+    hero = `<section class="card one"><p class="label">Journal</p><div class="big">${n}</div><p class="statement">${n ? `${n} festgehaltene Entscheid${n === 1 ? '' : 'e'}. Fällige Reviews erscheinen auf «Heute».` : 'Noch keine Entscheide festgehalten.'}</p><button type="button" class="btn primary big" data-action="kauf-start" data-src="frei">Kauf erfassen</button></section>`;
+  }
+  const wrapped = ['risiko', 'ziel', 'durchblick', 'rueckblick'].includes(r.sub) && hero ? fach(body, 'Details: Rechenweg, Szenarien, Tabellen') : body;
+  return [screenHead(esc(v?.label || 'Verstehen'), r.key, { crumb }) + hero + wrapped, (v?.label || 'Verstehen') + ' · Verstehen'];
+}
+function vKarte() {
+  let h = screenHead('Wo ist was?', 'verstehen/karte', { crumb: ['#verstehen', 'Verstehen'], lead: 'Vier Bereiche statt neun. Kein Feature ist verloren gegangen.' });
+  h += `<section class="card flat"><ul class="list">${SITEMAP.map(row => `<li><a href="${row.href}"><span class="grow"><b>${esc(row.alt)}</b><span class="cap">→ ${esc(row.neu)}. ${esc(row.wie)}</span></span><span class="chev">›</span></a></li>`).join('')}</ul></section>`;
+  return [h, 'Karte · Verstehen'];
 }
 
 function fachTable(st) {
@@ -225,7 +388,7 @@ function vThemen() {
   } else {
     html = Ideas.themesOverview(data, watched);
   }
-  return html.replace(/<\/h1>/, `</h1>${EntUI.subnav('themen')}`);
+  return html;
 }
 function vEntdecken() {
   return EntUI.page({ entdecken: entdeckenData, path: hashPath(), watched: watchedSet(), state });
@@ -297,7 +460,193 @@ function adoptGeniusMix() {
   }
   persist();
   toast('Basisplan übernommen. Nächster Schritt: Aufbauplan oder Käufe bei Saxo.');
-  location.hash = '#aufbau';
+  location.hash = '#depot/aufbau';
+}
+
+// ---------- Ablauf «Kauf erfassen» (4 Schritte) ----------
+function ideaForDraft(d) {
+  if (!d) return null;
+  if (d.src === 'ent' && entdeckenData) { const { theme, stock } = EntUI.lookup(entdeckenData, d.themeId, d.symbol); return stock ? Ent.asIdea(stock, theme) : null; }
+  if (d.src === 'idee') return AU.findIdeaFromKey(ideasData, d.ideaKey);
+  return null;
+}
+function startKauf(src, key, theme, symbol, navigate = true) {
+  const d = { src, amount: null, expectation: '', preMortem: '', ack: false, date: today(), titel: '', isin: '', ticker: '', kategorie: '', defence: null, ideaKey: null, themeId: null, symbol: null };
+  if (src === 'ent' && entdeckenData) {
+    const { theme: th, stock } = EntUI.lookup(entdeckenData, theme, symbol);
+    if (stock) {
+      const idea = Ent.asIdea(stock, th);
+      Object.assign(d, { themeId: theme, symbol, titel: idea.name, isin: idea.isin || '', ticker: idea.yahooTicker || idea.ticker || '', kategorie: idea.category || '', defence: Ent.isDefenceExposure(stock) ? Ent.defenceNote(stock) : null, ideaKey: Ent.stockKey(theme, stock), thema: th.name });
+    }
+  } else if (src === 'idee') {
+    const idea = AU.findIdeaFromKey(ideasData, key);
+    const th = Ideas.findTheme(ideasData, String(key).split('/')[0]);
+    if (idea) Object.assign(d, { ideaKey: key, titel: idea.kurzname || idea.name, isin: idea.isin || '', ticker: idea.ticker || '', yahooTicker: idea.yahooTicker || '', kategorie: idea.category || idea.kategorie || '', defence: defenceForTicker(idea.ticker, idea.name), thema: th?.name || '' });
+  }
+  ui().kaufEntwurf = d; save(state);
+  if (!navigate) return d;
+  if (location.hash === '#kauf/1') render(); else location.hash = '#kauf/1';
+  return d;
+}
+function kaufLimit(d) {
+  const L = state.settings.limits;
+  const wette = /wette/i.test(d.kategorie || '');
+  return { max: wette ? L.wetteMax : L.kernMax, label: wette ? 'Wette' : 'Kernposition' };
+}
+function vKauf(r) {
+  const step = r.step || '1';
+  let d = ui().kaufEntwurf;
+  if (!d && step !== 'fertig') d = startKauf('frei', null, null, null, false);
+  const idea = ideaForDraft(d);
+  if (step === '1') {
+    let h = flowHead(1, 4, 'Was willst du kaufen?', '#ideen');
+    if (d.titel && d.src !== 'frei') {
+      h += `<section class="card one"><p class="label">Du willst kaufen</p><h1 class="flow-t">${esc(d.titel)}</h1><p class="cap">${d.kategorie ? pill(/wette/i.test(d.kategorie) ? 'gelb' : 'gruen', d.kategorie) + ' ' : ''}${esc([d.ticker, (d.thema || '').split(' (')[0]].filter(Boolean).join(' · '))}</p>${idea?.reasoning || idea?.thesis ? `<p class="statement">${esc(firstSentence(idea.reasoning || idea.thesis, 220))}</p>` : ''}
+        <button type="button" class="btn primary big" data-action="kauf-go" data-to="2">Weiter: Gegenargumente</button><button type="button" class="btn ghost" data-action="kauf-frei">Anderen Titel wählen</button></section>`;
+    } else {
+      const opts = (ideasData?.themen || []).flatMap(th => (th.ideas || []).map(i => `<option value="${esc(th.id + '/' + i.id)}">${esc((i.kurzname || i.name) + (i.ticker ? ' (' + i.ticker + ')' : ''))}</option>`)).join('');
+      h += `<section class="card one"><p class="label">Titel wählen</p><form id="kaufPick" class="form">
+        <label>Aus den Ideen<select name="ideaKey"><option value="">— eigener Titel —</option>${opts}</select></label>
+        <label>Oder eigener Titel<input name="titel" value="${esc(d.titel || '')}" placeholder="Name"></label>
+        <label>ISIN oder Ticker<input name="isin" value="${esc(d.isin || d.ticker || '')}" placeholder="z. B. CH0012005267"></label>
+        <label>Art<select name="kategorie"><option value="Kernposition" ${/wette/i.test(d.kategorie) ? '' : 'selected'}>Kernposition</option><option value="Wette" ${/wette/i.test(d.kategorie) ? 'selected' : ''}>Wette</option></select></label>
+        <button class="btn primary big" type="submit">Weiter: Gegenargumente</button></form></section>`;
+    }
+    return [h, 'Kauf erfassen'];
+  }
+  if (step === '2') {
+    const lt = A.lookThroughPortfolio(status().positions, state.fx, lookCatalog);
+    const allArgs = A.advocatusArgs(idea || { name: d.titel, ticker: d.ticker }, lt);
+    const norm = x => String(x || '').trim().replace(/[.\s]+$/, '');
+    const dupe = a => d.defence && (norm(a.text) === norm(Ent.DEFENCE_RULE) || norm(a.text) === norm(d.defence));
+    const args = allArgs.filter(a => !dupe(a)).length ? allArgs.filter(a => !dupe(a)) : allArgs;
+    const inEtf = A.alreadyInEtfs(d.titel || d.ticker, lt)[0];
+    let h = flowHead(2, 4, 'Gegenargumente', '#kauf/1');
+    if (d.defence) h += `<section class="card defence-banner" role="note"><p><b>${esc(Ent.DEFENCE_RULE)}</b> ${esc(d.defence)}</p><label class="check big-check"><input type="checkbox" data-action="kauf-ack" ${d.ack ? 'checked' : ''}> Ich habe den Hinweis gelesen und prüfe den Titel bewusst trotzdem.</label></section>`;
+    h += `<section class="card one"><p class="label">${term('advocatus', 'Der Anwalt des Teufels')}</p><p class="statement">${args.length >= 3 ? 'Drei Gründe' : args.length === 2 ? 'Zwei Gründe' : 'Ein Grund'}, warum das schiefgehen kann${d.defence ? ' (der Rüstungs-Hinweis steht oben)' : ''}.</p><ol class="adv">${args.map((a, i) => `<li><span class="advn">${i + 1}</span><span><b>${esc({ gegenthese: 'Gegenthese.', bewertung: 'Bewertung.', verschuldung: 'Verschuldung.', momentum: 'Momentum.', konzentration: 'Konzentration.', prozess: 'Frage an dich.' }[a.typ] || '')}</b> ${esc(a.text)}${a.quelle ? `<span class="cap">${esc(a.quelle)}${a.stand ? ' · ' + esc(a.stand) : ''}</span>` : ''}</span></li>`).join('')}</ol>
+      <div class="note"><b>${term('lookthrough', 'Durchblick')}:</b> ${inEtf && inEtf.pct > 0 ? `${esc(inEtf.name)} steckt über deine ETF bereits zu rund ${fmtPct(inEtf.pct)} im Depot. Ein Einzeltitel erhöht die Konzentration.` : `${esc(d.titel || 'Dieser Titel')} steckt nach den Daten nicht in deinen ETF${lt.stand ? ` (Index-Näherung, Stand ${esc(lt.stand)})` : ''}.`}</div>
+      <button type="button" class="btn primary big" data-action="kauf-go" data-to="3" ${d.defence && !d.ack ? 'disabled' : ''}>Gelesen, weiter: Betrag</button></section>`;
+    return [h, 'Kauf erfassen · Gegenargumente'];
+  }
+  if (step === '3') {
+    const st = status(); const lim = kaufLimit(d);
+    const amt = d.amount ?? Math.round(Math.max(1000, Math.min(lim.max / 100 * (st.total || 0) * 0.5, 5000)) / 500) * 500;
+    const pct = st.total > 0 ? amt / (st.total) * 100 : null;
+    const lv = pct == null ? 'grau' : pct > lim.max ? 'rot' : pct > lim.max * 0.9 ? 'gelb' : 'gruen';
+    let h = flowHead(3, 4, 'Wie viel?', '#kauf/2');
+    h += `<section class="card one"><p class="label">Betrag in CHF</p><div class="stepper"><button type="button" class="btn" data-action="kauf-amt" data-d="-500" aria-label="500 weniger">−</button><input id="kaufAmt" inputmode="decimal" value="${Math.round(amt)}" aria-label="Betrag in CHF"><button type="button" class="btn" data-action="kauf-amt" data-d="500" aria-label="500 mehr">+</button></div>
+      <p class="statement" id="kaufPct">${pct == null ? 'Ohne erfasstes Depot lässt sich der Anteil nicht berechnen.' : `${fmtPct(pct, 1)} deines Vermögens.`}</p><div id="kaufLv">${pill(lv, lv === 'gruen' ? 'Im Rahmen' : lv === 'gelb' ? 'Knapp unter der Limite' : lv === 'rot' ? 'Über der Limite' : 'Keine Daten')}</div>
+      <p class="cap">Limite für eine ${lim.label}: ${lim.max} % je Titel (deine Einstellung).</p>
+      <button type="button" class="btn primary big" data-action="kauf-go" data-to="4">Weiter: Pre-Mortem</button></section>`;
+    if (d.amount == null) d.amount = amt;
+    return [h, 'Kauf erfassen · Betrag'];
+  }
+  if (step === '4') {
+    let h = flowHead(4, 4, 'Pre-Mortem', '#kauf/3');
+    h += `<section class="card one"><form id="kaufForm" class="form"><p class="label">${term('premortem', 'Pre-Mortem')}</p>
+      <label class="wide">Stell dir vor, es ist zwei Jahre später und die Idee ist gescheitert. Warum?<textarea name="preMortem" id="pm" rows="4" required placeholder="Gescheitert, weil …">${esc(d.preMortem || '')}</textarea></label>
+      <label class="wide">Was muss in zwei Jahren wahr sein, damit es eine gute Entscheidung war?<textarea name="expectation" rows="3" placeholder="Die These trägt, wenn …">${esc(d.expectation || '')}</textarea></label>
+      <label>Datum<input type="date" name="date" value="${esc(d.date || today())}"></label>
+      <button class="btn primary big" type="submit" id="saveKauf">Im Journal festhalten</button><p class="cap">Ohne Pre-Mortem lässt sich der Kauf nicht festhalten.</p></form></section>`;
+    return [h, 'Kauf erfassen · Pre-Mortem'];
+  }
+  // fertig
+  const last = (state.journal?.entries || []).slice().reverse().find(e => e.typ === 'kauf');
+  let h = flowHead(4, 4, 'Fertig', '#heute');
+  h += `<section class="card">${doneBurst('Festgehalten.', 'Jetzt bei Saxo von Hand kaufen.')}
+    <ol class="steps"><li>Saxo öffnen und «${esc(last?.titel || 'den Titel')}» suchen${last?.ticker ? ` (Ticker ${esc(last.ticker)})` : ''}.</li><li>Etwa ${fmtCHF(last?.betrag || 0)} kaufen.</li><li>Danach die Position erfassen. Das Review nach 6 und 12 Monaten erscheint auf «Heute».</li></ol>
+    <div class="stack"><button type="button" class="btn primary big" data-action="kauf-pos">Position erfassen</button><a class="btn ghost" href="#heute">Zurück zu Heute</a></div></section>`;
+  return [h, 'Kauf festgehalten'];
+}
+function bindKauf() {
+  const amt = document.getElementById('kaufAmt');
+  if (amt) amt.addEventListener('input', () => { const d = ui().kaufEntwurf; if (!d) return; d.amount = parseNum(amt.value) || 0; save(state); paintKaufAmt(); });
+  document.querySelectorAll('#kaufForm textarea').forEach(t => t.addEventListener('input', () => { const d = ui().kaufEntwurf; if (d) { d[t.name] = t.value; save(state); } }));
+}
+function paintKaufAmt() {
+  const d = ui().kaufEntwurf; const st = status(); const lim = kaufLimit(d);
+  const pct = st.total > 0 ? (d.amount || 0) / st.total * 100 : null;
+  const lv = pct == null ? 'grau' : pct > lim.max ? 'rot' : pct > lim.max * 0.9 ? 'gelb' : 'gruen';
+  const a = document.getElementById('kaufPct'); if (a) a.textContent = pct == null ? 'Ohne erfasstes Depot lässt sich der Anteil nicht berechnen.' : `${fmtPct(pct, 1)} deines Vermögens.`;
+  const b = document.getElementById('kaufLv'); if (b) b.innerHTML = pill(lv, lv === 'gruen' ? 'Im Rahmen' : lv === 'gelb' ? 'Knapp unter der Limite' : lv === 'rot' ? 'Über der Limite' : 'Keine Daten');
+}
+function saveKauf(form) {
+  const d = ui().kaufEntwurf; if (!d) return;
+  const fd = new FormData(form);
+  const pm = String(fd.get('preMortem') || '').trim();
+  if (!pm) return toast('Das Pre-Mortem ist Pflicht: Warum wäre die Idee in zwei Jahren gescheitert?');
+  const entry = { id: uid(), typ: 'kauf', date: fd.get('date') || today(), titel: d.titel || 'Kauf', isin: d.isin || '', ticker: d.ticker || '', expectation: String(fd.get('expectation') || '').trim(), preMortem: pm, until: null, kaufdatum: null, ideaId: d.ideaKey || null, betrag: d.amount || null, kategorie: d.kategorie || '', review6: null, review12: null, closed: false, quelle: 'Ablauf Kauf erfassen' };
+  const linked = ideaFromKey(entry.ideaId);
+  if (linked?.yahooTicker) entry.yahooTicker = linked.yahooTicker;
+  if (d.defence) entry.ruestungBestaetigt = !!d.ack;
+  (state.journal || (state.journal = { entries: [] })).entries.push(entry);
+  ui().kaufEntwurf = { ...d, savedId: entry.id };
+  save(state);
+  location.hash = '#kauf/fertig';
+}
+
+// ---------- Ablauf «Monat abschliessen» (3 Schritte) ----------
+let monat = { betrag: null };
+function monatlichDefault() { return state.monatlichEinzahlung || state.plan?.input?.monatlich || 0; }
+function vMonat(r) {
+  const n = Number(r.step) || 1;
+  const ym = today().slice(0, 7);
+  const mName = new Date().toLocaleDateString('de-CH', { month: 'long' });
+  if (n === 1) {
+    const already = (state.deposits || []).find(x => String(x.date || '').slice(0, 7) === ym);
+    let h = flowHead(1, 3, 'Einzahlung', '#depot');
+    h += `<section class="card one"><p class="label">${esc(mName)}: neues Geld</p><form id="monatForm" class="form"><label>Einzahlung auf das Saxo-Konto (CHF)<input name="betrag" inputmode="decimal" value="${esc(monat.betrag ?? (already ? '' : monatlichDefault() || ''))}" placeholder="0"></label>
+      <p class="cap">Wird zur Liquidität addiert und als Einzahlung für die Rendite-Rechnung festgehalten.${already ? ` Diesen Monat schon erfasst: ${fmtCHF(already.amount)}.` : ''}</p>
+      <button class="btn primary big" type="submit">Weiter: Verteilen</button><button type="button" class="btn ghost" data-action="monat-skip">Keine Einzahlung diesen Monat</button></form></section>`;
+    return [h, 'Monat abschliessen'];
+  }
+  if (n === 2) {
+    const pi = planInfo();
+    let h = flowHead(2, 3, 'Verteilen', '#monat/1');
+    if (pi?.active && pi.next) {
+      const t = pi.next;
+      h += `<section class="card one"><p class="label">Tranche ${t.nr} von ${state.plan.tranches.length}${pi.overdue ? ' · fällig' : ` · ${fmtDate(t.datum)}`}</p><p class="statement">${fmtCHF(t.items.filter(i => !i.done).reduce((s, i) => s + i.chf, 0))} bei Saxo kaufen und hier abhaken.</p><ul class="checklist">${t.items.map(i => itemRow(t, i)).join('')}</ul><button type="button" class="btn primary big" data-action="monat-go" data-to="3">Weiter</button></section>`;
+    } else {
+      rb.mode = 'einzahlung'; if (monat.betrag != null) rb.betrag = String(monat.betrag);
+      const { all } = computeRebal();
+      const buys = all.filter(o => o.chf > 0);
+      h += `<section class="card one"><p class="label">${term('rebal', 'Neues Geld verteilen')}</p>${buys.length ? `<p class="statement">So fliesst das neue Geld in die kleinsten Bausteine:</p><ul class="list orders">${buys.map(o => `<li><div class="item"><span class="grow"><b>${esc(o.titel || o.name || LABEL[o.baustein])}</b><span class="cap">${esc(LABEL[o.baustein] || '')}${o.grund ? ' · ' + esc(o.grund) : ''}</span></span><b class="val">${fmtCHF(o.chf)}</b></div></li>`).join('')}</ul>` : `<p class="statement">${monat.betrag > 0 ? 'Nichts zu kaufen: alles liegt im Band.' : 'Ohne Einzahlung gibt es diesen Monat nichts zu verteilen.'}</p>`}
+        <p class="cap">Gehandelt wird von Hand bei Saxo. Kurse: ${esc(kurseStamp() || 'manuell')}.</p><button type="button" class="btn primary big" data-action="monat-go" data-to="3">Weiter</button><a class="btn ghost" href="#depot/ausgleich">Ausführlich im Ausgleich</a></section>`;
+    }
+    return [h, 'Monat abschliessen · Verteilen'];
+  }
+  let h = flowHead(3, 3, 'Fertig', '#heute');
+  h += `<section class="card">${doneBurst(`${esc(mName.charAt(0).toUpperCase() + mName.slice(1))} abgeschlossen.`, 'Der Punkt ist von «Heute» verschwunden.')}<a class="btn primary big" href="#heute">Zurück zu Heute</a></section>`;
+  return [h, 'Monat abgeschlossen'];
+}
+
+// ---------- Ablauf «Mix neu rechnen» (Fundament-Genius, 3 Schritte) ----------
+function vMix(r) {
+  if (r.step === 'fragen') {
+    const html = vGenius();
+    return [flowHead(1, 3, `Fragen ${hashPath().ideaId || 1} von ${G.QUESTIONS.length}`, '#mix/1') + stripHead(html), 'Mix neu rechnen · Fragen'];
+  }
+  const n = Number(r.step) || 1;
+  if (n === 1) {
+    const tilts = lageData?.tilts || [];
+    let h = flowHead(1, 3, 'Lage', '#verstehen');
+    h += `<section class="card one"><p class="label">Was hat sich geändert?</p><p class="statement">${esc(lageData?.leitSatz || 'Das Lagebild lädt …')}</p>${lageData?.stand ? `<p class="cap">Lagebild vom ${esc(lageData.stand)}</p>` : ''}
+      ${tilts.length ? `<ul class="list">${tilts.map(t => `<li><div class="item"><b class="val ${t.pp > 0 ? 'pos' : t.pp < 0 ? 'neg' : ''}">${t.pp > 0 ? '+' : ''}${fmtNum(t.pp, 1)}</b><span class="grow"><b>${esc({ usa: 'USA', europaRest: 'Europa', japan: 'Japan', em: 'Schwellenländer', schweiz: 'Schweiz' }[t.block] || t.block)}</b><span class="cap">${esc(firstSentence(t.grund, 140))}</span></span></div></li>`).join('')}</ul><p class="cap">Prozentpunkte gegenüber dem neutralen Mix.</p>` : ''}
+      <a class="btn primary big" href="${state.geniusComplete ? '#mix/2' : '#mix/fragen/1'}">${state.geniusComplete ? 'Weiter: Vorschlag' : 'Weiter: Fragen beantworten'}</a>${state.geniusComplete ? '<a class="btn ghost" href="#mix/fragen/1">Meine Angaben ändern</a>' : ''}</section>`;
+    return [h, 'Mix neu rechnen'];
+  }
+  if (n === 2) {
+    if (!state.geniusComplete) { location.replace('#mix/fragen/1'); return ['', 'Mix neu rechnen']; }
+    const html = stripHead(vGenius()).replace(/<button type="button" class="btn primary" data-action="genius-adopt">[^<]*<\/button>/, '<a class="btn primary" href="#mix/3">Weiter: Übernehmen</a>');
+    return [flowHead(2, 3, 'Vorschlag', '#mix/1') + html + `<div class="sticky-cta"><a class="btn primary big" href="#mix/3">Weiter: Übernehmen</a></div>`, 'Mix neu rechnen · Vorschlag'];
+  }
+  const { mix } = currentMix();
+  let h = flowHead(3, 3, 'Übernehmen', '#mix/2');
+  const lines = (mix.lines || []).slice(0, 10);
+  h += `<section class="card one"><p class="statement">Soll dieser Mix dein Basisplan werden?</p>${lines.length ? `<ul class="list">${lines.map(l => `<li><div class="item"><span class="grow"><b>${esc(l.etf?.name || l.block)}</b><span class="cap">${esc(l.etf?.isin || '')}</span></span><b class="val">${fmtNum(l.weight, 1)} %</b></div></li>`).join('')}</ul><p class="cap">Anteile am Aktien-Basisplan.</p>` : ''}
+    <p class="muted">Offene Tranchen im Aufbauplan werden neu verteilt. Bereits gekaufte Positionen bleiben unverändert.</p>
+    <div class="stack"><button type="button" class="btn primary big" data-action="genius-adopt">Ja, als Basisplan übernehmen</button><a class="btn ghost" href="#verstehen/lage">Nein, so lassen</a></div></section>`;
+  return [h, 'Mix neu rechnen · Übernehmen'];
 }
 
 // ---------- Aufbauplan ----------
@@ -317,7 +666,7 @@ function planForm(p) {
       <label>Rhythmus<select name="rhythmus"><option value="monatlich" ${d.rhythmus === 'monatlich' ? 'selected' : ''}>monatlich</option><option value="quartalsweise" ${d.rhythmus === 'quartalsweise' ? 'selected' : ''}>quartalsweise</option></select></label>
       <label>Erste Tranche am<input type="date" name="start" value="${esc(d.start)}" required></label>
     </div>
-    <label class="check"><input type="checkbox" name="parkIdeen" ${state.settings.parkIdeen ? 'checked' : ''}> «Eigene Ideen» vorerst im Basisplan-ETF parken (empfohlen, bis in Etappe 2 Titel ausgewählt sind). Sonst: Themen-ETF als Platzhalter.</label>
+    <label class="check"><input type="checkbox" name="parkIdeen" ${state.settings.parkIdeen ? 'checked' : ''}> «Eigene Ideen» vorerst im Basisplan-ETF parken (empfohlen, bis eigene Titel ausgewählt sind). Sonst: Themen-ETF als Platzhalter.</label>
     ${p ? '' : `<label class="check"><input type="checkbox" name="asLiq" checked> Kapital als Liquidität in der App erfassen</label>`}
     <div class="btns"><button class="btn primary" type="submit">${p ? 'Offene Tranchen neu berechnen' : 'Plan erstellen'}</button>${p ? '<button class="btn ghost" type="button" data-action="plan-form-close">Abbrechen</button>' : ''}</div>
   </form>`;
@@ -470,7 +819,9 @@ function vPortfolio() {
   h += `<section class="card"><h2>Liquidität</h2><form id="liqForm" class="inline"><label>Cash in CHF${numIn('liq', state.liquiditaet ? Math.round(state.liquiditaet * 100) / 100 : '', 'placeholder="0"')}</label><button class="btn" type="submit">Speichern</button></form><p class="muted small">Kontostand bei Saxo in CHF. Fremdwährungs-Cash bitte umgerechnet eintragen.</p></section>`;
   h += `<section class="card"><div class="sechead"><h2>Positionen (${state.positions.length})</h2><div class="btns"><button class="btn primary" data-action="pos-new">+ Position</button><button class="btn" data-action="csv-open">CSV importieren</button></div></div>`;
   if (!state.positions.length) h += `<p class="muted">Noch keine Positionen. Erfasse sie von Hand, importiere einen Saxo-Export als CSV oder hake im <a href="#aufbau">Aufbauplan</a> gekaufte Tranchen ab.</p>`;
-  else h += `<div class="tablewrap"><table class="pos"><thead><tr><th>Titel</th><th>Baustein</th><th class="r">Stück</th><th class="r">Kurs</th><th class="r">Wert CHF</th><th class="r">Anteil</th><th class="r">G/V</th><th></th></tr></thead><tbody>${st.positions.map(p => `<tr>
+  else {
+    h += `<ul class="poscards">${st.positions.map(p => `<li class="poscard"><div class="grow"><b>${esc(p.titel)}</b><span class="cap"><span class="tag b-${p.baustein}">${LABEL[p.baustein]}</span>${p.typ === 'aktie' && p.kategorie ? ' ' + (p.kategorie === 'kern' ? 'Kernposition' : 'Wette') : ''}${p.thema ? ' · ' + esc(p.thema) : ''}</span></div><div class="pv"><b>${p.wert == null ? pill('gelb', 'Kurs fehlt') : fmtCHF(p.wert)}</b><span class="cap">${fmtPct(p.anteil)}${p.gv != null ? ` · <span class="${p.gv >= 0 ? 'pos-g' : 'neg'}">${p.gv > 0 ? '+' : ''}${fmtCHF(p.gv)}</span>` : ''}</span></div><button class="icon" data-action="pos-edit" data-id="${p.id}" aria-label="${esc(p.titel)} bearbeiten">✎</button></li>`).join('')}</ul>`;
+    h += fach(`<div class="tablewrap"><table class="pos"><thead><tr><th>Titel</th><th>Baustein</th><th class="r">Stück</th><th class="r">Kurs</th><th class="r">Wert CHF</th><th class="r">Anteil</th><th class="r">G/V</th><th></th></tr></thead><tbody>${st.positions.map(p => `<tr>
       <td><b>${esc(p.titel)}</b><br><span class="muted small">${esc([p.isin, p.ticker].filter(Boolean).join(' · '))}${p.schweiz ? ' · 🇨🇭' : ''}${p.typ === 'aktie' && p.kategorie ? ' · ' + (p.kategorie === 'kern' ? 'Kernposition' : 'Wette') : ''}${p.thema ? ' · ' + esc(p.thema) : ''}</span></td>
       <td><span class="tag b-${p.baustein}">${LABEL[p.baustein]}</span></td>
       <td class="r">${fmtNum(p.stueck, p.stueck % 1 ? 3 : 0)}</td>
@@ -478,14 +829,15 @@ function vPortfolio() {
       <td class="r">${p.wert == null ? '<span class="tag gelb">fehlt</span>' : fmtCHF(p.wert)}</td>
       <td class="r">${fmtPct(p.anteil)}</td>
       <td class="r ${p.gv > 0 ? 'pos-g' : p.gv < 0 ? 'neg' : ''}">${p.gv == null ? '–' : (p.gv > 0 ? '+' : '') + fmtCHF(p.gv)}</td>
-      <td class="r nowrap"><button class="icon" data-action="pos-edit" data-id="${p.id}" aria-label="Bearbeiten">✎</button><button class="icon" data-action="pos-del" data-id="${p.id}" aria-label="Löschen">🗑</button></td></tr>`).join('')}</tbody></table></div>`;
+      <td class="r nowrap"><button class="icon" data-action="pos-edit" data-id="${p.id}" aria-label="Bearbeiten">✎</button><button class="icon" data-action="pos-del" data-id="${p.id}" aria-label="Löschen">🗑</button></td></tr>`).join('')}</tbody></table></div>`, 'Tabelle mit Kursen');
+  }
   h += '</section>';
   // Schweiz & Währungen
   const L = state.settings.limits;
-  h += `<section class="grid2"><div class="card"><h2>Schweiz-Anteil an Aktien</h2><p class="big">${st.chShare == null ? '–' : fmtPct(st.chShare)}</p><p class="muted">Ziel ${L.chShare} %, taktisch bis ${L.chMax} %. Gezählt werden Positionen mit «Land Schweiz». Welt-ETF zählen als Ausland (enthalten selbst ca. 2–3 % Schweiz).</p></div>
+  const chBlock = `<section class="grid2"><div class="card"><h2>Schweiz-Anteil an Aktien</h2><p class="big">${st.chShare == null ? '–' : fmtPct(st.chShare)}</p><p class="muted">Ziel ${L.chShare} %, taktisch bis ${L.chMax} %. Gezählt werden Positionen mit «Land Schweiz». Welt-ETF zählen als Ausland (enthalten selbst ca. 2–3 % Schweiz).</p></div>
     <div class="card"><h2>Währungen</h2>${Object.keys(st.ccy).length && st.total > 0 ? `<ul class="plain">${Object.entries(st.ccy).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><b>${k}</b> ${fmtCHF(v)} <span class="muted">(${fmtPct(v / st.total * 100)})</span></li>`).join('')}</ul>` : '<p class="muted">–</p>'}<p class="muted small">Handelswährung der Positionen; ein Welt-ETF in CHF bleibt wirtschaftlich in Fremdwährung investiert.</p></div></section>`;
   h += fxCard();
-  h += fach(fachTable(st) + `<h4>Limiten</h4>${limitsTable(st)}`);
+  h += fach(chBlock + fachTable(st) + `<h4>Limiten</h4>${limitsTable(st)}`, 'Details: Schweiz-Anteil, Währungen, Limiten');
   return h;
 }
 function limitsTable(st) {
@@ -513,7 +865,7 @@ async function fxRefresh(silent) {
 
 // Positionsformular
 function posDialog(p) {
-  const n = !p; p = p || { baustein: 'basis', typ: 'etf', waehrung: 'CHF', schweiz: false, kategorie: '' };
+  const n = !p || !!p._neu; p = p || { baustein: 'basis', typ: 'etf', waehrung: 'CHF', schweiz: false, kategorie: '' };
   const opt = (v, cur, l) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`;
   openDialog(`<form id="posForm" class="form"><h2>${n ? 'Position erfassen' : 'Position bearbeiten'}</h2><input type="hidden" name="id" value="${esc(p.id || '')}">
     <div class="fgrid">
@@ -668,7 +1020,7 @@ function rbText() {
 function vSettings() {
   const S = state.settings, T = S.targets, L = S.limits;
   const sum = C.BAUSTEINE.reduce((s, b) => s + T[b].target, 0);
-  let h = '<h1>Einstellungen</h1>';
+  let h = '<h1>Einstellungen</h1><section class="card flat"><ul class="list"><li><a href="#verstehen/karte"><span class="grow"><b>Wo ist was?</b><span class="cap">Karte: alte Bereiche, neue Orte</span></span><span class="chev">›</span></a></li></ul></section>';
   h += `<form id="setForm" class="card form"><h2>Ziele und Bandbreiten</h2><div class="tablewrap"><table class="edit"><thead><tr><th>Baustein</th><th>Ziel %</th><th>Min %</th><th>Max %</th></tr></thead><tbody>${C.BAUSTEINE.map(b => `<tr><td>${LABEL[b]}</td>${['target', 'min', 'max'].map(k => `<td>${numIn(`t_${b}_${k}`, T[b][k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="${sum === 100 ? 'muted' : 'warn'} small">Summe der Ziele: ${sum} %${sum === 100 ? '' : ' – muss 100 % ergeben'}</p>
     <h2>Leitplanken</h2><div class="fgrid">
@@ -704,7 +1056,8 @@ function vSettings() {
     <p class="muted small">Redirect-URI in der Dropbox-App: die Adresse dieser Seite (GitHub Pages). Ohne App-Key bleibt der Sync inaktiv.</p></section>`;
   h += `<section class="card"><h2>Daten und Sicherung</h2><p class="muted">Alle Daten liegen nur in diesem Browser (localStorage). Für PC und Handy: Sicherung exportieren und auf dem anderen Gerät importieren, oder Dropbox sobald der App-Key steht.</p>
     <div class="btns"><button class="btn" data-action="backup-export">Sicherung exportieren (JSON)</button><label class="btn">Sicherung importieren<input type="file" id="backupFile" accept=".json,application/json" hidden></label></div>
-    <div class="btns"><button class="btn ghost" data-action="demo-load">Beispieldaten laden</button>${state.demo ? '<button class="btn ghost" data-action="demo-clear">Beispieldaten entfernen</button>' : ''}<button class="btn ghost danger" data-action="wipe">Alle Daten löschen</button></div>
+    ${localStorage.getItem(BACKUP_KEY) ? '<div class="btns"><button class="btn ghost" data-action="backup-pre13">Sicherheitskopie vor v13 exportieren</button></div><p class="muted small">Beim ersten Start von v13 wurde eine unveränderte Kopie deiner bisherigen Daten im Browser abgelegt. Gelöscht wurde nichts.</p>' : ''}
+    <div class="btns">${state.demo ? '<button class="btn ghost" data-action="demo-clear">Beispieldaten entfernen</button>' : ''}<button class="btn ghost danger" data-action="wipe">Alle Daten löschen</button></div>
     <p class="muted small">Kurse: aus der öffentlichen Datei <code>data/kurse.json</code> (Updater, mit Quelle und Datum) oder manuell. Manuell festgehaltene Kurse werden nicht überschrieben. Anzeige «Kurse vom …» in der Analyse. Wechselkurse: frankfurter.dev, plus FX aus der Kursdatei wenn vorhanden.</p>
     <p class="muted small">Zuletzt gespeichert: ${state.updated ? new Date(state.updated).toLocaleString('de-CH') : '–'}</p>
     <p class="muted small">App-Version: <b>${esc(versionText())}</b>. Wenn hier eine ältere Nummer steht als auf GitHub Pages, einmal neu laden – es erscheint auch ein Banner, sobald eine neue Version bereitliegt.</p></section>`;
@@ -794,7 +1147,6 @@ document.addEventListener('click', async ev => {
   const a = el.dataset.action;
   if (['tick', 'einz', 'rb-check'].includes(a)) return; // via change
   const map = {
-    'demo-load': () => { if (!isEmpty() && !state.demo && !confirm('Beispieldaten ersetzen deine aktuellen Daten (vorher Sicherung exportieren empfohlen). Fortfahren?')) return; state = demoState(); for (const m of D.collectMilestones(state, C.computeStatus(state), planInfo())) state.milestones[m.id] = today(); persist(); toast('Beispieldaten geladen. Das sind NICHT deine Zahlen.'); fxRefresh(true).catch(() => {}); },
     'demo-clear': () => { if (confirm('Beispieldaten entfernen und leer starten?')) { state = emptyState(); persist(); } },
     'wipe': () => { if (confirm('Wirklich alle Daten in diesem Browser löschen? Tipp: vorher Sicherung exportieren.')) { state = emptyState(); persist(); toast('Alle Daten gelöscht.'); } },
     'fx-refresh': () => fxRefresh(false),
@@ -825,9 +1177,9 @@ document.addEventListener('click', async ev => {
       const idx = G.QUESTIONS.findIndex(q => q.id === qid);
       save(state);
       if (idx >= 0 && idx === G.QUESTIONS.length - 1) {
-        state.geniusComplete = true; vGenius._reveal = true; persist(); location.hash = '#genius/mix';
+        state.geniusComplete = true; vGenius._reveal = true; persist(); location.hash = '#mix/2';
       } else {
-        persist(); location.hash = '#genius/fragen/' + (idx + 2);
+        persist(); location.hash = '#mix/fragen/' + (idx + 2);
       }
     },
     'genius-region': () => {
@@ -849,7 +1201,7 @@ document.addEventListener('click', async ev => {
     'an-csv-cf': () => download(`anlage-cashflows-${today()}.csv`, AU.csvCashflows(analyseCtx()), 'text/csv'),
     'an-csv-lt': () => download(`anlage-lookthrough-${today()}.csv`, AU.csvLookthrough(analyseCtx()), 'text/csv'),
     'ertrag-del': () => { state.steuerErtraege = (state.steuerErtraege || []).filter(x => x.id !== el.dataset.id); persist(); },
-    'jl-new': () => { openDialog(AU.journalDialog(el.dataset.typ || 'kauf', analyseCtx())); bindJournalDialog(); },
+    'jl-new': () => { const typ = el.dataset.typ || 'kauf'; if (typ === 'kauf') return startKauf('frei'); openDialog(AU.journalDialog(typ, analyseCtx(), { titel: el.dataset.titel || '' })); bindJournalDialog(); },
     'jl-review': () => {
       const e = (state.journal.entries || []).find(x => x.id === el.dataset.id);
       if (e) openDialog(AU.reviewDialog(e, el.dataset.which));
@@ -873,7 +1225,18 @@ document.addEventListener('click', async ev => {
       if (i >= 0) list.splice(i, 1); else list.push(key);
       persist(); toast(i >= 0 ? 'Von der Beobachtungsliste genommen.' : 'Auf die Beobachtungsliste gesetzt.');
     },
-    'ent-buy': () => openEntJournal('kauf', el.dataset.theme, el.dataset.symbol),
+    'ent-buy': () => startKauf('ent', null, el.dataset.theme, el.dataset.symbol),
+    'kauf-start': () => startKauf(el.dataset.src || 'frei', el.dataset.key),
+    'kauf-frei': () => { ui().kaufEntwurf = { ...ui().kaufEntwurf, src: 'frei', titel: '', isin: '', ticker: '', ideaKey: null, defence: null, ack: false }; save(state); render(); },
+    'kauf-go': () => { location.hash = '#kauf/' + el.dataset.to; },
+    'kauf-amt': () => { const d = ui().kaufEntwurf; if (!d) return; d.amount = Math.max(0, (d.amount || 0) + Number(el.dataset.d)); save(state); const i = document.getElementById('kaufAmt'); if (i) i.value = Math.round(d.amount); paintKaufAmt(); },
+    'kauf-pos': () => { const d = ui().kaufEntwurf || {}; posDialog({ titel: d.titel || '', isin: /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(d.isin || '') ? d.isin : '', ticker: d.ticker || '', baustein: 'ideen', typ: 'aktie', kategorie: /wette/i.test(d.kategorie || '') ? 'wette' : 'kern', thema: (d.thema || '').split(' (')[0], waehrung: 'CHF', kaufdatum: today(), _neu: true }); },
+    'monat-skip': () => { monat.betrag = 0; location.hash = '#monat/2'; },
+    'monat-go': () => { if (el.dataset.to === '3') { ui().monatDone = today().slice(0, 7); save(state); } location.hash = '#monat/' + el.dataset.to; },
+    'these-ok': () => { ui().theseChecked[el.dataset.key] = today(); persist(); toast('Geprüft. Der Hinweis ist für 30 Tage von «Heute» verschwunden.'); location.hash = '#heute'; },
+    'fach-toggle': () => { const k = el.dataset.key; fachPrefs = R.setFach(localStorage, k, !fachOn(k)); render(); },
+    'term': () => { const x = TERMS[el.dataset.term]; if (x) { openDialog(`<div class="term-sheet"><p class="label">Fachbegriff</p><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p><button type="button" class="btn big" data-action="dlg-close">Verstanden</button></div>`); } },
+    'backup-pre13': () => { const raw = localStorage.getItem(BACKUP_KEY); if (!raw) return toast('Keine Sicherheitskopie vorhanden.'); download('anlage-app-sicherung-vor-v13.json', JSON.stringify({ app: 'anlage-app', version: 1, exportiert: new Date().toISOString(), data: JSON.parse(raw) }, null, 2)); },
     'ent-nein': () => openEntJournal('nein', el.dataset.theme, el.dataset.symbol),
     'entdecken-reset': () => { state.entdecken = null; entdeckenData = bundledEntdecken; persist(); toast('Mitgelieferte Entdecken-Datei aktiv.'); },
   };
@@ -893,6 +1256,7 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const el = ev.target; const a = el.dataset?.action;
   if (a === 'tick') tickItem(el.dataset.t, el.dataset.i, el.checked);
+  else if (a === 'kauf-ack') { const d = ui().kaufEntwurf; if (d) { d.ack = el.checked; save(state); } const nx = document.querySelector('[data-action=kauf-go][data-to="3"]'); if (nx) nx.disabled = !el.checked; }
   else if (a === 'einz') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); if (el.checked !== !!t.einzahlungDone) { state.liquiditaet = (state.liquiditaet || 0) + (el.checked ? t.einzahlung : -t.einzahlung); t.einzahlungDone = el.checked; persist(); } }
   else if (a === 'rb-check') { rb.checks[el.dataset.key] = el.checked; el.closest('li').classList.toggle('done', el.checked); }
   else if (a === 'etf-kurs') { const e = etfByKey(el.dataset.k); e.kurs = parseNum(el.value); e.kursDatum = today(); persist(); }
@@ -963,6 +1327,21 @@ document.addEventListener('change', ev => {
 document.addEventListener('submit', ev => {
   const f = ev.target; ev.preventDefault();
   if (f.id === 'planForm') createPlan(f);
+  else if (f.id === 'kaufForm') saveKauf(f);
+  else if (f.id === 'kaufPick') {
+    const fd = new FormData(f); const key = fd.get('ideaKey');
+    if (key) { startKauf('idee', key); return; }
+    const titel = String(fd.get('titel') || '').trim(); if (!titel) return toast('Bitte einen Titel wählen oder eingeben.');
+    const isin = String(fd.get('isin') || '').trim().toUpperCase();
+    ui().kaufEntwurf = { ...(ui().kaufEntwurf || {}), src: 'manuell', titel, isin, ticker: /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(isin) ? '' : isin, kategorie: fd.get('kategorie') || 'Kernposition', defence: defenceForTicker(isin, titel), ack: false, ideaKey: null };
+    save(state); location.hash = '#kauf/2';
+  }
+  else if (f.id === 'monatForm') {
+    const b = Math.max(0, parseNum(new FormData(f).get('betrag')) || 0);
+    monat.betrag = b;
+    if (b > 0) { state.liquiditaet = (state.liquiditaet || 0) + b; (state.deposits || (state.deposits = [])).push({ date: today(), amount: b, note: 'Monat abschliessen' }); state.monatlichEinzahlung = b; persist(); toast(`Einzahlung ${fmtCHF(b)} festgehalten.`); }
+    location.hash = '#monat/2';
+  }
   else if (f.id === 'posForm') savePos(f);
   else if (f.id === 'csvForm') importCsv(f);
   else if (f.id === 'liqForm') { state.liquiditaet = Math.max(0, parseNum(new FormData(f).get('liq')) || 0); persist(); toast('Liquidität gespeichert.'); }
@@ -1047,12 +1426,12 @@ async function fetchJson(rel) {
 D.applyTheme();
 render.enter = true;
 render();
-D.fetchBundledIdeas().then(d => { bundledIdeas = d; if (!state.ideas) { ideasData = d; if (currentView() === 'start' || currentView() === 'themen') render(); } }).catch(() => {});
+D.fetchBundledIdeas().then(d => { bundledIdeas = d; if (!state.ideas) { ideasData = d; render(); } }).catch(() => {});
 fetchJson('data/entdecken-2026-12.json').then(Ent.normalize).then(d => {
   bundledEntdecken = d;
   if (state.entdecken) { try { entdeckenData = Ent.normalize(state.entdecken); } catch { entdeckenData = d; } }
   else entdeckenData = d;
-  if (['start', 'entdecken', 'themen'].includes(currentView())) render();
+  render();
 }).catch(e => console.warn(e));
 Promise.all([
   fetchJson('data/lagebild-2026-12.json').then(G.normalizeLagebild),
@@ -1073,7 +1452,7 @@ Promise.all([
     const r = Kurse.applyKurseToState(state, kurseData);
     if (r.applied) save(state);
   }
-  if (['start','lage','genius','aufbau','analyse','rebalancing','portfolio'].includes(currentView())) render();
+  render();
 }).catch(e => console.warn(e));
 // Dropbox OAuth-Rückkehr (?code=)
 if (new URLSearchParams(location.search).get('code') && state.dropbox?.appKey) {
@@ -1091,7 +1470,7 @@ function showUpdateBanner() {
   d.id = 'swBanner';
   d.className = 'sw-banner';
   d.setAttribute('role', 'status');
-  d.innerHTML = `<p>Neue Version verfügbar. Bitte neu laden, damit der Fundament-Genius und die Gewichte aktuell sind.</p><button type="button" class="btn primary" id="swReload">Neu laden</button>`;
+  d.innerHTML = `<p>Neue Version verfügbar: v13 ist einfacher, mit vier Bereichen. Bitte neu laden, deine Daten bleiben erhalten.</p><button type="button" class="btn primary" id="swReload">Neu laden</button>`;
   document.body.appendChild(d);
   d.querySelector('#swReload').addEventListener('click', () => location.reload());
 }
@@ -1116,4 +1495,4 @@ function setupUpdates() {
 // Wechselkurse beim Start automatisch holen, wenn älter als 1 Tag
 if (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 1) fxRefresh(true).catch(() => {});
 setupUpdates();
-window.__app = { get state() { return state; }, C, A, AU, Ent, EntUI };
+window.__app = { get state() { return state; }, C, A, AU, Ent, EntUI, R, H, migration: lastMigration };

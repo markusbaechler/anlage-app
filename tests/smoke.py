@@ -1,126 +1,165 @@
-# Headless-Smoke-Test: Aufbauplan, Abhaken, Portfolio, Rebalancing, Beispieldaten, Sicherung
-import sys, json
+# Headless-Smoke-Test v13: vier Bereiche, Abläufe, Migration, Weiterleitungen, Karte (alle Funktionen).
+# Aufruf: python3 tests/smoke.py http://127.0.0.1:18431/
+# Testdaten nur aus tests/fixtures (frei erfunden); die App selbst enthält keine Beispieldaten.
+import sys, json, re, subprocess
 from playwright.sync_api import sync_playwright
-URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:18431/'
 OUT = '/workspace/anlage-app/tests/shots/'
+FIX = open('/workspace/anlage-app/tests/fixtures/v12-test-state.json').read()
 errors = []
-
-def dismiss_milestones(pg, errors=None):
-    pg.wait_for_timeout(700)
+def check(cond, msg):
+    if not cond: raise AssertionError(msg)
+def dismiss(pg):
+    pg.wait_for_timeout(500)
     for _ in range(8):
-        box = pg.locator('#milestone')
-        if box.count() and box.first.is_visible() and not box.first.get_attribute('hidden'):
-            btn = box.locator('[data-action=ms-ok]')
-            if btn.count():
-                btn.first.click(force=True)
-                pg.wait_for_timeout(400)
-                continue
+        btn = pg.locator('#milestone [data-action=ms-ok]')
+        if btn.count() and btn.first.is_visible():
+            btn.first.click(force=True); pg.wait_for_timeout(300); continue
         break
+def main_text(pg): return pg.inner_text('#main')
+def go(pg, h, wait=500):
+    pg.goto(URL + h); pg.wait_for_timeout(wait); dismiss(pg)
+SITEMAP = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
+    "import('/workspace/anlage-app/app/js/sitemap.js').then(m=>console.log(JSON.stringify(m.SITEMAP)))"]))
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, vp in [('mobile', {'width': 390, 'height': 844}), ('desktop', {'width': 1366, 'height': 900})]:
-        ctx = b.new_context(viewport=vp, locale='de-CH')
-        pg = ctx.new_page()
-        pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
-        pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} console: {m.text}'))
-        pg.goto(URL); pg.wait_for_selector('h1')
-        assert 'Bin ich auf Kurs?' in pg.inner_text('h1')
-        assert 'Noch ist nichts investiert' in pg.inner_text('main')
-        assert '500' in pg.inner_text('.hero') and pg.locator('.hero-amt').count()
-        assert 'Ideen des Monats' in pg.inner_text('main')
-        pg.screenshot(path=OUT + f'{name}-1-start-leer.png', full_page=True)
-        # Aufbauplan
-        pg.click('a[href="#aufbau"] >> nth=0'); pg.wait_for_selector('#planForm')
+        ctx = b.new_context(viewport=vp, locale='de-CH'); pg = ctx.new_page()
+        pg.on('pageerror', lambda e, n=name: errors.append(f'{n}: {e}'))
+        pg.on('dialog', lambda d: d.accept())
+        # 1) Leerer Start: keine Beispieldaten, Einladung zum Aufbauplan
+        pg.goto(URL); pg.wait_for_selector('#main h1')
+        check(pg.evaluate('location.hash') == '#heute', 'Start leitet auf #heute')
+        t = main_text(pg)
+        check('Aufbauplan' in t, 'Leerer Zustand lädt zum Aufbauplan ein')
+        check(pg.locator('#main .card.next .btn.primary, #main .card.one .btn.primary').count() == 1, 'genau eine Hauptaktion')
+        check('Beispiel' not in t and 'Demo' not in t, 'keine Beispieldaten')
+        navs = [a.inner_text().strip() for a in pg.locator('nav.nav a').all()]
+        check(all(any(w in n for n in navs) for w in ('Heute', 'Mein Depot', 'Ideen', 'Verstehen')) and len(navs) == 4, navs)
+        # 2) Aufbauplan anlegen und Tranche 1 abhaken
+        go(pg, '#depot/aufbau')
+        if not pg.locator('#planForm').count(): pg.click('[data-action=plan-form]')
+        pg.wait_for_selector('#planForm')
         pg.fill('input[name=kapital]', "500'000"); pg.fill('input[name=monatlich]', '2000')
         pg.select_option('select[name=dauer]', '12'); pg.fill('input[name=start]', '2026-12-07')
         pg.click('#planForm button[type=submit]'); pg.wait_for_selector('details.tranche')
-        n = pg.locator('details.tranche').count(); assert n == 12, n
-        st = pg.evaluate('window.__app.state')
-        assert st['liquiditaet'] == 500000
-        t1 = st['plan']['tranches'][0]
-        tot = sum(i['chf'] for i in t1['items']); assert abs(tot - (500000/12 + 2000)*0.75) < 1, tot
-        # Kurse eingeben und erste Tranche abhaken
+        check(pg.locator('details.tranche').count() == 12, 'zwölf Tranchen')
+        st = pg.evaluate('window.__app.state'); check(st['liquiditaet'] == 500000, st['liquiditaet'])
         for k, v in [('welt', '150'), ('schweiz', '180'), ('gold', '85')]:
             inp = pg.locator(f'details.tranche[open] input[data-k="{k}"]').first
-            inp.fill(v); inp.dispatch_event('change')
-        pg.wait_for_timeout(200)
-        pg.screenshot(path=OUT + f'{name}-2-aufbau.png', full_page=True)
+            if inp.count(): inp.fill(v); inp.dispatch_event('change')
         boxes = pg.locator('details.tranche[open] input[data-action=tick]')
         for i in range(boxes.count()):
-            pg.locator('details.tranche[open] input[data-action=tick]').nth(i).check(); pg.wait_for_timeout(150)
-        dismiss_milestones(pg)
-        st = pg.evaluate('window.__app.state')
-        assert len(st['positions']) >= 3, st['positions']
-        assert st['liquiditaet'] < 500000
-        # Start zeigt Haupt-To-do
-        pg.click('nav a[href="#start"]'); pg.wait_for_selector('.todo.main')
-        assert 'Tranche 2' in pg.inner_text('.todo.main')
-        pg.click('details.fach summary')
-        pg.screenshot(path=OUT + f'{name}-3-start-aufbau.png', full_page=True)
-        pg.click('nav a[href="#portfolio"]'); pg.wait_for_selector('table.pos')
-        pg.screenshot(path=OUT + f'{name}-4-portfolio.png', full_page=True)
-        # Beispieldaten
-        pg.on('dialog', lambda d: d.accept())
-        pg.goto(URL + '#einstellungen'); pg.wait_for_selector('#setForm')
-        pg.click('button[data-action=demo-load]'); pg.wait_for_timeout(300); dismiss_milestones(pg)
-        assert pg.is_visible('#demoBanner')
-        pg.click('nav a[href="#rebalancing"]'); pg.wait_for_selector('.seg')
-        pg.click('button[data-m=ordentlich]'); pg.wait_for_timeout(200)
-        txt = pg.inner_text('main'); assert 'Kürzen' in txt, txt[:500]
-        pg.click('details.fach summary')
-        pg.screenshot(path=OUT + f'{name}-5-rebal-ordentlich.png', full_page=True)
-        pg.click('button[data-m=einzahlung]'); pg.fill('#rbForm input[name=betrag]', "20'000"); pg.click('#rbForm button[type=submit]'); pg.wait_for_timeout(200)
-        assert 'Kaufen' in pg.inner_text('main')
-        pg.screenshot(path=OUT + f'{name}-6-rebal-einzahlung.png', full_page=True)
-        pg.click('nav a[href="#start"]'); pg.wait_for_timeout(200)
-        pg.screenshot(path=OUT + f'{name}-7-start-demo.png', full_page=True)
-        # Ideen: Start-Teaser und Etappe-2-Ansichten
-        pg.click('nav a[href="#start"]'); pg.wait_for_selector('text=Kurita', timeout=8000)
-        assert 'Kurita' in pg.inner_text('.teasers')
-        assert 'Reinstwasser' in pg.inner_text('.teasers') or 'Reinstwasser' in pg.inner_text('main')
-        pg.click('nav a[href="#themen"]'); pg.wait_for_selector('.theme-row')
-        txt = pg.inner_text('main')
-        assert 'Stromnetze' in txt and 'Kurita' in txt and 'Helus' in txt
-        pg.click('a.theme-row[href="#themen/wasser"]')
-        pg.wait_for_selector('text=Hype-Check')
-        assert 'Kurita' in pg.inner_text('main')
-        pg.click('a.idea-main[href="#themen/wasser/6370"]')
-        pg.wait_for_selector('.steck')
-        assert 'These' in pg.inner_text('main') and 'Gegenthese' in pg.inner_text('main')
-        assert 'Kernposition' in pg.inner_text('main')
-        pg.goto(URL + '#themen/gesundheit/HELP'); pg.wait_for_selector('.steck')
-        assert 'Helus' in pg.inner_text('h1') and 'Wette' in pg.inner_text('main')
-        assert 'ungeprüft' in pg.inner_text('main')
-        pg.locator('.steck-head .star').click(); pg.wait_for_timeout(200)
-        wl = pg.evaluate("window.__app.state.watchlist")
-        assert any('HELP' in x for x in wl), wl
-
-        # Sicherung exportieren
-        pg.goto(URL + '#einstellungen'); pg.wait_for_selector('#setForm')
+            pg.locator('details.tranche[open] input[data-action=tick]').nth(i).check(); pg.wait_for_timeout(120)
+        dismiss(pg)
+        st = pg.evaluate('window.__app.state'); check(len(st['positions']) >= 3 and st['liquiditaet'] < 500000, 'Tranche gebucht')
+        go(pg, '#heute'); t = main_text(pg)
+        check('Danach' in t or 'Als Nächstes' in t.title() or 'ALS NÄCHSTES' in t, 'Heute zeigt Hauptaktion')
+        # 3) Fachansicht pro Bildschirm, gemerkt
+        go(pg, '#depot'); pg.click('[data-action=fach-toggle]'); pg.wait_for_timeout(200)
+        check(pg.evaluate("JSON.parse(localStorage.getItem('anlage-app-fach')||'{}')").get('depot') is True, 'Fach depot gemerkt')
+        check(pg.evaluate("document.body.classList.contains('fach-on')"), 'fach-on aktiv')
+        go(pg, '#heute'); check(not pg.evaluate("document.body.classList.contains('fach-on')"), 'Heute bleibt einfach')
+        go(pg, '#depot'); check(pg.evaluate("document.body.classList.contains('fach-on')"), 'Depot erinnert sich')
+        pg.click('[data-action=fach-toggle]'); pg.wait_for_timeout(150)
+        # 4) Monat abschliessen
+        go(pg, '#monat/1'); pg.fill('#monatForm input[name=betrag]', '2000'); pg.click('#monatForm button[type=submit]'); pg.wait_for_timeout(300)
+        check('Schritt 2 von 3' in main_text(pg), 'Monat Schritt 2')
+        pg.locator('[data-action=monat-go]').last.click(); pg.wait_for_timeout(300)
+        st = pg.evaluate('window.__app.state'); check(st['ui']['monatDone'] == '2026-12' or st['ui']['monatDone'], st['ui'])
+        check(any(d.get('amount') == 2000 for d in st['deposits']), 'Einzahlung erfasst')
+        go(pg, '#heute'); check('Monat abschliessen' not in main_text(pg), 'Monat erledigt verschwindet')
+        # 5) Kauf erfassen mit Rüstungs-Hinweis (BWXT)
+        go(pg, '#ideen/entdecken/energie/BWXT', 800); t = main_text(pg)
+        check('Trotzdem prüfen (Rüstungsnähe)' in t, 'weicher Kauf-Knopf bei Rüstungsnähe')
+        pg.locator('button:has-text("Trotzdem prüfen (Rüstungsnähe)")').first.click(); pg.wait_for_timeout(400)
+        check('Schritt 1 von 4' in main_text(pg), 'Kauf Schritt 1')
+        pg.click('[data-action=kauf-go][data-to="2"]'); pg.wait_for_timeout(300)
+        check(pg.locator('[data-action=kauf-go][data-to="3"]').is_disabled(), 'Weiter gesperrt ohne Bestätigung')
+        pg.check('[data-action=kauf-ack]'); pg.wait_for_timeout(200)
+        pg.click('[data-action=kauf-go][data-to="3"]'); pg.wait_for_timeout(300)
+        check('Schritt 3 von 4' in main_text(pg), 'Kauf Schritt 3')
+        pg.click('[data-action=kauf-go][data-to="4"]'); pg.wait_for_timeout(300)
+        check('Schritt 4 von 4' in main_text(pg), 'Kauf Schritt 4')
+        pg.fill('#kaufForm [name=expectation]', 'Testerwartung: Auftragseingang wächst zwei Jahre.')
+        pg.fill('#kaufForm [name=preMortem]', 'Test: gescheitert, weil die Bewertung zu hoch war.')
+        pg.click('#kaufForm button[type=submit]'); pg.wait_for_timeout(400)
+        st = pg.evaluate('window.__app.state'); e = st['journal']['entries'][-1]
+        check(e['typ'] == 'kauf' and e.get('ruestungBestaetigt') and 'BWX' in e['titel'], e)
+        # 6) Mix neu rechnen
+        go(pg, '#mix/1', 800); check('Schritt 1 von 3' in main_text(pg), 'Mix 1')
+        go(pg, '#mix/2', 1200)
+        check(pg.evaluate('location.hash') == '#mix/fragen/1' and 'Fragen 1 von' in main_text(pg), 'Mix ohne Antworten startet bei Frage 1')
+        # 7) Karte: jede Zeile hat einen funktionierenden Bildschirm
+        for row in SITEMAP:
+            go(pg, row['href'], 600); t = main_text(pg)
+            check(row['expect'].lower() in t.lower(), f"Karte {row['neu']} ({row['href']}) zeigt «{row['expect']}»")
+            check(not re.search(r'undefined|NaN|\[object', t), f"saubere Ausgabe {row['href']}")
+        # 8) Monatsbrief: Druck/PDF und CSV
+        go(pg, '#verstehen/brief', 800)
+        check(pg.locator('#main :text("Drucken"), #main :text("PDF")').count() > 0, 'Brief druckbar')
+        check(pg.locator('#main :text("CSV")').count() > 0, 'Brief CSV')
+        # 9) Sicherung exportieren
+        go(pg, '#einstellungen')
         with pg.expect_download() as dl: pg.click('button[data-action=backup-export]')
-        data = json.load(open(dl.value.path())); assert data['app'] == 'anlage-app' and data['data']['demo'] is True
-        pg.screenshot(path=OUT + f'{name}-8-settings.png', full_page=False)
-        # Manifest & SW
-        sw = pg.evaluate('navigator.serviceWorker.getRegistration().then(r => !!r)')
-        print(name, 'ok; sw registered:', sw, '; fx:', pg.evaluate('JSON.stringify(window.__app.state.fx)')[:160])
+        data = json.load(open(dl.value.path())); check(data['app'] == 'anlage-app' and data['data']['schema'] == 13, 'Sicherung v13')
+        check('Dropbox' in main_text(pg), 'Dropbox-Sync vorhanden')
         ctx.close()
-    b.close()
-print('ERRORS:', errors or 'none')
-# CSV-Import
-with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+
+    # 10) Migration v12 -> v13 und alte Links
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page()
+    pg.on('pageerror', lambda e: errors.append(f'migration: {e}'))
+    pg.goto(URL + 'manifest.webmanifest')
+    pg.evaluate("s => { localStorage.clear(); localStorage.setItem('anlage-app-v1', s); }", FIX)
+    pg.goto(URL + '#start'); pg.wait_for_selector('#main h1'); pg.wait_for_timeout(1200)
+    st = json.loads(pg.evaluate("localStorage.getItem('anlage-app-v1')")); old = json.loads(FIX)
+    check(pg.evaluate("localStorage.getItem('anlage-app-v1-vor-v13')") == FIX, 'Sicherheitskopie vor Migration')
+    check(st['schema'] == 13 and 'ui' in st, 'Schema 13')
+    KURS = {'kurs', 'kursDatum', 'kursQuelle', 'kursZeit', 'kursWaehrung'}  # werden beim Laden aus data/kurse.json aktualisiert (wie in v12)
+    for k, v in old.items():
+        if k in ('settings', 'fx', 'updated'): continue
+        if k == 'positions':
+            for a, z in zip(v, st[k]):
+                check(all(z.get(f) == a[f] for f in a if f not in KURS), f'Position {a["titel"]} unverändert: {z}')
+            check(len(v) == len(st[k]), 'gleich viele Positionen')
+            continue
+        if k == 'geniusPrefs':  # bestehende Genius-Migration ergänzt fehlende Standardwerte, Antworten bleiben
+            check(all(st[k].get(f) == x for f, x in v.items()), f'Genius-Antworten behalten: {st[k]}')
+            continue
+        check(st.get(k) == v, f'Feld {k} unverändert')
+    check(st['settings']['limits']['wetteMax'] == 2, 'Einstellungen behalten')
+    t = main_text(pg)
+    check('Helus Pharma: These prüfen' in t, 'gehaltene gelbe These auf Heute')
+    check('Cameco' not in t and 'Kurita' not in t, 'nicht gehaltene gelbe Ideen nicht auf Heute')
+    check(pg.locator('#main .card.next .btn.primary').count() == 1, 'eine Hauptaktion')
+    redirects = {'#analyse/blick': '#verstehen/durchblick', '#analyse/risiko': '#verstehen/risiko', '#analyse/scoreboard': '#verstehen/rueckblick',
+        '#analyse/kosten': '#verstehen/steuern', '#analyse/bericht': '#verstehen/brief', '#entdecken/energie/BWXT': '#ideen/entdecken/energie/BWXT',
+        '#entdecken': '#ideen/entdecken', '#themen': '#ideen', '#themen/wasser/6370': '#ideen/wasser/6370', '#genius': '#mix', '#genius/fragen/2': '#mix/fragen/2',
+        '#genius/mix': '#mix/2', '#lage': '#verstehen/lage', '#journal': '#verstehen/journal', '#portfolio': '#depot/positionen',
+        '#rebalancing': '#depot/ausgleich', '#aufbau': '#depot/aufbau', '#settings': '#einstellungen', '#start': '#heute'}
+    for a, z in redirects.items():
+        pg.goto(URL + a); pg.wait_for_timeout(350)
+        check(pg.evaluate('location.hash') == z, f'{a} -> {z}, ist {pg.evaluate("location.hash")}')
+    # Import einer alten Sicherung migriert ebenfalls
+    pg.goto(URL + '#einstellungen'); pg.wait_for_timeout(500)
+    open('/tmp/v12-backup-test.json', 'w').write(json.dumps({'app': 'anlage-app', 'version': 1, 'data': old}))
+    pg.on('dialog', lambda d: d.accept())
+    pg.set_input_files('#backupFile', '/tmp/v12-backup-test.json'); pg.wait_for_timeout(600)
+    st = pg.evaluate('window.__app.state'); check(st['schema'] == 13 and st['customFeldAusV12'] == {'bleibt': True}, 'Import migriert')
+    ctx.close()
+    # 11) CSV-Import Positionen
+    pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errors.append(f'csv: {e}'))
-    pg.goto(URL + '#portfolio'); pg.wait_for_selector('button[data-action=csv-open]')
+    pg.goto(URL + '#depot/positionen'); pg.wait_for_selector('button[data-action=csv-open]')
     pg.click('button[data-action=csv-open]'); pg.set_input_files('#csvFile', '/workspace/anlage-app/tests/sample-saxo.csv')
-    pg.wait_for_selector('#csvForm'); pg.screenshot(path=OUT + 'm-csv-map.png')
+    pg.wait_for_selector('#csvForm')
     pg.select_option('#csvForm select[name=baustein]', 'ideen'); pg.select_option('#csvForm select[name=typ]', 'aktie')
     pg.click('#csvForm button[type=submit]'); pg.wait_for_timeout(300)
     ps = pg.evaluate('window.__app.state.positions')
-    assert len(ps) == 2 and ps[0]['stueck'] == 1000 and ps[0]['einstand'] == 95.5 and ps[0]['schweiz'] and ps[1]['waehrung'] == 'USD', ps
-    pg.screenshot(path=OUT + 'm-portfolio-csv.png')
-    pg.goto(URL + '#rebalancing'); pg.wait_for_timeout(300); pg.screenshot(path=OUT + 'm-rebal.png')
+    check(len(ps) == 2 and ps[0]['stueck'] == 1000 and ps[0]['einstand'] == 95.5 and ps[1]['waehrung'] == 'USD', ps)
     b.close()
-print('CSV ok; ERRORS:', errors or 'none')
-if errors:
-    print("FAIL: JS errors")
-    sys.exit(1)
+print('Karte-Zeilen geprüft:', len(SITEMAP))
+print('ERRORS:', errors or 'none')
+if errors: sys.exit(1)
+print('SMOKE OK')

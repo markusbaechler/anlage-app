@@ -352,7 +352,7 @@ function fmtCHDate(iso) {
 function crumb(items) {
   return `<nav class="crumb" aria-label="Pfad">${items.map((it, i) => i < items.length - 1 ? `<a href="${it.href}">${esc(it.label)}</a><span aria-hidden="true"> / </span>` : `<span>${esc(it.label)}</span>`).join('')}</nav>`;
 }
-function fachBox(inner, title = 'Fachansicht') {
+function fachBox(inner, title = 'Details') {
   return `<details class="fach"><summary>${esc(title)}<span class="hint">Kennzahlen und Berechnungsweg</span></summary><div class="fach-body">${inner}</div></details>`;
 }
 function ampelDot(l) { return `<span class="ampel ${l} big" role="img" aria-label="Ampel"></span>`; }

@@ -1,8 +1,8 @@
-const CACHE = 'anlage-app-v12';
+const CACHE = 'anlage-app-v13';
 const ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/app.js', './js/calc.js', './js/store.js', './js/etfs.js', './js/csv.js', './js/demo.js', './js/delight.js', './js/ideas.js', './js/genius.js', './js/genius-ui.js', './js/bl.js',
-  './js/version.js', './js/analyse.js', './js/analyse-ui.js', './js/kurse.js', './js/dropbox-sync.js', './js/entdecken.js', './js/entdecken-ui.js',
+  './js/app.js', './js/calc.js', './js/store.js', './js/etfs.js', './js/csv.js', './js/delight.js', './js/ideas.js', './js/genius.js', './js/genius-ui.js', './js/bl.js',
+  './js/version.js', './js/analyse.js', './js/analyse-ui.js', './js/kurse.js', './js/dropbox-sync.js', './js/entdecken.js', './js/entdecken-ui.js', './js/routes.js', './js/heute.js', './js/migrate.js', './js/sitemap.js',
   './data/ideas.json', './data/etf-universum.json', './data/lagebild-2026-12.json', './data/bl-annahmen-2026-12.json', './data/fundament-2026-12.json', './data/etf-lookthrough-2026-12.json', './data/stress-szenarien-2026-12.json', './data/entdecken-2026-12.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png',
   './fonts/is-400.woff2', './fonts/is-500.woff2', './fonts/is-600.woff2', './fonts/is-400-ext.woff2', './fonts/is-600-ext.woff2',

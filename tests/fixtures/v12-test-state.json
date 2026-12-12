@@ -1,0 +1,142 @@
+{
+ "_hinweis": "TESTDATEN fuer automatische Tests, frei erfunden. Nicht in der App verwendet.",
+ "version": 1,
+ "settings": {
+  "vermoegenZiel": 500000,
+  "limits": {
+   "kernMax": 5,
+   "wetteMax": 2
+  }
+ },
+ "liquiditaet": 40000,
+ "fx": {
+  "rates": {
+   "USD": 0.8,
+   "EUR": 0.93,
+   "CAD": 0.58
+  },
+  "date": "2026-12-10",
+  "quelle": "Test"
+ },
+ "positions": [
+  {
+   "id": "t1",
+   "titel": "Test Welt ETF",
+   "isin": "IE00BD4TXV59",
+   "ticker": "WRDUSW",
+   "baustein": "basis",
+   "typ": "etf",
+   "kategorie": "",
+   "thema": "",
+   "schweiz": false,
+   "waehrung": "CHF",
+   "stueck": 1000,
+   "einstand": 140,
+   "kurs": 150,
+   "kursDatum": "2026-12-10",
+   "kaufdatum": "2024-03-15"
+  },
+  {
+   "id": "t2",
+   "titel": "Test SPI ETF",
+   "isin": "CH0237935652",
+   "ticker": "CHSPI",
+   "baustein": "basis",
+   "typ": "etf",
+   "kategorie": "",
+   "thema": "",
+   "schweiz": true,
+   "waehrung": "CHF",
+   "stueck": 200,
+   "einstand": 170,
+   "kurs": 180,
+   "kursDatum": "2026-12-10",
+   "kaufdatum": "2024-06-01"
+  },
+  {
+   "id": "t3",
+   "titel": "Helus Pharma",
+   "isin": "CA4234921076",
+   "ticker": "HELP",
+   "baustein": "ideen",
+   "typ": "aktie",
+   "kategorie": "wette",
+   "thema": "Gesundheit",
+   "schweiz": false,
+   "waehrung": "USD",
+   "stueck": 500,
+   "einstand": 10,
+   "kurs": 6,
+   "kursDatum": "2026-12-10",
+   "kaufdatum": "2025-06-02"
+  },
+  {
+   "id": "t4",
+   "titel": "Test Gold ETF",
+   "isin": "CH0106027193",
+   "ticker": "AUUSI",
+   "baustein": "gold",
+   "typ": "etf",
+   "kategorie": "",
+   "thema": "",
+   "schweiz": false,
+   "waehrung": "CHF",
+   "stueck": 150,
+   "einstand": 80,
+   "kurs": 85,
+   "kursDatum": "2026-12-10",
+   "kaufdatum": "2024-11-10"
+  }
+ ],
+ "plan": null,
+ "demo": false,
+ "rebalChecks": {},
+ "milestones": {
+  "m1": true
+ },
+ "watchlist": [
+  "entdecken/energie/CCJ"
+ ],
+ "geniusPrefs": {
+  "horizont": "lang"
+ },
+ "geniusComplete": true,
+ "lagebild": null,
+ "journal": {
+  "entries": [
+   {
+    "id": "j1",
+    "typ": "kauf",
+    "date": "2025-06-02",
+    "titel": "Helus Pharma",
+    "ticker": "HELP",
+    "expectation": "Test-Erwartung",
+    "preMortem": "Test-Pre-Mortem",
+    "review6": null,
+    "review12": null
+   }
+  ]
+ },
+ "deposits": [
+  {
+   "date": "2026-11-25",
+   "amount": 2000,
+   "note": "Test"
+  }
+ ],
+ "transactions": [],
+ "rejectedIdeas": [],
+ "lastRebalance": "2026-06-30",
+ "ks36": {
+  "jahr": 2026
+ },
+ "steuerErtraege": [],
+ "dropbox": {
+  "appKey": "testkey"
+ },
+ "monatlichEinzahlung": 2000,
+ "customFeldAusV12": {
+  "bleibt": true
+ },
+ "updated": "2026-12-07T10:00:00Z"
+}
