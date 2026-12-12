@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Skizze · Anlage-App einfacher</title>
+<meta name="theme-color" content="#2b2147">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="skizze.css">
+</head>
+<body>
+<div class="banner"><span class="m"><b>SKIZZE</b> · Beispieldaten</span><span><a href="#karte">Karte</a> · <a href="#system">Regeln</a> · <a href="../">echte App</a></span></div>
+<header class="top">
+  <a class="brand" href="#heute"><img src="../icons/icon-192.png" alt="" width="28" height="28"><span>Anlage-App</span></a>
+  <button type="button" class="fachtoggle" id="fachBtn" aria-pressed="false"><i></i><span>Fachansicht</span></button>
+</header>
+<div class="layout"><main id="main" tabindex="-1"><p class="muted">Lade echte Datendateien …</p></main></div>
+<nav class="nav" id="nav" aria-label="Bereiche"></nav>
+<dialog class="sheet" id="sheet"><div id="sheetBody"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="skizze.js"></script>
+</body>
+</html>
