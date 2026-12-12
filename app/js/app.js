@@ -171,7 +171,7 @@ function head(level, sentence, sub = '') {
 // ---------- Heute ----------
 function heuteCtx() { return { state, status: status(), plan: planInfo(), thesenStatus, today: today() }; }
 function heuteActions() { try { return H.nextActions(heuteCtx()); } catch (e) { console.warn(e); return []; } }
-function heuteBadge() { const a = heuteActions()[0]; return a ? (a.level === 'todo' ? 'todo' : a.level) : ''; }
+function heuteBadge() { const a = heuteActions()[0]; return a && (a.level === 'rot' || a.level === 'gelb') ? a.level : ''; } // Punkt nur, wenn Handlung nötig
 function kurseStamp() { return kurseData?.stand ? `Kurse vom ${fmtDate(kurseData.stand)}` : ''; }
 function vHeute() {
   const ctx = heuteCtx(); const st = ctx.status; const pi = ctx.plan;

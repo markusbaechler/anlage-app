@@ -702,3 +702,5 @@ a.crumb:hover{color:var(--brand2)}
 .card.one .hero-amt{color:var(--ink)}
 .tabs a{padding:0 .8rem;font-size:.9rem}
 @media (max-width:420px){.tabs{gap:.3rem}.tabs a{padding:0 .62rem;font-size:.86rem}}
+.nav .ni .nav-dot{position:absolute;display:block;top:-3px;right:-5px;width:9px;height:9px;min-height:0;padding:0;margin:0;font-size:0;line-height:0;border-radius:50%;box-sizing:content-box}
+.big-check{display:flex !important}
