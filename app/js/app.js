@@ -1027,7 +1027,7 @@ function liqQuelleText() {
 }
 function liqHinweisCard() {
   const hn = ui().liqHinweis; if (!hn) return '';
-  return `<section class="card note" id="liqHinweis"><p class="label">Neu: nur echte Zahlen</p><p>Cash zählt in Mein Depot jetzt nur noch aus einem Saxo-Bericht oder als echter Kontostand, den du selbst erfasst. Die bisherigen ${fmtCHF(hn.alt)} waren das Kapital deines Aufbauplans, keine echte Liquidität. Sie bleiben im <a href="#depot/aufbau">Aufbauplan</a> als Planzahl (${fmtCHF(hn.planKapital)}) erhalten und zählen nicht als Gesamtvermögen.</p><button type="button" class="btn" data-action="liq-hint-ok">Verstanden</button></section>`;
+  return `<section class="card note" id="liqHinweis"><p class="label">Neu: nur echte Zahlen</p><p>Cash zählt in Mein Depot jetzt nur noch aus einem Saxo-Bericht oder als echter Kontostand, den du selbst erfasst. Die bisherigen ${fmtCHF(Number(hn.alt))} waren das Kapital deines Aufbauplans, keine echte Liquidität. Sie bleiben im <a href="#depot/aufbau">Aufbauplan</a> als Planzahl (${fmtCHF(Number(hn.planKapital))}) erhalten und zählen nicht als Gesamtvermögen.</p><button type="button" class="btn" data-action="liq-hint-ok">Verstanden</button></section>`;
 }
 function depotLeer() {
   const da = state.depotAnalyse?.bericht;
