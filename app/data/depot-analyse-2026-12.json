@@ -1,6 +1,6 @@
 {
   "schema": "anlage-app-depot-analyse",
-  "version": 1,
+  "version": 2,
   "stand": "15.12.2026",
   "titel": "Zusatzdaten für die Depot-Analyse (Saxo-Bericht)",
   "hinweis": "Nur für ETF, die nicht im ETF-Universum der App stehen, und für Saxo-Kosten. Länderanteile sind Factsheet-Angaben zu einem Stichtag; die App nutzt sie als Schätzung, nicht als exakte Fondsbestandsliste. Was das Factsheet nicht aufteilt, bleibt «nicht aufgeteilt».",
@@ -40,6 +40,27 @@
       "url": "https://assets.finanzfluss.de/hippoverse/documents/IE000VAHT5T0-factsheet.pdf",
       "urlHinweis": "Kopie des Vanguard-Factsheets (E161EN_082026) bei finanzfluss.de; Anbieterseite: https://www.ch.vanguard/",
       "justetf": "https://www.justetf.com/ch/etf-profile.html?isin=IE000VAHT5T0"
+    },
+    "IE00B4K48X80": {
+      "name": "iShares Core MSCI Europe UCITS ETF EUR (Acc)",
+      "ticker": "IMEA",
+      "sixCcy": "CHF",
+      "index": "MSCI Europe",
+      "baustein": "basis",
+      "ter": 0.12,
+      "terQuelle": "ETF-Vorschläge der App (justETF 06.12.2026)",
+      "laender": {
+        "vereinigtesKoenigreich": 22.94,
+        "schweiz": 15.42,
+        "frankreich": 14.89,
+        "deutschland": 13.51,
+        "niederlande": 7.93,
+        "europaExCh": 25.3
+      },
+      "laenderRest": 0,
+      "laenderStand": "30.11.2026",
+      "laenderQuelle": "MSCI-Europe-Index-Factsheet «Country Weights», Stand 30.11.2026 (Index-Näherung; «Other» 25.3 % sind weitere europäische Länder)",
+      "url": "https://www.msci.com/documents/10199/255599/msci-europe-index-eur-net.pdf"
     }
   },
   "saxoFx": {
@@ -52,5 +73,645 @@
     "text": "Eidgenössische Umsatzabgabe: 1.5 ‰ auf inländische und 3 ‰ auf ausländische Wertpapiere, je zur Hälfte pro Vertragspartei; für den Kunden also 0.075 % (Inland) bzw. 0.15 % (Ausland) des Betrags.",
     "quelle": "Bundesgesetz über die Stempelabgaben (StG), Art. 16",
     "url": "https://www.fedlex.admin.ch/eli/cc/1974/11_11_11/de"
+  },
+  "bewertung": {
+    "stand": "15.12.2026",
+    "hinweis": "Kennzahlen je ETF für die ETF-Bewertung und die grössten Positionen. «fonds» = Bestandsliste des Fonds laut Anbieter-Factsheet; «index» = Index-Näherung laut Index-Factsheet (nicht die exakte Fondsbestandsliste). Fondsgrössen laut justETF. Bewertungszahlen nur, wo Anbieter oder Indexanbieter sie mit Datum ausweisen; die Definitionen (nachlaufend, erwartet) unterscheiden sich und sind beim Wert vermerkt.",
+    "regeln": {
+      "groesseOk": 1000,
+      "groesseMin": 100,
+      "top10Breit": 40,
+      "kostenGleich": 0.02,
+      "kostenTeilweise": 0.15,
+      "ueberschneidungOk": 15,
+      "ueberschneidungViel": 50,
+      "quelle": "Regeln der App (wie bei den ETF-Vorschlägen: Fonds ab CHF 1 Mrd. bevorzugt)"
+    },
+    "etfs": {
+      "IE000VAHT5T0": {
+        "ticker": "VALL",
+        "name": "Vanguard FTSE Global All-Cap UCITS ETF USD Acc",
+        "gruppe": "welt",
+        "vorschlag": false,
+        "ter": 0.07,
+        "terQuelle": "Vanguard-Factsheet 31.08.2026; justETF 15.12.2026",
+        "groesseChfMio": 5178,
+        "groesseQuelle": "justETF (en-ch), Fondsgrösse in CHF, abgerufen 15.12.2026",
+        "sixCcy": "USD",
+        "replikation": "physisch (Sampling)",
+        "domizil": "Irland",
+        "index": "FTSE Global All Cap",
+        "top10": [
+          {
+            "id": "nvidia",
+            "name": "NVIDIA",
+            "gewicht": 4.4
+          },
+          {
+            "id": "apple",
+            "name": "Apple",
+            "gewicht": 3.9
+          },
+          {
+            "id": "microsoft",
+            "name": "Microsoft",
+            "gewicht": 3.2
+          },
+          {
+            "id": "alphabet",
+            "name": "Alphabet",
+            "gewicht": 3.0
+          },
+          {
+            "id": "amazon",
+            "name": "Amazon",
+            "gewicht": 2.1
+          },
+          {
+            "id": "tsmc",
+            "name": "Taiwan Semiconductor (TSMC)",
+            "gewicht": 1.6
+          },
+          {
+            "id": "broadcom",
+            "name": "Broadcom",
+            "gewicht": 1.5
+          },
+          {
+            "id": "meta",
+            "name": "Meta Platforms",
+            "gewicht": 1.1
+          },
+          {
+            "id": "micron",
+            "name": "Micron Technology",
+            "gewicht": 0.9
+          },
+          {
+            "id": "tesla",
+            "name": "Tesla",
+            "gewicht": 0.9
+          }
+        ],
+        "top10Summe": 22.6,
+        "top10Stand": "31.08.2026",
+        "top10Art": "fonds",
+        "top10Quelle": "Vanguard-Factsheet «Top 10 holdings» (Fonds), Stand 31.08.2026; laut Factsheet zusammen ca. 22.6 %",
+        "top10Url": "https://assets.finanzfluss.de/hippoverse/documents/IE000VAHT5T0-factsheet.pdf",
+        "bewertung": {
+          "kgv": 20.8,
+          "kbv": 3.4,
+          "kgvArt": "KGV",
+          "art": "Fonds",
+          "stand": "31.08.2026",
+          "quelle": "Vanguard-Factsheet «Characteristics» (Price/earnings 20.8x, Price/book 3.4x)",
+          "url": "https://assets.finanzfluss.de/hippoverse/documents/IE000VAHT5T0-factsheet.pdf"
+        }
+      },
+      "CH0237935652": {
+        "ticker": "CHSPI",
+        "name": "iShares Core SPI (CH)",
+        "gruppe": "schweiz",
+        "vorschlag": true,
+        "ter": 0.1,
+        "terQuelle": "iShares-Factsheet (Stand 04.12.2026)",
+        "groesseChfMio": 6443,
+        "groesseQuelle": "justETF (en-ch), Fondsgrösse in CHF, abgerufen 15.12.2026",
+        "sixCcy": "CHF",
+        "replikation": "physisch (optimiertes Sampling)",
+        "domizil": "Schweiz",
+        "index": "SPI",
+        "top10": [
+          {
+            "id": "roche",
+            "name": "Roche",
+            "gewicht": 14.51
+          },
+          {
+            "id": "novartis",
+            "name": "Novartis",
+            "gewicht": 12.29
+          },
+          {
+            "id": "nestle",
+            "name": "Nestlé",
+            "gewicht": 11.45
+          },
+          {
+            "id": "ubs",
+            "name": "UBS Group",
+            "gewicht": 6.01
+          },
+          {
+            "id": "abb",
+            "name": "ABB",
+            "gewicht": 5.38
+          },
+          {
+            "id": "zurich",
+            "name": "Zurich Insurance",
+            "gewicht": 5.04
+          },
+          {
+            "id": "richemont",
+            "name": "Richemont",
+            "gewicht": 4.82
+          },
+          {
+            "id": "lonza",
+            "name": "Lonza",
+            "gewicht": 2.41
+          },
+          {
+            "id": "swissre",
+            "name": "Swiss Re",
+            "gewicht": 2.25
+          },
+          {
+            "id": "holcim",
+            "name": "Holcim",
+            "gewicht": 2.09
+          }
+        ],
+        "top10Summe": 66.25,
+        "top10Stand": "30.11.2026",
+        "top10Art": "fonds",
+        "top10Quelle": "iShares-Factsheet «Top 10 Holdings» (Fonds), Stand 30.11.2026; zusammen 66.25 %",
+        "top10Url": "https://www.ishares.com/ch/individual/en/literature/fact-sheet/chspi-ishares-core-spi-etf-ch-fund-fact-sheet-en-ch.pdf",
+        "bewertung": {
+          "kgv": 23.91,
+          "kbv": 3.88,
+          "kgvArt": "KGV (laufendes Prognosejahr)",
+          "art": "Fonds",
+          "stand": "04.12.2026",
+          "quelle": "iShares-Factsheet «Portfolio Characteristics» (Price to Earnings 23.91x, Price to Book 3.88x)",
+          "url": "https://www.ishares.com/ch/individual/en/literature/fact-sheet/chspi-ishares-core-spi-etf-ch-fund-fact-sheet-en-ch.pdf"
+        }
+      },
+      "IE00BD4TXV59": {
+        "ticker": "WRDUSW",
+        "name": "UBS Core MSCI World UCITS ETF USD acc",
+        "gruppe": "welt",
+        "vorschlag": true,
+        "ter": 0.06,
+        "terQuelle": "ETF-Vorschläge der App (justETF 06.12.2026)",
+        "groesseChfMio": 11388,
+        "groesseQuelle": "justETF (en-ch), Fondsgrösse in CHF, abgerufen 15.12.2026",
+        "sixCcy": "CHF",
+        "replikation": "physisch (voll)",
+        "domizil": "Irland",
+        "index": "MSCI World",
+        "top10": [
+          {
+            "id": "apple",
+            "name": "Apple",
+            "gewicht": 5.99
+          },
+          {
+            "id": "nvidia",
+            "name": "NVIDIA",
+            "gewicht": 4.04
+          },
+          {
+            "id": "microsoft",
+            "name": "Microsoft",
+            "gewicht": 3.96
+          },
+          {
+            "id": "amazon",
+            "name": "Amazon",
+            "gewicht": 2.89
+          },
+          {
+            "id": "alphabet",
+            "name": "Alphabet (A)",
+            "gewicht": 2.0
+          },
+          {
+            "id": "broadcom",
+            "name": "Broadcom",
+            "gewicht": 1.69
+          },
+          {
+            "id": "meta",
+            "name": "Meta Platforms",
+            "gewicht": 1.6
+          },
+          {
+            "id": "alphabet",
+            "name": "Alphabet (C)",
+            "gewicht": 1.57
+          },
+          {
+            "id": "tesla",
+            "name": "Tesla",
+            "gewicht": 1.36
+          },
+          {
+            "id": "lilly",
+            "name": "Eli Lilly",
+            "gewicht": 1.29
+          }
+        ],
+        "top10Summe": 26.4,
+        "top10Stand": "30.11.2026",
+        "top10Art": "index",
+        "top10Quelle": "MSCI-World-Index-Factsheet «Top 10 Constituents», Stand 30.11.2026 (Index-Näherung, nicht die Fondsbestandsliste)",
+        "top10Url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+        "laender": {
+          "usa": 72.85,
+          "japan": 5.67,
+          "vereinigtesKoenigreich": 3.52,
+          "kanada": 3.42,
+          "schweiz": 2.37
+        },
+        "laenderRest": 12.17,
+        "laenderStand": "30.11.2026",
+        "laenderQuelle": "MSCI-World-Index-Factsheet, Stand 30.11.2026 (Index-Näherung)",
+        "bewertung": {
+          "kgv": 21.19,
+          "kbv": 3.91,
+          "kgvArt": "KGV (nachlaufend)",
+          "art": "Index MSCI World",
+          "stand": "30.11.2026",
+          "quelle": "MSCI-World-Index-Factsheet «Fundamentals» (P/E 21.19, P/BV 3.91)",
+          "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf"
+        }
+      },
+      "IE000XZSV718": {
+        "ticker": "SPYL",
+        "name": "State Street SPDR S&P 500 UCITS ETF USD Unhedged (Acc)",
+        "gruppe": "usa",
+        "vorschlag": true,
+        "ter": 0.03,
+        "terQuelle": "SSGA-Factsheet 30.11.2026",
+        "groesseChfMio": 16762,
+        "groesseQuelle": "justETF (en-ch), Fondsgrösse in CHF, abgerufen 15.12.2026",
+        "sixCcy": "USD",
+        "replikation": "physisch (voll)",
+        "domizil": "Irland",
+        "index": "S&P 500",
+        "top10": [
+          {
+            "id": "apple",
+            "name": "Apple",
+            "gewicht": 8.16
+          },
+          {
+            "id": "nvidia",
+            "name": "NVIDIA",
+            "gewicht": 5.83
+          },
+          {
+            "id": "microsoft",
+            "name": "Microsoft",
+            "gewicht": 5.71
+          },
+          {
+            "id": "amazon",
+            "name": "Amazon",
+            "gewicht": 4.01
+          },
+          {
+            "id": "alphabet",
+            "name": "Alphabet (A)",
+            "gewicht": 2.74
+          },
+          {
+            "id": "broadcom",
+            "name": "Broadcom",
+            "gewicht": 2.44
+          },
+          {
+            "id": "meta",
+            "name": "Meta Platforms",
+            "gewicht": 2.21
+          },
+          {
+            "id": "alphabet",
+            "name": "Alphabet (C)",
+            "gewicht": 2.19
+          },
+          {
+            "id": "tesla",
+            "name": "Tesla",
+            "gewicht": 1.84
+          },
+          {
+            "id": "lilly",
+            "name": "Eli Lilly",
+            "gewicht": 1.76
+          }
+        ],
+        "top10Summe": 36.89,
+        "top10Stand": "30.11.2026",
+        "top10Art": "fonds",
+        "top10Quelle": "State-Street-Factsheet «Top 10 Holdings» (Fonds), Stand 30.11.2026",
+        "top10Url": "https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-spyl-gy.pdf",
+        "bewertung": {
+          "kgv": 25.68,
+          "kbv": 4.86,
+          "kgvArt": "KGV (erwartet, FY1)",
+          "art": "Fonds",
+          "stand": "30.11.2026",
+          "quelle": "State-Street-Factsheet «Characteristics» (Price/Earnings Ratio FY1 25.68, Average Price/Book 4.86)",
+          "url": "https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-spyl-gy.pdf"
+        }
+      },
+      "IE00B4L5YX21": {
+        "ticker": "SJPA",
+        "name": "iShares Core MSCI Japan IMI UCITS ETF",
+        "gruppe": "japan",
+        "vorschlag": true,
+        "ter": 0.12,
+        "terQuelle": "ETF-Vorschläge der App (justETF 06.12.2026)",
+        "groesseChfMio": 6612,
+        "groesseQuelle": "justETF (en-ch), Fondsgrösse in CHF, abgerufen 15.12.2026",
+        "sixCcy": "JPY",
+        "replikation": "physisch",
+        "domizil": "Irland",
+        "index": "MSCI Japan IMI",
+        "top10": [
+          {
+            "id": "mufg",
+            "name": "Mitsubishi UFJ Financial",
+            "gewicht": 3.52
+          },
+          {
+            "id": "toyota",
+            "name": "Toyota Motor",
+            "gewicht": 3.28
+          },
+          {
+            "id": "sony",
+            "name": "Sony Group",
+            "gewicht": 2.63
+          },
+          {
+            "id": "hitachi",
+            "name": "Hitachi",
+            "gewicht": 2.47
+          },
+          {
+            "id": "recruit",
+            "name": "Recruit Holdings",
+            "gewicht": 2.31
+          },
+          {
+            "id": "smfg",
+            "name": "Sumitomo Mitsui Financial",
+            "gewicht": 2.28
+          },
+          {
+            "id": "advantest",
+            "name": "Advantest",
+            "gewicht": 2.09
+          },
+          {
+            "id": "tokyoelectron",
+            "name": "Tokyo Electron",
+            "gewicht": 1.97
+          },
+          {
+            "id": "mizuho",
+            "name": "Mizuho Financial",
+            "gewicht": 1.86
+          },
+          {
+            "id": "mitsubishi",
+            "name": "Mitsubishi Corp.",
+            "gewicht": 1.64
+          }
+        ],
+        "top10Summe": 24.05,
+        "top10Stand": "30.11.2026",
+        "top10Art": "index",
+        "top10Quelle": "MSCI-Japan-IMI-Index-Factsheet «Top 10 Constituents», Stand 30.11.2026 (Index-Näherung)",
+        "top10Url": "https://www.msci.com/documents/10199/255599/msci-japan-imi-index-usd-net.pdf",
+        "bewertung": {
+          "kgv": 17.18,
+          "kbv": 1.71,
+          "kgvArt": "KGV (nachlaufend)",
+          "art": "Index MSCI Japan IMI",
+          "stand": "30.11.2026",
+          "quelle": "MSCI-Japan-IMI-Index-Factsheet «Fundamentals» (P/E 17.18, P/BV 1.71)",
+          "url": "https://www.msci.com/documents/10199/255599/msci-japan-imi-index-usd-net.pdf"
+        }
+      },
+      "IE00BTJRMP35": {
+        "ticker": "XMME",
+        "name": "Xtrackers MSCI Emerging Markets UCITS ETF 1C",
+        "gruppe": "em",
+        "vorschlag": true,
+        "ter": 0.18,
+        "terQuelle": "ETF-Vorschläge der App (justETF 06.12.2026)",
+        "groesseChfMio": 10780,
+        "groesseQuelle": "justETF (en-ch), Fondsgrösse in CHF, abgerufen 15.12.2026",
+        "sixCcy": "CHF",
+        "replikation": "physisch (optimiertes Sampling)",
+        "domizil": "Irland",
+        "index": "MSCI Emerging Markets",
+        "top10": [
+          {
+            "id": "tsmc",
+            "name": "Taiwan Semiconductor (TSMC)",
+            "gewicht": 15.52
+          },
+          {
+            "id": "samsung",
+            "name": "Samsung Electronics",
+            "gewicht": 6.16
+          },
+          {
+            "id": "skhynix",
+            "name": "SK Hynix",
+            "gewicht": 4.7
+          },
+          {
+            "id": "tencent",
+            "name": "Tencent",
+            "gewicht": 2.56
+          },
+          {
+            "id": "alibaba",
+            "name": "Alibaba",
+            "gewicht": 1.74
+          },
+          {
+            "id": "mediatek",
+            "name": "MediaTek",
+            "gewicht": 1.59
+          },
+          {
+            "id": "ccb",
+            "name": "China Construction Bank",
+            "gewicht": 1.0
+          },
+          {
+            "id": "hdfc",
+            "name": "HDFC Bank",
+            "gewicht": 0.98
+          },
+          {
+            "id": "icici",
+            "name": "ICICI Bank",
+            "gewicht": 0.88
+          },
+          {
+            "id": "samsung",
+            "name": "Samsung Electronics (Vorzug)",
+            "gewicht": 0.86
+          }
+        ],
+        "top10Summe": 35.99,
+        "top10Stand": "30.11.2026",
+        "top10Art": "index",
+        "top10Quelle": "MSCI-Emerging-Markets-Index-Factsheet «Top 10 Constituents», Stand 30.11.2026 (Index-Näherung)",
+        "top10Url": "https://www.msci.com/documents/10199/255599/msci-emerging-markets-index-usd-net.pdf",
+        "bewertung": {
+          "kgv": 12.05,
+          "kbv": 2.09,
+          "kgvArt": "KGV (nachlaufend)",
+          "art": "Index MSCI Emerging Markets",
+          "stand": "30.11.2026",
+          "quelle": "MSCI-Emerging-Markets-Index-Factsheet «Fundamentals» (P/E 12.05, P/BV 2.09)",
+          "url": "https://www.msci.com/documents/10199/255599/msci-emerging-markets-index-usd-net.pdf"
+        }
+      },
+      "IE00B4K48X80": {
+        "ticker": "IMEA",
+        "name": "iShares Core MSCI Europe UCITS ETF EUR (Acc)",
+        "gruppe": "europa",
+        "vorschlag": true,
+        "ter": 0.12,
+        "terQuelle": "ETF-Vorschläge der App (justETF 06.12.2026)",
+        "groesseChfMio": 15020,
+        "groesseQuelle": "justETF (en-ch), Fondsgrösse in CHF, abgerufen 15.12.2026",
+        "sixCcy": "CHF",
+        "replikation": "physisch (voll)",
+        "domizil": "Irland",
+        "index": "MSCI Europe",
+        "top10": [
+          {
+            "id": "asml",
+            "name": "ASML",
+            "gewicht": 3.88
+          },
+          {
+            "id": "roche",
+            "name": "Roche",
+            "gewicht": 2.53
+          },
+          {
+            "id": "hsbc",
+            "name": "HSBC",
+            "gewicht": 2.12
+          },
+          {
+            "id": "shell",
+            "name": "Shell",
+            "gewicht": 2.09
+          },
+          {
+            "id": "novartis",
+            "name": "Novartis",
+            "gewicht": 2.05
+          },
+          {
+            "id": "astrazeneca",
+            "name": "AstraZeneca",
+            "gewicht": 2.05
+          },
+          {
+            "id": "nestle",
+            "name": "Nestlé",
+            "gewicht": 1.99
+          },
+          {
+            "id": "sap",
+            "name": "SAP",
+            "gewicht": 1.59
+          },
+          {
+            "id": "siemens",
+            "name": "Siemens",
+            "gewicht": 1.5
+          },
+          {
+            "id": "allianz",
+            "name": "Allianz",
+            "gewicht": 1.45
+          }
+        ],
+        "top10Summe": 21.25,
+        "top10Stand": "30.11.2026",
+        "top10Art": "index",
+        "top10Quelle": "MSCI-Europe-Index-Factsheet «Top 10 Constituents», Stand 30.11.2026 (Index-Näherung)",
+        "top10Url": "https://www.msci.com/documents/10199/255599/msci-europe-index-eur-net.pdf",
+        "laender": {
+          "vereinigtesKoenigreich": 22.94,
+          "schweiz": 15.42,
+          "frankreich": 14.89,
+          "deutschland": 13.51,
+          "niederlande": 7.93,
+          "europaExCh": 25.3
+        },
+        "laenderRest": 0,
+        "laenderStand": "30.11.2026",
+        "laenderQuelle": "MSCI-Europe-Index-Factsheet «Country Weights», Stand 30.11.2026 (Index-Näherung; «Other» 25.3 % sind weitere europäische Länder)",
+        "bewertung": {
+          "kgv": 16.56,
+          "kbv": 2.47,
+          "kgvArt": "KGV (nachlaufend)",
+          "art": "Index MSCI Europe",
+          "stand": "30.11.2026",
+          "quelle": "MSCI-Europe-Index-Factsheet «Fundamentals» (P/E 16.56, P/BV 2.47)",
+          "url": "https://www.msci.com/documents/10199/255599/msci-europe-index-eur-net.pdf"
+        }
+      },
+      "CH0106027193": {
+        "ticker": "AUUSI",
+        "name": "UBS ETF (CH) Gold (USD) A-dis",
+        "gruppe": "gold",
+        "vorschlag": true,
+        "ter": 0.23,
+        "terQuelle": "ETF-Vorschläge der App (justETF 06.12.2026)",
+        "groesseChfMio": 4663,
+        "groesseQuelle": "justETF (en-ch), Fondsgrösse in CHF, abgerufen 15.12.2026",
+        "sixCcy": "CHF",
+        "replikation": "physisch hinterlegt",
+        "domizil": "Schweiz",
+        "index": "Gold (physisch)",
+        "top10": [],
+        "bewertung": {
+          "kgv": null,
+          "hinweis": "Gold hat keine Gewinne und darum kein KGV oder KBV. Die App zeigt keine Bewertungszahl."
+        }
+      }
+    },
+    "aktienIsin": {
+      "CH0038863350": "nestle",
+      "CH0012032048": "roche",
+      "CH0012005267": "novartis",
+      "CH0244767585": "ubs",
+      "CH0012221716": "abb",
+      "CH0011075394": "zurich",
+      "CH0210483332": "richemont",
+      "CH0013841017": "lonza",
+      "CH0126881561": "swissre",
+      "CH0012214059": "holcim",
+      "US0378331005": "apple",
+      "US5949181045": "microsoft",
+      "US67066G1040": "nvidia",
+      "US0231351067": "amazon",
+      "US02079K3059": "alphabet",
+      "US02079K1079": "alphabet",
+      "US11135F1012": "broadcom",
+      "US30303M1027": "meta",
+      "US88160R1011": "tesla",
+      "US5324571083": "lilly",
+      "NL0010273215": "asml",
+      "US8740391003": "tsmc"
+    }
   }
 }

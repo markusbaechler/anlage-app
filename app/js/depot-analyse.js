@@ -101,10 +101,15 @@ export function analyseReport(rep, ctx = {}) {
   for (const p of positions) by[p.cls.baustein] = (by[p.cls.baustein] || 0) + (p.wert || 0);
   const T = ctx.targets || {};
   const total = kontowert || 0;
-  const bausteine = BAUSTEINE.map(b => {
-    const v = by[b] || 0; const pc = pct(v, total) ?? 0; const t = T[b] || {};
-    return { b, chf: r2(v), pct: pc, target: t.target, min: t.min, max: t.max, inBand: t.min != null ? pc >= t.min - 1e-9 && pc <= t.max + 1e-9 : null };
+  // v15: Liquidität bleibt draussen. Anteile vom investierten Kapital; Ziele ohne Liquidität umgerechnet (Ziel ÷ (100 − Liquiditätsziel)).
+  const liqT = Number(T.liq?.target) || 0; const fz = liqT < 100 ? 100 / (100 - liqT) : 1;
+  const sc = n => n == null ? n : Math.round(n * fz * 10) / 10;
+  const bausteine = ['basis', 'ideen', 'gold'].map(b => {
+    const v = by[b] || 0; const pc = pct(v, invested) ?? 0; const t = T[b] || {};
+    const target = sc(t.target), min = sc(t.min), max = sc(t.max);
+    return { b, chf: r2(v), pct: pc, target, min, max, targetGesamt: t.target, minGesamt: t.min, maxGesamt: t.max, inBand: min != null ? pc >= min - 1e-9 && pc <= max + 1e-9 : null };
   });
+  const bausteineBasis = { liqTarget: liqT, faktor: fz, invested: r2(invested) };
 
   // Regionen (nur Aktien: Basisplan + Eigene Ideen)
   const reg = {}; let equity = 0; let covered = 0;
@@ -193,11 +198,16 @@ export function analyseReport(rep, ctx = {}) {
   const ch = regPct('schweiz');
   if (equity > 0 && L.chMax != null && ch > L.chMax + 1e-9) flags.push({ level: planActive ? 'info' : 'gelb', id: 'schweiz-hoch', titel: 'Viel Schweiz', text: 'Die Schweiz macht ' + fmtP(ch) + ' deiner Aktien aus. Dein Ziel sind ' + L.chShare + ' %, taktisch höchstens ' + L.chMax + ' %.' + (planActive ? ' Der Aufbau läuft noch; die nächsten Tranchen verschieben das.' : '') });
   else if (equity > 0 && L.chMin != null && ch < L.chMin - 1e-9) flags.push({ level: planActive ? 'info' : 'gelb', id: 'schweiz-tief', titel: 'Wenig Schweiz', text: 'Die Schweiz macht ' + fmtP(ch) + ' deiner Aktien aus. Dein Ziel sind ' + L.chShare + ' % (mindestens ' + L.chMin + ' %).' });
-  const liq = bausteine.find(x => x.b === 'liq');
-  if (liq && liq.max != null && liq.pct > liq.max) flags.push({ level: planActive ? 'info' : 'gelb', id: 'cash', titel: planActive ? 'Noch viel Cash: der Aufbau läuft' : 'Viel Cash', text: fmtP(liq.pct) + ' des Kontos sind Cash. Nach dem Aufbau sind ' + liq.target + ' % geplant (Band ' + liq.min + '–' + liq.max + ' %).' + (planActive ? '' : ' Ein Aufbauplan verteilt das Geld gestaffelt.') });
+  // v15: kein Cash-Hinweis (Liquidität bleibt in der Analyse vorerst draussen)
   if (by.obligationen > 0) flags.push({ level: 'gelb', id: 'obligationen', titel: 'Obligationen im Depot', text: 'Dein Konzept sieht keine Obligationen vor.' });
   for (const p of positions) if (p.defence) flags.push({ level: 'gelb', id: 'ruestung-' + (p.ticker || p.isin), titel: 'Rüstung direkt: bewusst nicht', text: (p.name || p.ticker) + ': ' + p.defence, ruestung: true });
-  for (const v of vergleich) flags.push({ level: 'info', id: 'nicht-vorschlag-' + (v.pos.ticker || v.pos.isin), titel: (v.pos.ticker || v.pos.name) + ' ist kein Vorschlag der App', text: v.pos.name + (v.ter != null ? ', TER ' + fmtN(v.ter, 2) + ' %' : '') + (v.index ? ', Index ' + v.index : '') + '. Vergleich unten.' });
+  const etfBewertung = bewerteEtfs(positions, ctx, { chPct: ch, equity });
+  for (const e of etfBewertung) if (e.urteil === 'nein') flags.push({ level: 'gelb', id: 'etf-nein-' + (e.ticker || e.isin), titel: (e.ticker || e.name) + ' ' + e.urteilText, text: e.gruende[0] || '' });
+  const titel = titelLookThrough(positions, ctx, invested);
+  if (titel.ueberLimit.length) {
+    const u = titel.ueberLimit; const via = [...new Set(u.flatMap(t => t.quellen.map(q => q.ticker)))];
+    flags.push({ level: 'info', id: 'titel-gross', titel: (u.length === 1 ? u[0].name + ' liegt' : u.length + ' Einzeltitel liegen') + ' über ' + titel.limit + ' % deines investierten Kapitals', text: u.map(t => t.name + ' ' + fP(t.pct, 1)).join(', ') + ' (über ' + via.join(', ') + '). Deine Kernposition-Limite von ' + titel.limit + ' % gilt in der App für direkt gehaltene Einzeltitel; über ETF ist das nur ein Hinweis.' + (u.some(t => t.ruestung) ? ' Titel mit Rüstungsbezug: nur Information, keine Kaufempfehlung.' : ''), schaetzung: true });
+  }
   const bad = (rep.checks || []).filter(c => !c.ok);
   if (bad.length || (rep.warnungen || []).length) flags.push({ level: 'gelb', id: 'abgleich', titel: 'Bericht nicht ganz abgeglichen', text: bad.length ? bad.length + ' Kontrollsumme' + (bad.length > 1 ? 'n stimmen' : ' stimmt') + ' nicht. Details unten.' : (rep.warnungen || [])[0] });
   const unknown = positions.filter(p => p.lt.art === 'unbekannt' && ['basis', 'ideen'].includes(p.cls.baustein));
@@ -205,10 +215,158 @@ export function analyseReport(rep, ctx = {}) {
   const rank = { rot: 0, gelb: 1, info: 2 };
   flags.sort((a, b) => rank[a.level] - rank[b.level]);
 
-  return { overview, positions, bausteine, by, regions: regionsOut, costs, aufbau, vergleich, flags };
+  return { overview, positions, bausteine, bausteineBasis, by, regions: regionsOut, costs, aufbau, vergleich, flags, etfBewertung, titel };
 }
 function fmtN(n, d = 0) { if (n == null || !isFinite(n)) return '–'; const neg = n < 0; const [i, f] = Math.abs(n).toFixed(d).split('.'); return (neg ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, "'") + (f ? '.' + f : ''); }
 function fmtP(n) { return n == null ? '–' : fmtN(n, n < 10 ? 1 : 0) + ' %'; }
+
+// ---------- v15: ETF-Bewertung und grösste Positionen (Look-through Einzeltitel) ----------
+const RANK = { ok: 0, info: 0, teilweise: 1, nein: 2 };
+const worse = (a, b) => (RANK[b] > RANK[a] ? b : a);
+const fP = (n, d) => fmtN(n, d == null ? (Math.abs(n) < 10 ? 1 : 0) : d) + ' %';
+const chfMio = n => n >= 1000 ? 'CHF ' + fmtN(n / 1000, 1) + ' Mrd.' : 'CHF ' + fmtN(n, 0) + ' Mio.';
+const NON_REGION = new Set(['rest', 'unbekannt', 'gold']);
+export const URTEIL = { gut: 'passt gut zu deinem Plan', teilweise: 'passt teilweise zu deinem Plan', nein: 'passt nicht zu deinem Plan', offen: 'nicht bewertbar' };
+export function isEtfPosition(p, ctx = {}) {
+  const isin = up(p.isin);
+  if (ctx.daData?.bewertung?.etfs?.[isin] || ctx.daData?.etfs?.[isin]) return true;
+  if ((ctx.appEtfs || []).some(e => up(e.isin) === isin) || (ctx.universum || []).some(e => up(e.isin) === isin)) return true;
+  return /\bETF|ETC|ETN|Fonds|Fund\b/i.test((p.gruppe || '') + ' ' + (p.name || ''));
+}
+function regionOverlap(a, b) {
+  let s = 0;
+  for (const [k, v] of Object.entries(a || {})) if (!NON_REGION.has(k) && b && b[k]) s += Math.min(v, b[k]);
+  return s;
+}
+// positions: aus analyseReport (mit cls und lt); info: { chPct, equity }
+export function bewerteEtfs(positions, ctx = {}, info = {}) {
+  const BD = ctx.daData?.bewertung?.etfs || {};
+  const RG = ctx.daData?.bewertung?.regeln || {};
+  const gOk = RG.groesseOk ?? 1000, gMin = RG.groesseMin ?? 100, breit = RG.top10Breit ?? 40, kGleich = RG.kostenGleich ?? 0.02, kTeil = RG.kostenTeilweise ?? 0.15, ovOk = RG.ueberschneidungOk ?? 15, ovViel = RG.ueberschneidungViel ?? 50;
+  const prefs = ctx.prefs?.regionen || {};
+  const L = ctx.limits || {};
+  const vl = v => (ctx.viewLabel ? ctx.viewLabel(v) : v);
+  const recIsin = new Set((ctx.recommended || []).map(e => up(e.isin)));
+  const picks = Object.entries(BD).filter(([, d]) => d.vorschlag).map(([isin, d]) => ({ isin, ...d }));
+  const held = new Set(positions.map(p => up(p.isin)));
+  const etfPos = positions.filter(p => p.wert > 0 && isEtfPosition(p, ctx));
+  const fx = ctx.daData?.saxoFx?.pct ?? 0.25;
+  return etfPos.map(p => {
+    const isin = up(p.isin); const d = BD[isin];
+    const base = { ticker: p.ticker || '', name: p.name, isin, wert: p.wert, baustein: p.cls?.baustein };
+    if (!d) return { ...base, urteil: 'offen', urteilText: URTEIL.offen, gruende: ['Für diesen ETF stehen keine geprüften Daten in der Datendatei (TER, Grösse, Bestände). Die App schätzt hier nichts.'], kriterien: [], alternativen: [], vorschlag: recIsin.has(isin) };
+    const isPick = !!d.vorschlag || recIsin.has(isin);
+    const K = []; const alt = [];
+    const add = (k, label, s, t, extra) => K.push({ k, label, s, t, ...(extra || {}) });
+    // 1) Kosten
+    const sameGroup = picks.filter(x => x.gruppe === d.gruppe && x.isin !== isin && x.ter != null).sort((a, b) => a.ter - b.ter);
+    const cheapest = sameGroup[0];
+    if (d.ter != null) {
+      if (cheapest && cheapest.ter < d.ter) {
+        const diff = d.ter - cheapest.ter;
+        const s = diff <= kGleich ? 'ok' : diff <= kTeil ? 'teilweise' : 'nein';
+        add('kosten', 'Kosten', s, 'TER ' + fmtN(d.ter, 2) + ' % gegenüber ' + fmtN(cheapest.ter, 2) + ' % beim günstigsten vergleichbaren Vorschlag der App (' + cheapest.ticker + '): ' + fmtN(diff, 2) + ' Prozentpunkte mehr pro Jahr' + (s === 'ok' ? ', praktisch gleich.' : '.'));
+        if (s !== 'ok' && !held.has(cheapest.isin)) alt.push({ ticker: cheapest.ticker, name: cheapest.name, ter: cheapest.ter, sixCcy: cheapest.sixCcy, grund: 'tiefere Kosten (TER ' + fmtN(cheapest.ter, 2) + ' %)' });
+      } else add('kosten', 'Kosten', 'ok', 'TER ' + fmtN(d.ter, 2) + ' %' + (isPick ? '; selbst ein Vorschlag der App.' : cheapest ? '; günstiger oder gleich wie der vergleichbare Vorschlag ' + cheapest.ticker + ' (' + fmtN(cheapest.ter, 2) + ' %).' : '; kein vergleichbarer Vorschlag der App.'));
+    }
+    // 2) Grösse
+    if (d.groesseChfMio != null) add('groesse', 'Grösse', d.groesseChfMio >= gOk ? 'ok' : d.groesseChfMio >= gMin ? 'teilweise' : 'nein', 'Fondsvermögen ' + chfMio(d.groesseChfMio) + (d.groesseChfMio >= gOk ? ' (gross genug).' : ' (unter CHF 1 Mrd.).'), { quelle: d.groesseQuelle });
+    // 3) Handelslinie
+    if (d.sixCcy) add('handel', 'Handel an der SIX', d.sixCcy === 'CHF' ? 'ok' : 'teilweise', d.sixCcy === 'CHF' ? 'Linie in CHF: keine Umrechnung bei Saxo.' : 'Linie in ' + d.sixCcy + ': Saxo rechnet jeden Kauf und Verkauf um (bis ' + fmtN(fx, 2) + ' %).' + (cheapest && cheapest.sixCcy === 'CHF' && !held.has(cheapest.isin) ? ' ' + cheapest.ticker + ' hat eine CHF-Linie.' : ''));
+    // 4) Replikation und Domizil
+    if (d.replikation || d.domizil) add('struktur', 'Replikation, Domizil', /synth/i.test(d.replikation || '') ? 'teilweise' : 'ok', 'Replikation ' + (d.replikation || '–') + ', Domizil ' + (d.domizil || '–') + '.');
+    // 5) Passt zu deinen Regionen
+    let euProblem = false;
+    if (d.gruppe !== 'gold') {
+      const reg = p.lt?.regionen || {};
+      const eu = reg.europaExCh || 0; const euMax = eu + (p.lt?.europaMoeglich || 0);
+      const ch = reg.schweiz || 0; const jp = reg.japan || 0;
+      const est = p.lt && p.lt.art !== 'definition';
+      let s = 'ok'; const t = [];
+      if (prefs.europa === 'raus') {
+        if (eu >= 50) { s = 'nein'; euProblem = true; t.push('Rund ' + fP(eu) + ' Europa ohne Schweiz, obwohl du Europa «raus» gewählt hast.'); }
+        else if (euMax >= 0.5) { s = worse(s, 'teilweise'); euProblem = true; t.push('Enthält ' + (euMax > eu + 0.05 ? fP(eu, 1) + ' bis ' + fP(euMax, 1) : fP(eu, 1)) + ' Europa ohne Schweiz; deine Einstellung: «' + vl('raus') + '».'); }
+        else t.push('Kein nennenswerter Europa-Anteil, passt zu «' + vl('raus') + '».');
+      } else if (/unter/.test(prefs.europa || '') && eu >= 50) { s = worse(s, 'teilweise'); euProblem = true; t.push('Reiner Europa-ETF, deine Einstellung zu Europa: «' + vl(prefs.europa) + '».'); }
+      if (ch >= 50) {
+        if (L.chMax != null && info.chPct > L.chMax) { s = worse(s, 'teilweise'); t.push('Mit diesem ETF liegt die Schweiz bei ' + fP(info.chPct) + ' deiner Aktien; dein Maximum sind ' + L.chMax + ' % (Ziel ' + L.chShare + ' %).'); }
+        else t.push('Schweiz-Anteil deiner Aktien ' + fP(info.chPct) + ' (Ziel ' + L.chShare + ' %, Maximum ' + L.chMax + ' %).');
+      }
+      if (/ueber/.test(prefs.japan || '')) {
+        if (jp >= 50) t.push('Deckt dein Japan-Übergewicht («' + vl(prefs.japan) + '») ab.');
+        else if (d.gruppe === 'welt') t.push('Japan nur ' + fP(jp) + ': dein Japan-Übergewicht («' + vl(prefs.japan) + '») deckt dieser ETF allein nicht ab.');
+      }
+      add('regionen', 'Passt zu deinen Regionen', s, t.join(' ') || 'Keine Region-Einstellung betroffen.', { schaetzung: est });
+      // 6) Überschneidung mit deinen anderen Positionen
+      const others = etfPos.filter(o => o !== p && o.cls?.baustein !== 'gold');
+      const ids = new Set((d.top10 || []).map(h => h.id));
+      let maxOv = 0; const tt = [];
+      for (const o of others) {
+        const ov = regionOverlap(reg, o.lt?.regionen);
+        maxOv = Math.max(maxOv, ov);
+        const od = BD[up(o.isin)];
+        const shared = [...new Set((od?.top10 || []).filter(h => ids.has(h.id)).map(h => h.id))].map(id => String((d.top10.find(h => h.id === id) || {}).name || id).replace(/ \((A|C|Vorzug)\)$/, ''));
+        tt.push((o.ticker || o.name) + ': ' + (o.lt?.art === 'unbekannt' ? 'Regionen nicht bekannt' : fP(ov) + ' gleiche Regionen') + (shared.length ? ', gemeinsame Top-Titel ' + shared.join(', ') : ', keine gemeinsamen Top-10-Titel'));
+      }
+      const isinMap = ctx.daData?.bewertung?.aktienIsin || {};
+      const direct = positions.filter(o => !isEtfPosition(o, ctx) && ids.has(isinMap[up(o.isin)])).map(o => o.ticker || o.name);
+      if (direct.length) tt.push('Direkt gehalten und auch in den Top 10: ' + direct.join(', '));
+      add('ueberschneidung', 'Überschneidung', maxOv < ovOk ? 'ok' : maxOv < ovViel ? 'teilweise' : 'nein', others.length || direct.length ? tt.join('; ') + '.' : 'Keine weiteren Aktien-ETF im Bericht.', { schaetzung: true });
+      // 7) Konzentration
+      if (d.top10Summe != null && d.top10?.length) {
+        const top3 = [...d.top10].sort((a, b) => b.gewicht - a.gewicht).slice(0, 3);
+        add('konzentration', 'Konzentration', d.top10Summe <= breit ? 'ok' : 'teilweise', 'Die zehn grössten Titel machen ' + fP(d.top10Summe, 1) + ' aus' + (d.top10Summe > breit ? '; allein ' + top3.map(h => h.name).join(', ') + ' ' + fP(top3.reduce((s, h) => s + h.gewicht, 0), 1) + '.' : ' (breit gestreut).'), { quelle: d.top10Quelle });
+      }
+    }
+    // 8) Bewertung (nur Information)
+    const bw = d.bewertung || {};
+    if (bw.kgv != null) add('bewertung', 'Bewertung', 'info', bw.kgvArt + ' ' + fmtN(bw.kgv, 1) + (bw.kbv != null ? ', Kurs-Buchwert ' + fmtN(bw.kbv, 1) : '') + ' (' + bw.art + ', Stand ' + bw.stand + '). Nur zur Einordnung, kein Urteil.', { quelle: bw.quelle, url: bw.url });
+    else add('bewertung', 'Bewertung', 'info', bw.hinweis || 'Keine verlässliche Bewertungszahl mit Datum vorhanden; die App erfindet keine.');
+    // Alternativen bei Europa-Problem: die regionalen Vorschläge der App ohne Europa
+    if (euProblem) {
+      for (const x of picks.filter(x => ['usa', 'japan', 'em'].includes(x.gruppe) && !held.has(x.isin))) alt.push({ ticker: x.ticker, name: x.name, ter: x.ter, sixCcy: x.sixCcy, grund: x.index + ', ohne Europa' });
+    }
+    // Urteil
+    const core = K.filter(k => k.s !== 'info');
+    const reg = K.find(k => k.k === 'regionen');
+    const nNein = core.filter(k => k.s === 'nein').length;
+    const urteil = (reg && reg.s === 'nein') || nNein >= 2 ? 'nein' : core.some(k => k.s !== 'ok') ? 'teilweise' : 'gut';
+    const neg = core.filter(k => k.s !== 'ok').sort((a, b) => RANK[b.s] - RANK[a.s]);
+    const gruende = (neg.length ? neg : core.filter(k => ['kosten', 'regionen', 'groesse'].includes(k.k))).slice(0, 3).map(k => k.label + ': ' + k.t);
+    return { ...base, urteil, urteilText: URTEIL[urteil], gruende, kriterien: K, alternativen: alt, vorschlag: isPick, daten: { ter: d.ter, groesseChfMio: d.groesseChfMio, sixCcy: d.sixCcy, index: d.index, top10Summe: d.top10Summe, top10Stand: d.top10Stand, top10Art: d.top10Art, top10Quelle: d.top10Quelle, top10Url: d.top10Url, groesseQuelle: d.groesseQuelle, terQuelle: d.terQuelle } };
+  });
+}
+// Grösste Positionen: Gewicht im ETF × dein ETF-Wert, plus direkt gehaltene Aktien. % vom investierten Kapital (ohne Cash).
+export function titelLookThrough(positions, ctx = {}, invested = 0) {
+  const BD = ctx.daData?.bewertung?.etfs || {};
+  const isinMap = ctx.daData?.bewertung?.aktienIsin || {};
+  const map = new Map(); const perEtf = []; const ohne = []; let goldChf = 0;
+  const addRow = (id, name, chf, src) => {
+    const r = map.get(id) || { id, name, chf: 0, quellen: [] };
+    if (!map.has(id)) map.set(id, r);
+    if (/\((A|C|Vorzug)\)$/.test(r.name)) r.name = name.replace(/ \((A|C|Vorzug)\)$/, '');
+    r.chf += chf; r.quellen.push(src);
+  };
+  for (const p of positions) {
+    if (!(p.wert > 0)) continue;
+    if (p.cls?.baustein === 'gold') { goldChf += p.wert; continue; }
+    const d = BD[up(p.isin)];
+    if (d?.top10?.length) {
+      let c = 0;
+      for (const h of d.top10) { const chf = p.wert * h.gewicht / 100; c += chf; addRow(h.id, h.name.replace(/ \((A|C|Vorzug)\)$/, ''), chf, { ticker: p.ticker || p.name, gewicht: h.gewicht, stand: d.top10Stand, art: d.top10Art }); }
+      perEtf.push({ ticker: p.ticker || p.name, wert: p.wert, chf: r2(c), top10Summe: d.top10Summe, stand: d.top10Stand, art: d.top10Art, quelle: d.top10Quelle, url: d.top10Url });
+    } else if (!isEtfPosition(p, ctx)) {
+      const id = isinMap[up(p.isin)] || ('isin:' + (up(p.isin) || p.name));
+      let nm = p.name;
+      for (const d2 of Object.values(BD)) { const h = (d2.top10 || []).find(x => x.id === id); if (h) { nm = h.name.replace(/ \((A|C|Vorzug)\)$/, ''); break; } }
+      addRow(id, nm, p.wert, { ticker: p.ticker || p.name, gewicht: 100, direkt: true });
+    } else ohne.push(p.ticker || p.name);
+  }
+  const L = ctx.limits || {}; const limit = L.kernMax ?? 3;
+  const rows = [...map.values()].map(r => ({ ...r, chf: r2(r.chf), pct: pct(r.chf, invested) ?? 0, ruestung: ctx.defence ? ctx.defence(null, r.name) : null })).sort((a, b) => b.chf - a.chf);
+  const coveredChf = r2(sum(rows.map(r => r.chf)));
+  return { rows, top: rows.slice(0, 10), coveredChf, coveragePct: pct(coveredChf, invested) ?? 0, perEtf, ohne, goldChf: r2(goldChf), goldPct: pct(goldChf, invested) ?? 0, limit, ueberLimit: rows.filter(r => r.pct > limit + 1e-9), invested: r2(invested) };
+}
 
 // ---------- In Mein Depot übernehmen (idempotent) ----------
 // cls(p) -> Einordnung; gibt eine Vorschau zurück, ohne etwas zu verändern.
@@ -243,7 +401,7 @@ export function planImport(rep, state, ctx = {}) {
     rows, untouched, txNeu, txAlt: tx.length - txNeu.length, fxNeu,
     liquiditaet: cash != null ? { von: state.liquiditaet || 0, nach: cash, gleich: Math.abs((state.liquiditaet || 0) - cash) < 0.005 } : null,
     stichtag: rep.stichtag,
-    nichts: rows.every(r => r.action === 'gleich') && !txNeu.length && (!cash || Math.abs((state.liquiditaet || 0) - cash) < 0.005) && !Object.keys(fxNeu).length,
+    nichts: rows.every(r => r.action === 'gleich') && !txNeu.length && !Object.keys(fxNeu).length,
   };
 }
 export function applyImport(state, plan, opts = {}) {

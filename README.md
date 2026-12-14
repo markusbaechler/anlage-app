@@ -1,4 +1,4 @@
-# Anlage-App (v14)
+# Anlage-App (v15)
 
 Persönlicher Anlage-Advisor: «Bin ich auf Kurs?» Statische PWA (HTML/JS/CSS, kein Build-Schritt). Gehandelt wird immer von Hand bei Saxo. **Keine Anlageberatung.**
 
@@ -40,6 +40,10 @@ Vier Bereiche statt neun, plus Zahnrad für Einstellungen:
 - Alte Links (`#analyse/…`, `#entdecken/…`, `#genius/…`, `#lage`, `#themen/…` usw.) werden umgeleitet. Vollständige Karte: [`docs/sitemap-v13.md`](docs/sitemap-v13.md).
 - Daten: `localStorage["anlage-app-v1"]` bleibt; die Migration ergänzt nur `schema: 13` und `ui` und legt vorher einmalig eine Kopie unter `anlage-app-v1-vor-v13` an (in den Einstellungen herunterladbar).
 - Die klickbare Skizze liegt weiter unter `/skizze/`, ist aber nicht verlinkt.
+
+## ETF-Bewertung und grösste Positionen (v15)
+
+In der Depot-Analyse bekommt jeder ETF aus dem Bericht ein Urteil («passt gut / teilweise / nicht zu deinem Plan») mit Gründen: Kosten gegen den günstigsten vergleichbaren Vorschlag der App, Fondsgrösse, SIX-Linie, Replikation und Domizil, Regionen gegen deine Einstellungen (Europa, Schweiz-Maximum, Japan), Überschneidung, Konzentration (Top 10) und Bewertung (KGV/KBV nur, wo Anbieter oder Indexanbieter sie mit Datum ausweisen). «Grösste Positionen» rechnet Gewicht im ETF × deinen ETF-Wert plus direkt gehaltene Aktien, in % des investierten Kapitals, mit Abdeckung und Hinweis über der Kernposition-Limite. Liquidität bleibt in der Analyse vorerst draussen; alle Prozente beziehen sich auf das investierte Kapital. Daten: Abschnitt «bewertung» in app/data/depot-analyse-2026-12.json (je ETF Quelle und Stand).
 
 ## Depot-Analyse (v14)
 

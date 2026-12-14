@@ -29,11 +29,15 @@ t('Überblick aus dem Bericht', () => {
   assert.ok(Math.abs(a.overview.cashPct - 30121.41 / 60783.41 * 100) < 0.01);
 });
 
-t('Bausteine: Gold erkannt, Aktie als Idee, Liquidität = Cash', () => {
+t('Bausteine: ohne Liquidität, Anteile vom investierten Kapital, Ziele umgerechnet', () => {
   const b = Object.fromEntries(a.bausteine.map(x => [x.b, x]));
+  assert.deepEqual(Object.keys(b), ['basis', 'ideen', 'gold']);
   assert.equal(b.gold.chf, 6000);
-  assert.equal(b.liq.chf, 30121.41);
+  assert.ok(Math.abs(b.gold.pct - 6000 / 30662 * 100) < 1e-9);
   assert.ok(b.ideen.chf >= 880);
+  assert.ok(Math.abs(b.basis.pct + b.ideen.pct + b.gold.pct - 100) < 1e-9);
+  assert.equal(b.basis.target, 66.7); assert.equal(b.basis.min, 53.3); assert.equal(b.basis.max, 73.3);
+  assert.ok(!a.flags.some(f => f.id === 'cash'), 'kein Cash-Hinweis mehr');
 });
 
 t('Look-through VALL mit Quelle; Europa als Spanne', () => {
@@ -43,10 +47,9 @@ t('Look-through VALL mit Quelle; Europa als Spanne', () => {
   assert.ok(a.regions.sources.length > 0);
 });
 
-t('Flags: Europa «raus» trotzdem vorhanden, VALL kein App-Vorschlag', () => {
+t('Flags: Europa «raus» trotzdem vorhanden, als Schätzung markiert', () => {
   const ids = a.flags.map(f => f.id);
   assert.ok(ids.includes('raus-europa'), ids.join(','));
-  assert.ok(ids.includes('nicht-vorschlag-VALL'), ids.join(','));
   assert.ok(a.flags.find(f => f.id === 'raus-europa').schaetzung);
 });
 
@@ -73,6 +76,61 @@ t('Übernahme: Vorschau, dann idempotent', () => {
   assert.equal(s2.positions.length, 5);
   assert.equal(s2.transactions.length, nTx);
   assert.deepEqual(s2.positions, s1.positions);
+});
+
+t('ETF-Bewertung: Urteile mit Gründen, keine erfundenen Daten', () => {
+  const by = Object.fromEntries(a.etfBewertung.map(e => [e.ticker, e]));
+  assert.deepEqual(Object.keys(by).sort(), ['AUUSI', 'MEUD', 'VALL', 'WRDUSW']);
+  assert.equal(by.MEUD.urteil, 'offen');
+  assert.equal(by.AUUSI.urteil, 'gut');
+  assert.ok(/kein KGV/.test(by.AUUSI.kriterien.find(k => k.k === 'bewertung').t));
+  for (const tk of ['VALL', 'WRDUSW']) {
+    const e = by[tk]; const k = Object.fromEntries(e.kriterien.map(x => [x.k, x]));
+    assert.equal(e.urteil, 'teilweise', tk + ': Europa teilweise + Überschneidung (ein Kriterium klar verfehlt)');
+    assert.equal(k.ueberschneidung.s, 'nein');
+    assert.equal(k.regionen.s, 'teilweise');
+    assert.ok(e.alternativen.some(x => x.ticker === 'SJPA') && e.alternativen.some(x => x.ticker === 'SPYL'));
+    assert.ok(e.gruende.length >= 1);
+    assert.ok(k.bewertung.s === 'info' && /Stand/.test(k.bewertung.t));
+  }
+  const kv = Object.fromEntries(by.VALL.kriterien.map(x => [x.k, x]));
+  assert.equal(kv.kosten.s, 'ok'); assert.equal(kv.handel.s, 'teilweise'); assert.equal(kv.groesse.s, 'ok');
+  assert.ok(/20\.8/.test(kv.bewertung.t) && /31\.08\.2026/.test(kv.bewertung.t));
+  assert.ok(!a.flags.some(f => f.id === 'etf-nein-VALL'));
+});
+
+t('ETF-Bewertung: CHSPI bei viel Schweiz «teilweise», IMEA bei Europa «raus» «passt nicht»', () => {
+  const mk = (ticker, isin, wert, name) => ({ id: ticker, name, isin, ticker, ccy: 'CHF', menge: 1, fx: 1, kurs: wert, wert, gv: 0, gruppe: 'ETF' });
+  const r = { ...rep, positionen: [mk('CHSPI', 'CH0237935652', 6000, 'iShares Core SPI (CH)'), mk('IMEA', 'IE00B4K48X80', 2000, 'iShares Core MSCI Europe'), mk('NESN', 'CH0038863350', 500, 'Nestle SA')], positionenTotal: { wert: 8500, gv: 0 } };
+  r.positionen[2].gruppe = 'Aktien';
+  const x = DA.analyseReport(r, ctx);
+  const by = Object.fromEntries(x.etfBewertung.map(e => [e.ticker, e]));
+  assert.equal(by.CHSPI.urteil, 'teilweise');
+  assert.equal(by.IMEA.urteil, 'nein');
+  assert.ok(by.IMEA.alternativen.length >= 3);
+  // Look-through Einzeltitel: Nestlé aus CHSPI + IMEA + direkt
+  const ne = x.titel.rows.find(t => t.id === 'nestle');
+  const want = 6000 * 0.1145 + 2000 * 0.0199 + 500;
+  assert.ok(Math.abs(ne.chf - Math.round(want * 100) / 100) < 0.01, ne.chf + ' vs ' + want);
+  assert.ok(Math.abs(ne.pct - want / 8500 * 100) < 0.01);
+  assert.equal(ne.name, 'Nestlé');
+  assert.equal(x.titel.top[0].id, 'nestle'); assert.equal(x.titel.top[1].id, 'roche');
+  assert.ok(x.titel.ueberLimit.length >= 3);
+  assert.ok(x.flags.some(f => f.id === 'titel-gross'));
+});
+
+t('Grösste Positionen im Testbericht: Summen über mehrere ETF, Abdeckung, Gold separat', () => {
+  const T = a.titel;
+  const apple = T.rows.find(r => r.id === 'apple');
+  assert.ok(Math.abs(apple.chf - (8272 * 0.039 + 6210 * 0.0599)) < 0.01);
+  const alph = T.rows.find(r => r.id === 'alphabet');
+  assert.ok(Math.abs(alph.chf - (8272 * 0.03 + 6210 * 0.02 + 6210 * 0.0157)) < 0.01);
+  assert.equal(alph.name, 'Alphabet');
+  assert.equal(T.goldChf, 6000);
+  assert.deepEqual(T.ohne, ['MEUD']);
+  assert.ok(Math.abs(T.coveredChf - T.rows.reduce((s, r) => s + r.chf, 0)) < 0.05);
+  assert.ok(Math.abs(T.coveragePct - T.coveredChf / 30662 * 100) < 0.01);
+  assert.equal(T.top.length, 10);
 });
 
 console.log(n + ' Tests ok (depot-analyse, synthetische Daten)');
