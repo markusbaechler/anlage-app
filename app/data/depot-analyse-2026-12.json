@@ -1,0 +1,56 @@
+{
+  "schema": "anlage-app-depot-analyse",
+  "version": 1,
+  "stand": "15.12.2026",
+  "titel": "Zusatzdaten für die Depot-Analyse (Saxo-Bericht)",
+  "hinweis": "Nur für ETF, die nicht im ETF-Universum der App stehen, und für Saxo-Kosten. Länderanteile sind Factsheet-Angaben zu einem Stichtag; die App nutzt sie als Schätzung, nicht als exakte Fondsbestandsliste. Was das Factsheet nicht aufteilt, bleibt «nicht aufgeteilt».",
+  "etfs": {
+    "IE000VAHT5T0": {
+      "name": "Vanguard FTSE Global All-Cap UCITS ETF USD Acc",
+      "ticker": "VALL",
+      "sixCcy": "USD",
+      "sixHinweis": "An der SIX in USD gehandelt (Ticker VALL, Valor 155925036), laut Vanguard-Factsheet.",
+      "index": "FTSE Global All Cap",
+      "indexHinweis": "Gross-, Mittel- und Kleinunternehmen aus Industrie- und Schwellenländern (6'429 Titel per 31.08.2026).",
+      "baustein": "basis",
+      "ter": 0.07,
+      "terQuelle": "Vanguard-Factsheet 31.08.2026 (Ongoing Charges Figure 0.07 %); justETF, abgerufen 15.12.2026 (TER 0.07 % p.a.)",
+      "ertrag": "thesaurierend",
+      "replikation": "physisch (Sampling)",
+      "domizil": "Irland",
+      "auflage": "18.08.2026",
+      "groesseChfMio": 5178,
+      "groesseQuelle": "justETF, abgerufen 15.12.2026",
+      "laender": {
+        "usa": 61.9,
+        "japan": 5.9,
+        "taiwan": 3.3,
+        "vereinigtesKoenigreich": 3.2,
+        "kanada": 3.1,
+        "china": 2.7,
+        "korea": 2.4,
+        "frankreich": 1.9,
+        "schweiz": 1.9,
+        "deutschland": 1.8
+      },
+      "laenderRest": 11.9,
+      "laenderStand": "31.08.2026",
+      "laenderQuelle": "Vanguard-Factsheet «Market allocation» (zehn grösste Länder), Stand 31.08.2026",
+      "laenderHinweis": "Das Factsheet nennt nur die zehn grössten Länder (zusammen 88.1 %). Der Rest von 11.9 % (100 − 88.1, gerechnet) ist nicht aufgeteilt; darin stecken weitere europäische Länder, aber auch z. B. Indien oder Australien. Darum zeigt die App Europa als Spanne «mindestens … bis höchstens …». Neuere Angabe zum Vergleich: justETF 31.10.2026 nennt USA 58.69 %, Japan 5.67 %, Grossbritannien 3.27 %, Taiwan 3.13 %.",
+      "url": "https://assets.finanzfluss.de/hippoverse/documents/IE000VAHT5T0-factsheet.pdf",
+      "urlHinweis": "Kopie des Vanguard-Factsheets (E161EN_082026) bei finanzfluss.de; Anbieterseite: https://www.ch.vanguard/",
+      "justetf": "https://www.justetf.com/ch/etf-profile.html?isin=IE000VAHT5T0"
+    }
+  },
+  "saxoFx": {
+    "pct": 0.25,
+    "text": "Saxo rechnet Fremdwährungsgeschäfte zum FX-Kassa-Mittelkurs plus/minus höchstens 0.25 % um.",
+    "quelle": "Saxo Bank Schweiz, «Kommissionen, Kosten und Margintabelle», Abschnitt «Gebühr für die Währungsumrechnung», abgerufen 15.12.2026",
+    "url": "https://www.home.saxo/de-ch/rates-and-conditions/commissions-charges-and-margin-schedule"
+  },
+  "stempel": {
+    "text": "Eidgenössische Umsatzabgabe: 1.5 ‰ auf inländische und 3 ‰ auf ausländische Wertpapiere, je zur Hälfte pro Vertragspartei; für den Kunden also 0.075 % (Inland) bzw. 0.15 % (Ausland) des Betrags.",
+    "quelle": "Bundesgesetz über die Stempelabgaben (StG), Art. 16",
+    "url": "https://www.fedlex.admin.ch/eli/cc/1974/11_11_11/de"
+  }
+}

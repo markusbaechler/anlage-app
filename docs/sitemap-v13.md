@@ -52,3 +52,9 @@ Erzeugt aus `app/js/sitemap.js` (dieselbe Liste zeigt die App unter *Verstehen �
 | `#genius/fragen/N` | `#mix/fragen/N` |
 | `#genius/mix` | `#mix/2` |
 | `#settings` | `#einstellungen` |
+
+## Neu in v14
+
+| Neu | Link | Inhalt |
+|---|---|---|
+| Mein Depot › Analyse | `#depot/analyse` | Saxo-Bericht (PDF) nur im Browser lesen; Cash, Bausteine, Regionen, Kosten und Aufbau mit dem Plan vergleichen; Übernahme in Mein Depot mit Vorschau. |

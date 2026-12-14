@@ -1,0 +1,595 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Length 891 >>
+stream
+BT /F1 10.0 Tf 330.00 540.00 Td (TESTDATEN - frei erfunden, kein echtes Konto) Tj ET
+BT /F1 10.0 Tf 330.00 520.00 Td (CH-99999123 - 99999123) Tj ET
+BT /F1 14.0 Tf 330.00 500.00 Td (Transaktions- und Saldenbericht) Tj ET
+BT /F1 10.0 Tf 330.00 480.00 Td (Berichtszeitraum: 01-Jan-2026 - 30-Nov-2026) Tj ET
+BT /F1 10.0 Tf 330.00 465.00 Td (Generiert um: 02-Dez-2026 08:15:00 \(W. Europe Standard Time\)) Tj ET
+BT /F1 8.0 Tf 22.80 30.20 Td (Saxo Bank CH / Testweg 1 / 8000 Zürich / Switzerland) Tj ET
+BT /F1 8.0 Tf 636.00 30.40 Td (CH-99999123) Tj ET
+BT /F1 8.0 Tf 751.00 30.40 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 633.00 21.00 Td (Währung: CHF) Tj ET
+BT /F1 8.0 Tf 713.00 21.10 Td (01-Jan-2026 - 30-Nov-2026) Tj ET
+BT /F1 8.0 Tf 400.00 10.30 Td (Seite 1 von 7) Tj ET
+BT /F1 8.0 Tf 605.00 11.30 Td (Konten: 11111/999123) Tj ET
+BT /F1 8.0 Tf 714.00 11.90 Td (Generiert um: 02-Dez-2026) Tj ET
+endstream
+endobj
+3 0 obj
+<< /Type /Page /Parent 16 0 R /MediaBox [0 0 841.9 595.3] /Contents 2 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2729 >>
+stream
+BT /F1 24.0 Tf 26.00 559.40 Td (Kontostand - Übersicht) Tj ET
+BT /F1 8.0 Tf 26.00 542.70 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 26.00 532.10 Td (01-Jan-2026 an 30-Nov-2026) Tj ET
+BT /F1 7.0 Tf 28.40 400.00 Td (Konto-ID) Tj ET
+BT /F1 7.0 Tf 110.00 400.00 Td (Konto) Tj ET
+BT /F1 7.0 Tf 160.00 400.00 Td (Ccy) Tj ET
+BT /F1 7.0 Tf 220.00 400.00 Td (Barguthaben) Tj ET
+BT /F1 7.0 Tf 300.00 400.00 Td (Kontowert) Tj ET
+BT /F1 8.0 Tf 28.40 360.00 Td (11111/999123) Tj ET
+BT /F1 8.0 Tf 160.00 360.00 Td (CHF) Tj ET
+BT /F1 8.0 Tf 234.43 360.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 304.43 360.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 374.43 360.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 439.43 360.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 504.42 360.00 Td (30.121,41) Tj ET
+BT /F1 8.0 Tf 594.43 360.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 644.42 360.00 Td (30.662,00) Tj ET
+BT /F1 8.0 Tf 709.42 360.00 Td (60.783,41) Tj ET
+BT /F1 8.0 Tf 799.43 360.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 28.40 330.00 Td (Gesamt) Tj ET
+BT /F1 8.0 Tf 120.00 330.00 Td (-) Tj ET
+BT /F1 8.0 Tf 160.00 330.00 Td (CHF) Tj ET
+BT /F1 8.0 Tf 234.43 330.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 304.43 330.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 374.43 330.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 439.43 330.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 504.42 330.00 Td (30.121,41) Tj ET
+BT /F1 8.0 Tf 594.43 330.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 644.42 330.00 Td (30.662,00) Tj ET
+BT /F1 8.0 Tf 709.42 330.00 Td (60.783,41) Tj ET
+BT /F1 8.0 Tf 799.43 330.00 Td (0,00) Tj ET
+BT /F1 8.0 Tf 28.40 220.00 Td (11111/999123) Tj ET
+BT /F1 8.0 Tf 160.00 220.00 Td (CHF) Tj ET
+BT /F1 8.0 Tf 224.42 220.00 Td (60.000,00) Tj ET
+BT /F1 8.0 Tf 324.42 220.00 Td (60.783,41) Tj ET
+BT /F1 8.0 Tf 429.98 220.00 Td (30,00) Tj ET
+BT /F1 8.0 Tf 517.32 220.00 Td (-71,59) Tj ET
+BT /F1 8.0 Tf 619.98 220.00 Td (70,00) Tj ET
+BT /F1 8.0 Tf 715.54 220.00 Td (783,41) Tj ET
+BT /F1 8.0 Tf 28.40 190.00 Td (Gesamt) Tj ET
+BT /F1 8.0 Tf 120.00 190.00 Td (-) Tj ET
+BT /F1 8.0 Tf 160.00 190.00 Td (CHF) Tj ET
+BT /F1 8.0 Tf 224.42 190.00 Td (60.000,00) Tj ET
+BT /F1 8.0 Tf 324.42 190.00 Td (60.783,41) Tj ET
+BT /F1 8.0 Tf 429.98 190.00 Td (30,00) Tj ET
+BT /F1 8.0 Tf 517.32 190.00 Td (-71,59) Tj ET
+BT /F1 8.0 Tf 619.98 190.00 Td (70,00) Tj ET
+BT /F1 8.0 Tf 715.54 190.00 Td (783,41) Tj ET
+BT /F1 8.0 Tf 22.80 30.20 Td (Saxo Bank CH / Testweg 1 / 8000 Zürich / Switzerland) Tj ET
+BT /F1 8.0 Tf 636.00 30.40 Td (CH-99999123) Tj ET
+BT /F1 8.0 Tf 751.00 30.40 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 633.00 21.00 Td (Währung: CHF) Tj ET
+BT /F1 8.0 Tf 713.00 21.10 Td (01-Jan-2026 - 30-Nov-2026) Tj ET
+BT /F1 8.0 Tf 400.00 10.30 Td (Seite 2 von 7) Tj ET
+BT /F1 8.0 Tf 605.00 11.30 Td (Konten: 11111/999123) Tj ET
+BT /F1 8.0 Tf 714.00 11.90 Td (Generiert um: 02-Dez-2026) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 16 0 R /MediaBox [0 0 841.9 595.3] /Contents 4 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 3756 >>
+stream
+BT /F1 24.0 Tf 26.00 559.40 Td (Bestände -) Tj ET
+BT /F1 24.0 Tf 168.70 559.40 Td (\(11111/999123\), CHF) Tj ET
+BT /F1 8.0 Tf 26.00 542.70 Td (Ab) Tj ET
+BT /F1 8.0 Tf 26.00 532.10 Td (30-Nov-2026) Tj ET
+BT /F1 16.0 Tf 28.40 467.30 Td (Einführung) Tj ET
+BT /F1 9.0 Tf 28.40 455.50 Td (In diesem Bereich werden alle Ihre aktuellen offenen Positionen in Kontowährung angezeigt.) Tj ET
+BT /F1 18.0 Tf 28.40 393.10 Td (Börsengehandelte Produkte \(ETF, ETC, ETN\)) Tj ET
+BT /F1 7.0 Tf 28.40 360.40 Td (Instrument) Tj ET
+BT /F1 7.0 Tf 121.80 360.40 Td (Symbol) Tj ET
+BT /F1 7.0 Tf 177.10 360.40 Td (Positions-ID) Tj ET
+BT /F1 7.0 Tf 378.70 360.40 Td (Menge) Tj ET
+BT /F1 7.0 Tf 424.90 360.40 Td (Umrechnungskurs) Tj ET
+BT /F1 7.0 Tf 501.90 360.40 Td (Eröffnungspreis) Tj ET
+BT /F1 7.0 Tf 576.10 360.40 Td (Aktueller Preis) Tj ET
+BT /F1 7.0 Tf 735.40 360.40 Td (G/V) Tj ET
+BT /F1 7.0 Tf 786.40 360.40 Td (Marktwert) Tj ET
+BT /F1 7.0 Tf 233.80 366.40 Td (Instrumentenwä) Tj ET
+BT /F1 7.0 Tf 304.40 366.40 Td (Datum der) Tj ET
+BT /F1 7.0 Tf 631.10 366.40 Td (Kursänderung in) Tj ET
+BT /F1 7.0 Tf 250.70 354.30 Td (hrung) Tj ET
+BT /F1 7.0 Tf 304.00 354.30 Td (Eröffnung) Tj ET
+BT /F1 7.0 Tf 681.10 354.30 Td (%) Tj ET
+BT /F1 7.0 Tf 28.40 336.30 Td (UBS Core MSCI World) Tj ET
+BT /F1 7.0 Tf 28.40 324.30 Td (UCITS ETF \(ISIN:) Tj ET
+BT /F1 7.0 Tf 28.40 312.30 Td (IE00BD4TXV59\)) Tj ET
+BT /F1 7.0 Tf 117.50 324.30 Td (WRDUSW:xswx) Tj ET
+BT /F1 7.0 Tf 177.10 324.30 Td (1000000001) Tj ET
+BT /F1 7.0 Tf 253.30 324.30 Td (CHF) Tj ET
+BT /F1 7.0 Tf 300.50 324.30 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 389.32 324.30 Td (200) Tj ET
+BT /F1 7.0 Tf 465.59 324.30 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 530.70 324.30 Td (30,1000) Tj ET
+BT /F1 7.0 Tf 599.70 324.30 Td (31,0500) Tj ET
+BT /F1 7.0 Tf 665.21 324.30 Td (3,16 %) Tj ET
+BT /F1 7.0 Tf 725.59 324.30 Td (190,00) Tj ET
+BT /F1 7.0 Tf 792.76 324.30 Td (6.210,00) Tj ET
+BT /F1 7.0 Tf 28.40 296.30 Td (Vanguard FTSE Global) Tj ET
+BT /F1 7.0 Tf 28.40 284.30 Td (All-Cap UCITS ETF) Tj ET
+BT /F1 7.0 Tf 28.40 272.30 Td (\(ISIN: IE000VAHT5T0\)) Tj ET
+BT /F1 7.0 Tf 117.50 284.30 Td (VALL:xswx) Tj ET
+BT /F1 7.0 Tf 177.10 284.30 Td (1000000002) Tj ET
+BT /F1 7.0 Tf 253.30 284.30 Td (USD) Tj ET
+BT /F1 7.0 Tf 300.50 284.30 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 383.49 284.30 Td (2.000) Tj ET
+BT /F1 7.0 Tf 465.59 284.30 Td (0,8800) Tj ET
+BT /F1 7.0 Tf 534.59 284.30 Td (4,5000) Tj ET
+BT /F1 7.0 Tf 603.59 284.30 Td (4,7000) Tj ET
+BT /F1 7.0 Tf 665.21 284.30 Td (4,44 %) Tj ET
+BT /F1 7.0 Tf 725.59 284.30 Td (397,00) Tj ET
+BT /F1 7.0 Tf 792.76 284.30 Td (8.272,00) Tj ET
+BT /F1 7.0 Tf 28.40 256.30 Td (Amundi Stoxx Europe 600) Tj ET
+BT /F1 7.0 Tf 28.40 244.30 Td (UCITS ETF \(ISIN:) Tj ET
+BT /F1 7.0 Tf 28.40 232.30 Td (LU0908500753\)) Tj ET
+BT /F1 7.0 Tf 117.50 244.30 Td (MEUD:xpar) Tj ET
+BT /F1 7.0 Tf 177.10 244.30 Td (1000000003) Tj ET
+BT /F1 7.0 Tf 253.30 244.30 Td (EUR) Tj ET
+BT /F1 7.0 Tf 300.50 244.30 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 393.22 244.30 Td (40) Tj ET
+BT /F1 7.0 Tf 465.59 244.30 Td (0,9300) Tj ET
+BT /F1 7.0 Tf 526.81 244.30 Td (245,0000) Tj ET
+BT /F1 7.0 Tf 595.81 244.30 Td (250,0000) Tj ET
+BT /F1 7.0 Tf 665.21 244.30 Td (2,04 %) Tj ET
+BT /F1 7.0 Tf 725.59 244.30 Td (180,00) Tj ET
+BT /F1 7.0 Tf 792.76 244.30 Td (9.300,00) Tj ET
+BT /F1 8.0 Tf 22.80 30.20 Td (Saxo Bank CH / Testweg 1 / 8000 Zürich / Switzerland) Tj ET
+BT /F1 8.0 Tf 636.00 30.40 Td (CH-99999123) Tj ET
+BT /F1 8.0 Tf 751.00 30.40 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 633.00 21.00 Td (Währung: CHF) Tj ET
+BT /F1 8.0 Tf 713.00 21.10 Td (01-Jan-2026 - 30-Nov-2026) Tj ET
+BT /F1 8.0 Tf 400.00 10.30 Td (Seite 3 von 7) Tj ET
+BT /F1 8.0 Tf 605.00 11.30 Td (Konten: 11111/999123) Tj ET
+BT /F1 8.0 Tf 714.00 11.90 Td (Generiert um: 02-Dez-2026) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 16 0 R /MediaBox [0 0 841.9 595.3] /Contents 6 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+8 0 obj
+<< /Length 4206 >>
+stream
+BT /F1 24.0 Tf 26.00 559.40 Td (Bestände -) Tj ET
+BT /F1 24.0 Tf 168.70 559.40 Td (\(11111/999123\), CHF) Tj ET
+BT /F1 8.0 Tf 26.00 542.70 Td (Ab) Tj ET
+BT /F1 8.0 Tf 26.00 532.10 Td (30-Nov-2026) Tj ET
+BT /F1 18.0 Tf 28.40 470.00 Td (Börsengehandelte Produkte \(ETF, ETC, ETN\)) Tj ET
+BT /F1 7.0 Tf 28.40 440.00 Td (Instrument) Tj ET
+BT /F1 7.0 Tf 121.80 440.00 Td (Symbol) Tj ET
+BT /F1 7.0 Tf 177.10 440.00 Td (Positions-ID) Tj ET
+BT /F1 7.0 Tf 378.70 440.00 Td (Menge) Tj ET
+BT /F1 7.0 Tf 424.90 440.00 Td (Umrechnungskurs) Tj ET
+BT /F1 7.0 Tf 501.90 440.00 Td (Eröffnungspreis) Tj ET
+BT /F1 7.0 Tf 576.10 440.00 Td (Aktueller Preis) Tj ET
+BT /F1 7.0 Tf 735.40 440.00 Td (G/V) Tj ET
+BT /F1 7.0 Tf 786.40 440.00 Td (Marktwert) Tj ET
+BT /F1 7.0 Tf 233.80 446.00 Td (Instrumentenwä) Tj ET
+BT /F1 7.0 Tf 304.40 446.00 Td (Datum der) Tj ET
+BT /F1 7.0 Tf 631.10 446.00 Td (Kursänderung in) Tj ET
+BT /F1 7.0 Tf 250.70 433.90 Td (hrung) Tj ET
+BT /F1 7.0 Tf 304.00 433.90 Td (Eröffnung) Tj ET
+BT /F1 7.0 Tf 681.10 433.90 Td (%) Tj ET
+BT /F1 7.0 Tf 28.40 405.00 Td (UBS ETF \(CH\) Gold) Tj ET
+BT /F1 7.0 Tf 28.40 393.00 Td (\(ISIN: CH0106027193\)) Tj ET
+BT /F1 7.0 Tf 117.50 405.00 Td (AUUSI:xswx) Tj ET
+BT /F1 7.0 Tf 177.10 405.00 Td (1000000004) Tj ET
+BT /F1 7.0 Tf 253.30 405.00 Td (CHF) Tj ET
+BT /F1 7.0 Tf 300.50 405.00 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 393.22 405.00 Td (50) Tj ET
+BT /F1 7.0 Tf 465.59 405.00 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 526.81 405.00 Td (118,0000) Tj ET
+BT /F1 7.0 Tf 595.81 405.00 Td (120,0000) Tj ET
+BT /F1 7.0 Tf 665.21 405.00 Td (1,69 %) Tj ET
+BT /F1 7.0 Tf 725.59 405.00 Td (100,00) Tj ET
+BT /F1 7.0 Tf 792.76 405.00 Td (6.000,00) Tj ET
+BT /F1 8.0 Tf 28.40 370.00 Td (Gesamt) Tj ET
+BT /F1 8.0 Tf 133.20 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 195.30 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 259.40 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 319.40 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 398.30 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 484.40 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 553.50 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 622.60 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 684.70 370.00 Td (-) Tj ET
+BT /F1 8.0 Tf 722.54 370.00 Td (867,00) Tj ET
+BT /F1 8.0 Tf 784.42 370.00 Td (29.782,00) Tj ET
+BT /F1 18.0 Tf 28.40 330.00 Td (Aktien) Tj ET
+BT /F1 7.0 Tf 28.40 300.00 Td (Instrument) Tj ET
+BT /F1 7.0 Tf 121.80 300.00 Td (Symbol) Tj ET
+BT /F1 7.0 Tf 177.10 300.00 Td (Positions-ID) Tj ET
+BT /F1 7.0 Tf 378.70 300.00 Td (Menge) Tj ET
+BT /F1 7.0 Tf 424.90 300.00 Td (Umrechnungskurs) Tj ET
+BT /F1 7.0 Tf 501.90 300.00 Td (Eröffnungspreis) Tj ET
+BT /F1 7.0 Tf 576.10 300.00 Td (Aktueller Preis) Tj ET
+BT /F1 7.0 Tf 735.40 300.00 Td (G/V) Tj ET
+BT /F1 7.0 Tf 786.40 300.00 Td (Marktwert) Tj ET
+BT /F1 7.0 Tf 233.80 306.00 Td (Instrumentenwä) Tj ET
+BT /F1 7.0 Tf 304.40 306.00 Td (Datum der) Tj ET
+BT /F1 7.0 Tf 631.10 306.00 Td (Kursänderung in) Tj ET
+BT /F1 7.0 Tf 250.70 293.90 Td (hrung) Tj ET
+BT /F1 7.0 Tf 304.00 293.90 Td (Eröffnung) Tj ET
+BT /F1 7.0 Tf 681.10 293.90 Td (%) Tj ET
+BT /F1 7.0 Tf 28.40 265.00 Td (Nestle SA) Tj ET
+BT /F1 7.0 Tf 28.40 253.00 Td (\(ISIN: CH0038863350\)) Tj ET
+BT /F1 7.0 Tf 117.50 265.00 Td (NESN:xswx) Tj ET
+BT /F1 7.0 Tf 177.10 265.00 Td (1000000005) Tj ET
+BT /F1 7.0 Tf 253.30 265.00 Td (CHF) Tj ET
+BT /F1 7.0 Tf 300.50 265.00 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 393.22 265.00 Td (10) Tj ET
+BT /F1 7.0 Tf 465.59 265.00 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 530.70 265.00 Td (90,0000) Tj ET
+BT /F1 7.0 Tf 599.70 265.00 Td (88,0000) Tj ET
+BT /F1 7.0 Tf 662.88 265.00 Td (-2,22 %) Tj ET
+BT /F1 7.0 Tf 727.15 265.00 Td (-20,00) Tj ET
+BT /F1 7.0 Tf 798.59 265.00 Td (880,00) Tj ET
+BT /F1 8.0 Tf 28.40 230.00 Td (Gesamt) Tj ET
+BT /F1 8.0 Tf 724.32 230.00 Td (-20,00) Tj ET
+BT /F1 8.0 Tf 795.54 230.00 Td (880,00) Tj ET
+BT /F1 8.0 Tf 22.80 30.20 Td (Saxo Bank CH / Testweg 1 / 8000 Zürich / Switzerland) Tj ET
+BT /F1 8.0 Tf 636.00 30.40 Td (CH-99999123) Tj ET
+BT /F1 8.0 Tf 751.00 30.40 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 633.00 21.00 Td (Währung: CHF) Tj ET
+BT /F1 8.0 Tf 713.00 21.10 Td (01-Jan-2026 - 30-Nov-2026) Tj ET
+BT /F1 8.0 Tf 400.00 10.30 Td (Seite 4 von 7) Tj ET
+BT /F1 8.0 Tf 605.00 11.30 Td (Konten: 11111/999123) Tj ET
+BT /F1 8.0 Tf 714.00 11.90 Td (Generiert um: 02-Dez-2026) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 16 0 R /MediaBox [0 0 841.9 595.3] /Contents 8 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+10 0 obj
+<< /Length 6196 >>
+stream
+BT /F1 24.0 Tf 26.00 559.40 Td (Transaktionen -) Tj ET
+BT /F1 24.0 Tf 200.00 559.40 Td (\(11111/999123\), CHF) Tj ET
+BT /F1 8.0 Tf 26.00 542.70 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 26.00 532.10 Td (01-Jan-2026 an 30-Nov-2026) Tj ET
+BT /F1 7.0 Tf 285.00 428.10 Td (Instrumenten) Tj ET
+BT /F1 7.0 Tf 392.00 428.10 Td (Eröffnung/Sc) Tj ET
+BT /F1 7.0 Tf 613.00 428.10 Td (Realisierte) Tj ET
+BT /F1 7.0 Tf 666.00 428.10 Td (Gebuchter) Tj ET
+BT /F1 7.0 Tf 712.00 428.10 Td (Gebuchte) Tj ET
+BT /F1 7.0 Tf 755.00 428.10 Td (Gesamtkoste) Tj ET
+BT /F1 7.0 Tf 28.00 422.10 Td (Trade-Datum) Tj ET
+BT /F1 7.0 Tf 87.00 422.10 Td (Valuta) Tj ET
+BT /F1 7.0 Tf 128.00 422.10 Td (Trade-ID) Tj ET
+BT /F1 7.0 Tf 173.00 422.10 Td (Produkt) Tj ET
+BT /F1 7.0 Tf 227.00 422.10 Td (Instrument) Tj ET
+BT /F1 7.0 Tf 342.00 422.10 Td (Ereignistyp) Tj ET
+BT /F1 7.0 Tf 457.00 422.10 Td (Menge) Tj ET
+BT /F1 7.0 Tf 514.00 422.10 Td (Kurs) Tj ET
+BT /F1 7.0 Tf 535.00 422.10 Td (Umrechnungskurs) Tj ET
+BT /F1 7.0 Tf 292.00 416.10 Td (währung) Tj ET
+BT /F1 7.0 Tf 405.00 416.10 Td (hluss) Tj ET
+BT /F1 7.0 Tf 636.00 416.10 Td (G/V) Tj ET
+BT /F1 7.0 Tf 679.00 416.10 Td (Betrag) Tj ET
+BT /F1 7.0 Tf 716.00 416.10 Td (Kosten) Tj ET
+BT /F1 7.0 Tf 795.00 416.10 Td (n) Tj ET
+BT /F1 8.0 Tf 28.00 387.40 Td (Gesamt) Tj ET
+BT /F1 8.0 Tf 96.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 141.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 185.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 244.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 306.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 360.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 413.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 477.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 528.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 565.00 387.40 Td (-) Tj ET
+BT /F1 8.0 Tf 629.98 387.40 Td (70,00) Tj ET
+BT /F1 8.0 Tf 664.42 387.40 Td (30.121,41) Tj ET
+BT /F1 8.0 Tf 717.32 387.40 Td (-71,59) Tj ET
+BT /F1 8.0 Tf 772.87 387.40 Td (-114,31) Tj ET
+BT /F1 7.0 Tf 28.00 353.90 Td (20-Nov-2026) Tj ET
+BT /F1 7.0 Tf 77.00 353.90 Td (20-Nov-2026) Tj ET
+BT /F1 7.0 Tf 141.00 353.90 Td (-) Tj ET
+BT /F1 7.0 Tf 173.00 353.90 Td (Barmittel) Tj ET
+BT /F1 7.0 Tf 220.00 353.90 Td (Nestle SA) Tj ET
+BT /F1 7.0 Tf 299.00 353.90 Td (CHF) Tj ET
+BT /F1 7.0 Tf 340.00 353.90 Td (Bardividende) Tj ET
+BT /F1 7.0 Tf 477.67 353.90 Td (-) Tj ET
+BT /F1 7.0 Tf 515.49 353.90 Td (0,000) Tj ET
+BT /F1 7.0 Tf 558.59 353.90 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 647.67 353.90 Td (-) Tj ET
+BT /F1 7.0 Tf 682.49 353.90 Td (30,00) Tj ET
+BT /F1 7.0 Tf 736.11 353.90 Td (0) Tj ET
+BT /F1 7.0 Tf 796.11 353.90 Td (0) Tj ET
+BT /F1 7.0 Tf 28.00 305.90 Td (10-Okt-2026) Tj ET
+BT /F1 7.0 Tf 77.00 305.90 Td (14-Okt-2026) Tj ET
+BT /F1 7.0 Tf 122.00 305.90 Td (2000000006) Tj ET
+BT /F1 7.0 Tf 173.00 305.90 Td (Aktie) Tj ET
+BT /F1 7.0 Tf 220.00 305.90 Td (Nestle SA) Tj ET
+BT /F1 7.0 Tf 299.00 305.90 Td (CHF) Tj ET
+BT /F1 7.0 Tf 340.00 311.90 Td (Kauf 10 @) Tj ET
+BT /F1 7.0 Tf 340.00 299.90 Td (90,00 CHF) Tj ET
+BT /F1 7.0 Tf 400.00 305.90 Td (To-Open) Tj ET
+BT /F1 7.0 Tf 472.22 305.90 Td (10) Tj ET
+BT /F1 7.0 Tf 511.59 305.90 Td (90,000) Tj ET
+BT /F1 7.0 Tf 558.59 305.90 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 647.67 305.90 Td (-) Tj ET
+BT /F1 7.0 Tf 676.26 305.90 Td (-905,68) Tj ET
+BT /F1 7.0 Tf 724.05 305.90 Td (-5,68) Tj ET
+BT /F1 7.0 Tf 784.05 305.90 Td (-5,68) Tj ET
+BT /F1 7.0 Tf 28.00 257.90 Td (05-Sep-2026) Tj ET
+BT /F1 7.0 Tf 77.00 257.90 Td (09-Sep-2026) Tj ET
+BT /F1 7.0 Tf 122.00 257.90 Td (2000000005) Tj ET
+BT /F1 7.0 Tf 180.00 257.90 Td (ETF) Tj ET
+BT /F1 7.0 Tf 220.00 267.90 Td (UBS ETF \(CH\)) Tj ET
+BT /F1 7.0 Tf 220.00 255.90 Td (Gold) Tj ET
+BT /F1 7.0 Tf 299.00 257.90 Td (CHF) Tj ET
+BT /F1 7.0 Tf 340.00 263.90 Td (Verkauf 10 @) Tj ET
+BT /F1 7.0 Tf 340.00 251.90 Td (125,00 CHF) Tj ET
+BT /F1 7.0 Tf 400.00 257.90 Td (To-Close) Tj ET
+BT /F1 7.0 Tf 469.88 257.90 Td (-10) Tj ET
+BT /F1 7.0 Tf 507.70 257.90 Td (125,000) Tj ET
+BT /F1 7.0 Tf 558.59 257.90 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 632.49 257.90 Td (70,00) Tj ET
+BT /F1 7.0 Tf 672.76 257.90 Td (1.244,06) Tj ET
+BT /F1 7.0 Tf 724.05 257.90 Td (-5,94) Tj ET
+BT /F1 7.0 Tf 784.05 257.90 Td (-5,94) Tj ET
+BT /F1 7.0 Tf 28.00 209.90 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 77.00 209.90 Td (17-Mär-2026) Tj ET
+BT /F1 7.0 Tf 122.00 209.90 Td (2000000004) Tj ET
+BT /F1 7.0 Tf 180.00 209.90 Td (ETF) Tj ET
+BT /F1 7.0 Tf 220.00 219.90 Td (UBS ETF \(CH\)) Tj ET
+BT /F1 7.0 Tf 220.00 207.90 Td (Gold) Tj ET
+BT /F1 7.0 Tf 299.00 209.90 Td (CHF) Tj ET
+BT /F1 7.0 Tf 340.00 215.90 Td (Kauf 60 @) Tj ET
+BT /F1 7.0 Tf 340.00 203.90 Td (118,00 CHF) Tj ET
+BT /F1 7.0 Tf 400.00 209.90 Td (To-Open) Tj ET
+BT /F1 7.0 Tf 472.22 209.90 Td (60) Tj ET
+BT /F1 7.0 Tf 507.70 209.90 Td (118,000) Tj ET
+BT /F1 7.0 Tf 558.59 209.90 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 647.67 209.90 Td (-) Tj ET
+BT /F1 7.0 Tf 670.42 209.90 Td (-7.090,31) Tj ET
+BT /F1 7.0 Tf 720.15 209.90 Td (-10,31) Tj ET
+BT /F1 7.0 Tf 780.15 209.90 Td (-10,31) Tj ET
+BT /F1 7.0 Tf 28.00 161.90 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 77.00 161.90 Td (17-Mär-2026) Tj ET
+BT /F1 7.0 Tf 122.00 161.90 Td (2000000003) Tj ET
+BT /F1 7.0 Tf 180.00 161.90 Td (ETF) Tj ET
+BT /F1 7.0 Tf 220.00 173.90 Td (Amundi Stoxx) Tj ET
+BT /F1 7.0 Tf 220.00 161.90 Td (Europe 600 UCITS) Tj ET
+BT /F1 7.0 Tf 220.00 149.90 Td (ETF) Tj ET
+BT /F1 7.0 Tf 299.00 161.90 Td (EUR) Tj ET
+BT /F1 7.0 Tf 340.00 167.90 Td (Kauf 40 @) Tj ET
+BT /F1 7.0 Tf 340.00 155.90 Td (245,00 EUR) Tj ET
+BT /F1 7.0 Tf 400.00 161.90 Td (To-Open) Tj ET
+BT /F1 7.0 Tf 472.22 161.90 Td (40) Tj ET
+BT /F1 7.0 Tf 507.70 161.90 Td (245,000) Tj ET
+BT /F1 7.0 Tf 558.59 161.90 Td (0,9400) Tj ET
+BT /F1 7.0 Tf 647.67 161.90 Td (-) Tj ET
+BT /F1 7.0 Tf 670.42 161.90 Td (-9.230,82) Tj ET
+BT /F1 7.0 Tf 720.15 161.90 Td (-18,82) Tj ET
+BT /F1 7.0 Tf 780.15 161.90 Td (-41,85) Tj ET
+BT /F1 8.0 Tf 22.80 30.20 Td (Saxo Bank CH / Testweg 1 / 8000 Zürich / Switzerland) Tj ET
+BT /F1 8.0 Tf 636.00 30.40 Td (CH-99999123) Tj ET
+BT /F1 8.0 Tf 751.00 30.40 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 633.00 21.00 Td (Währung: CHF) Tj ET
+BT /F1 8.0 Tf 713.00 21.10 Td (01-Jan-2026 - 30-Nov-2026) Tj ET
+BT /F1 8.0 Tf 400.00 10.30 Td (Seite 5 von 7) Tj ET
+BT /F1 8.0 Tf 605.00 11.30 Td (Konten: 11111/999123) Tj ET
+BT /F1 8.0 Tf 714.00 11.90 Td (Generiert um: 02-Dez-2026) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 16 0 R /MediaBox [0 0 841.9 595.3] /Contents 10 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+12 0 obj
+<< /Length 3974 >>
+stream
+BT /F1 24.0 Tf 26.00 559.40 Td (Transaktionen -) Tj ET
+BT /F1 24.0 Tf 200.00 559.40 Td (\(11111/999123\), CHF) Tj ET
+BT /F1 8.0 Tf 26.00 542.70 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 26.00 532.10 Td (01-Jan-2026 an 30-Nov-2026) Tj ET
+BT /F1 7.0 Tf 285.00 476.00 Td (Instrumenten) Tj ET
+BT /F1 7.0 Tf 392.00 476.00 Td (Eröffnung/Sc) Tj ET
+BT /F1 7.0 Tf 613.00 476.00 Td (Realisierte) Tj ET
+BT /F1 7.0 Tf 666.00 476.00 Td (Gebuchter) Tj ET
+BT /F1 7.0 Tf 712.00 476.00 Td (Gebuchte) Tj ET
+BT /F1 7.0 Tf 755.00 476.00 Td (Gesamtkoste) Tj ET
+BT /F1 7.0 Tf 28.00 470.00 Td (Trade-Datum) Tj ET
+BT /F1 7.0 Tf 87.00 470.00 Td (Valuta) Tj ET
+BT /F1 7.0 Tf 128.00 470.00 Td (Trade-ID) Tj ET
+BT /F1 7.0 Tf 173.00 470.00 Td (Produkt) Tj ET
+BT /F1 7.0 Tf 227.00 470.00 Td (Instrument) Tj ET
+BT /F1 7.0 Tf 342.00 470.00 Td (Ereignistyp) Tj ET
+BT /F1 7.0 Tf 457.00 470.00 Td (Menge) Tj ET
+BT /F1 7.0 Tf 514.00 470.00 Td (Kurs) Tj ET
+BT /F1 7.0 Tf 535.00 470.00 Td (Umrechnungskurs) Tj ET
+BT /F1 7.0 Tf 292.00 464.00 Td (währung) Tj ET
+BT /F1 7.0 Tf 405.00 464.00 Td (hluss) Tj ET
+BT /F1 7.0 Tf 636.00 464.00 Td (G/V) Tj ET
+BT /F1 7.0 Tf 679.00 464.00 Td (Betrag) Tj ET
+BT /F1 7.0 Tf 716.00 464.00 Td (Kosten) Tj ET
+BT /F1 7.0 Tf 795.00 464.00 Td (n) Tj ET
+BT /F1 7.0 Tf 28.00 420.00 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 77.00 420.00 Td (17-Mär-2026) Tj ET
+BT /F1 7.0 Tf 122.00 420.00 Td (2000000002) Tj ET
+BT /F1 7.0 Tf 180.00 420.00 Td (ETF) Tj ET
+BT /F1 7.0 Tf 220.00 432.00 Td (Vanguard FTSE) Tj ET
+BT /F1 7.0 Tf 220.00 420.00 Td (Global All-Cap) Tj ET
+BT /F1 7.0 Tf 220.00 408.00 Td (UCITS ETF) Tj ET
+BT /F1 7.0 Tf 299.00 420.00 Td (USD) Tj ET
+BT /F1 7.0 Tf 340.00 426.00 Td (Kauf 2000 @) Tj ET
+BT /F1 7.0 Tf 340.00 414.00 Td (4,50 USD) Tj ET
+BT /F1 7.0 Tf 400.00 420.00 Td (To-Open) Tj ET
+BT /F1 7.0 Tf 462.49 420.00 Td (2.000) Tj ET
+BT /F1 7.0 Tf 515.49 420.00 Td (4,500) Tj ET
+BT /F1 7.0 Tf 558.59 420.00 Td (0,8750) Tj ET
+BT /F1 7.0 Tf 647.67 420.00 Td (-) Tj ET
+BT /F1 7.0 Tf 670.42 420.00 Td (-7.891,81) Tj ET
+BT /F1 7.0 Tf 720.15 420.00 Td (-16,81) Tj ET
+BT /F1 7.0 Tf 780.15 420.00 Td (-36,50) Tj ET
+BT /F1 7.0 Tf 28.00 372.00 Td (15-Mär-2026) Tj ET
+BT /F1 7.0 Tf 77.00 372.00 Td (17-Mär-2026) Tj ET
+BT /F1 7.0 Tf 122.00 372.00 Td (2000000001) Tj ET
+BT /F1 7.0 Tf 180.00 372.00 Td (ETF) Tj ET
+BT /F1 7.0 Tf 220.00 382.00 Td (UBS Core MSCI) Tj ET
+BT /F1 7.0 Tf 220.00 370.00 Td (World UCITS ETF) Tj ET
+BT /F1 7.0 Tf 299.00 372.00 Td (CHF) Tj ET
+BT /F1 7.0 Tf 340.00 378.00 Td (Kauf 200 @) Tj ET
+BT /F1 7.0 Tf 340.00 366.00 Td (30,10 CHF) Tj ET
+BT /F1 7.0 Tf 400.00 372.00 Td (To-Open) Tj ET
+BT /F1 7.0 Tf 468.32 372.00 Td (200) Tj ET
+BT /F1 7.0 Tf 511.59 372.00 Td (30,100) Tj ET
+BT /F1 7.0 Tf 558.59 372.00 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 647.67 372.00 Td (-) Tj ET
+BT /F1 7.0 Tf 670.42 372.00 Td (-6.034,03) Tj ET
+BT /F1 7.0 Tf 720.15 372.00 Td (-14,03) Tj ET
+BT /F1 7.0 Tf 780.15 372.00 Td (-14,03) Tj ET
+BT /F1 7.0 Tf 28.00 324.00 Td (01-Feb-2026) Tj ET
+BT /F1 7.0 Tf 77.00 324.00 Td (01-Feb-2026) Tj ET
+BT /F1 7.0 Tf 141.00 324.00 Td (-) Tj ET
+BT /F1 7.0 Tf 173.00 324.00 Td (Barmittel) Tj ET
+BT /F1 7.0 Tf 299.00 324.00 Td (CHF) Tj ET
+BT /F1 7.0 Tf 340.00 324.00 Td (Einlage) Tj ET
+BT /F1 7.0 Tf 477.67 324.00 Td (-) Tj ET
+BT /F1 7.0 Tf 515.49 324.00 Td (0,000) Tj ET
+BT /F1 7.0 Tf 558.59 324.00 Td (1,0000) Tj ET
+BT /F1 7.0 Tf 647.67 324.00 Td (-) Tj ET
+BT /F1 7.0 Tf 668.86 324.00 Td (60.000,00) Tj ET
+BT /F1 7.0 Tf 736.11 324.00 Td (0) Tj ET
+BT /F1 7.0 Tf 796.11 324.00 Td (0) Tj ET
+BT /F1 8.0 Tf 22.80 30.20 Td (Saxo Bank CH / Testweg 1 / 8000 Zürich / Switzerland) Tj ET
+BT /F1 8.0 Tf 636.00 30.40 Td (CH-99999123) Tj ET
+BT /F1 8.0 Tf 751.00 30.40 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 633.00 21.00 Td (Währung: CHF) Tj ET
+BT /F1 8.0 Tf 713.00 21.10 Td (01-Jan-2026 - 30-Nov-2026) Tj ET
+BT /F1 8.0 Tf 400.00 10.30 Td (Seite 6 von 7) Tj ET
+BT /F1 8.0 Tf 605.00 11.30 Td (Konten: 11111/999123) Tj ET
+BT /F1 8.0 Tf 714.00 11.90 Td (Generiert um: 02-Dez-2026) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 16 0 R /MediaBox [0 0 841.9 595.3] /Contents 12 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+14 0 obj
+<< /Length 3273 >>
+stream
+BT /F1 24.0 Tf 26.00 559.40 Td (Buchungsnachweis -) Tj ET
+BT /F1 24.0 Tf 250.00 559.40 Td (\(11111/999123\), CHF) Tj ET
+BT /F1 7.0 Tf 30.00 470.00 Td (Produkt) Tj ET
+BT /F1 7.0 Tf 200.00 470.00 Td (Typ) Tj ET
+BT /F1 7.0 Tf 400.00 470.00 Td (Debit) Tj ET
+BT /F1 7.0 Tf 540.00 470.00 Td (Kredit) Tj ET
+BT /F1 7.0 Tf 690.00 470.00 Td (Gesamt) Tj ET
+BT /F1 8.0 Tf 30.00 440.00 Td (Gesamt) Tj ET
+BT /F1 8.0 Tf 200.00 440.00 Td (-) Tj ET
+BT /F1 8.0 Tf 401.75 440.00 Td (-31.158,59) Tj ET
+BT /F1 8.0 Tf 544.42 440.00 Td (61.280,00) Tj ET
+BT /F1 8.0 Tf 694.42 440.00 Td (30.121,41) Tj ET
+BT /F1 7.0 Tf 30.00 411.00 Td (Börsengehandelte Produkte \(ETF,) Tj ET
+BT /F1 7.0 Tf 30.00 399.00 Td (ETC, ETN\)) Tj ET
+BT /F1 7.0 Tf 200.00 405.00 Td (Aktienbetrag) Tj ET
+BT /F1 7.0 Tf 406.53 405.00 Td (-30.187,00) Tj ET
+BT /F1 7.0 Tf 552.76 405.00 Td (1.250,00) Tj ET
+BT /F1 7.0 Tf 696.53 405.00 Td (-28.937,00) Tj ET
+BT /F1 7.0 Tf 30.00 373.00 Td (Aktien) Tj ET
+BT /F1 7.0 Tf 200.00 373.00 Td (Aktienbetrag) Tj ET
+BT /F1 7.0 Tf 416.26 373.00 Td (-900,00) Tj ET
+BT /F1 7.0 Tf 577.67 373.00 Td (-) Tj ET
+BT /F1 7.0 Tf 706.26 373.00 Td (-900,00) Tj ET
+BT /F1 7.0 Tf 30.00 341.00 Td (Bar) Tj ET
+BT /F1 7.0 Tf 200.00 341.00 Td (Barbetrag) Tj ET
+BT /F1 7.0 Tf 437.67 341.00 Td (-) Tj ET
+BT /F1 7.0 Tf 548.86 341.00 Td (60.000,00) Tj ET
+BT /F1 7.0 Tf 698.86 341.00 Td (60.000,00) Tj ET
+BT /F1 7.0 Tf 30.00 309.00 Td (Aktien) Tj ET
+BT /F1 7.0 Tf 200.00 309.00 Td (Bardividende) Tj ET
+BT /F1 7.0 Tf 437.67 309.00 Td (-) Tj ET
+BT /F1 7.0 Tf 562.49 309.00 Td (30,00) Tj ET
+BT /F1 7.0 Tf 712.49 309.00 Td (30,00) Tj ET
+BT /F1 7.0 Tf 30.00 283.00 Td (Börsengehandelte Produkte \(ETF,) Tj ET
+BT /F1 7.0 Tf 30.00 271.00 Td (ETC, ETN\)) Tj ET
+BT /F1 7.0 Tf 200.00 277.00 Td (Provision) Tj ET
+BT /F1 7.0 Tf 420.15 277.00 Td (-30,00) Tj ET
+BT /F1 7.0 Tf 577.67 277.00 Td (-) Tj ET
+BT /F1 7.0 Tf 710.15 277.00 Td (-30,00) Tj ET
+BT /F1 7.0 Tf 30.00 251.00 Td (Börsengehandelte Produkte \(ETF,) Tj ET
+BT /F1 7.0 Tf 30.00 239.00 Td (ETC, ETN\)) Tj ET
+BT /F1 7.0 Tf 200.00 251.00 Td (Schweizerische Stempelgebühr) Tj ET
+BT /F1 7.0 Tf 200.00 239.00 Td (Ausland) Tj ET
+BT /F1 7.0 Tf 420.15 245.00 Td (-34,66) Tj ET
+BT /F1 7.0 Tf 577.67 245.00 Td (-) Tj ET
+BT /F1 7.0 Tf 710.15 245.00 Td (-34,66) Tj ET
+BT /F1 7.0 Tf 30.00 219.00 Td (Börsengehandelte Produkte \(ETF,) Tj ET
+BT /F1 7.0 Tf 30.00 207.00 Td (ETC, ETN\)) Tj ET
+BT /F1 7.0 Tf 200.00 219.00 Td (Schweizerische Stempelgebühr) Tj ET
+BT /F1 7.0 Tf 200.00 207.00 Td (Inland) Tj ET
+BT /F1 7.0 Tf 424.05 213.00 Td (-6,93) Tj ET
+BT /F1 7.0 Tf 577.67 213.00 Td (-) Tj ET
+BT /F1 7.0 Tf 714.05 213.00 Td (-6,93) Tj ET
+BT /F1 10.0 Tf 30.00 171.00 Td (Nicht gebuchte Rückstellungen ab 30-Nov-2026) Tj ET
+BT /F1 8.0 Tf 30.00 151.00 Td (Keine Daten für den ausgewählten Zeitraum) Tj ET
+BT /F1 8.0 Tf 22.80 30.20 Td (Saxo Bank CH / Testweg 1 / 8000 Zürich / Switzerland) Tj ET
+BT /F1 8.0 Tf 636.00 30.40 Td (CH-99999123) Tj ET
+BT /F1 8.0 Tf 751.00 30.40 Td (Berichtszeitraum) Tj ET
+BT /F1 8.0 Tf 633.00 21.00 Td (Währung: CHF) Tj ET
+BT /F1 8.0 Tf 713.00 21.10 Td (01-Jan-2026 - 30-Nov-2026) Tj ET
+BT /F1 8.0 Tf 400.00 10.30 Td (Seite 7 von 7) Tj ET
+BT /F1 8.0 Tf 605.00 11.30 Td (Konten: 11111/999123) Tj ET
+BT /F1 8.0 Tf 714.00 11.90 Td (Generiert um: 02-Dez-2026) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 16 0 R /MediaBox [0 0 841.9 595.3] /Contents 14 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+16 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R] /Count 7 >>
+endobj
+17 0 obj
+<< /Type /Catalog /Pages 16 0 R >>
+endobj
+18 0 obj
+<< /Title (TESTDATEN Saxo-Layout, frei erfunden) /Producer (anlage-app tests) >>
+endobj
+xref
+0 19
+0000000000 65535 f 
+0000000009 00000 n 
+0000000106 00000 n 
+0000001048 00000 n 
+0000001179 00000 n 
+0000003960 00000 n 
+0000004091 00000 n 
+0000007899 00000 n 
+0000008030 00000 n 
+0000012288 00000 n 
+0000012419 00000 n 
+0000018668 00000 n 
+0000018801 00000 n 
+0000022828 00000 n 
+0000022961 00000 n 
+0000026287 00000 n 
+0000026420 00000 n 
+0000026517 00000 n 
+0000026568 00000 n 
+trailer
+<< /Size 19 /Root 17 0 R /Info 18 0 R >>
+startxref
+26665
+%%EOF

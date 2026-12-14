@@ -44,4 +44,5 @@ for (const row of SITEMAP) {
   assert.ok(row.alt && row.neu && row.href && row.expect, JSON.stringify(row));
   assert.equal(R.legacyRedirect(row.href), null, `Karte ${row.href} ist neu`);
 }
+{ const r = R.parseRoute('#depot/analyse'); assert.equal(r.area, 'depot'); assert.equal(r.sub, 'analyse'); assert.equal(r.key, 'depot/analyse'); }
 console.log('routes ok:', Object.keys(map).length, 'Weiterleitungen,', SITEMAP.length, 'Karte-Zeilen');

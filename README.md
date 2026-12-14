@@ -1,4 +1,4 @@
-# Anlage-App (v13)
+# Anlage-App (v14)
 
 Persönlicher Anlage-Advisor: «Bin ich auf Kurs?» Statische PWA (HTML/JS/CSS, kein Build-Schritt). Gehandelt wird immer von Hand bei Saxo. **Keine Anlageberatung.**
 
@@ -21,11 +21,11 @@ python3 -m http.server 18431
 ```
 
 - Unit-Tests: `for t in tests/*.test.mjs; do node $t; done` (calc, analyse, entdecken, genius, ideas, routes, migrate, heute)
-- Browser-Smoke-Test: `python3 tests/smoke.py http://localhost:18431/` (Playwright; leerer Start, Aufbauplan, Fachansicht pro Bildschirm, Monat abschliessen, Kauf erfassen mit Rüstungs-Hinweis, Mix, alle Zeilen der Karte, Sicherung, Migration v12→v13, alte Links, CSV-Import). Testdaten liegen nur in `tests/fixtures/` und sind frei erfunden.
+- Browser-Smoke-Test: `python3 tests/smoke.py http://localhost:18431/` (Playwright; leerer Start, Aufbauplan, Fachansicht pro Bildschirm, Monat abschliessen, Kauf erfassen mit Rüstungs-Hinweis, Mix, alle Zeilen der Karte, Sicherung, Migration v12→v14, alte Links, CSV-Import, Depot-Analyse mit dem synthetischen Testbericht: Upload, keine fremden Anfragen, Übernahme ohne Doppel, Löschen). Testdaten liegen nur in `tests/fixtures/` und sind frei erfunden.
 
 Die App liegt in `app/`. GitHub Pages wird über GitHub Actions aus diesem Ordner veröffentlicht. Daten bleiben im Browser (localStorage); der Programmcode enthält keine persönlichen Daten.
 
-Module: `js/calc.js` (Rechnungen), `js/etfs.js` (ETF-Vorschläge), `js/csv.js` (CSV + Spaltenzuordnung), `js/store.js` (localStorage, Sicherung), `js/migrate.js` (Datenmigration v12→v13), `js/routes.js` (Bereiche, alte Links, Fachansicht pro Bildschirm), `js/heute.js` (eine nächste Handlung), `js/sitemap.js` (Karte alt → neu), `js/analyse.js` / `js/analyse-ui.js` (Analyse), `js/kurse.js` (Kursdatei), `js/dropbox-sync.js` (Dropbox-PKCE), `js/entdecken.js` / `js/entdecken-ui.js` (Entdecken), `js/app.js` (UI).
+Module: `js/calc.js` (Rechnungen), `js/etfs.js` (ETF-Vorschläge), `js/csv.js` (CSV + Spaltenzuordnung), `js/store.js` (localStorage, Sicherung), `js/migrate.js` (Datenmigration v12→v13→v14), `js/saxo-pdf.js` (Saxo-PDF lesen), `js/depot-analyse.js` (Depot-Analyse), `js/routes.js` (Bereiche, alte Links, Fachansicht pro Bildschirm), `js/heute.js` (eine nächste Handlung), `js/sitemap.js` (Karte alt → neu), `js/analyse.js` / `js/analyse-ui.js` (Analyse), `js/kurse.js` (Kursdatei), `js/dropbox-sync.js` (Dropbox-PKCE), `js/entdecken.js` / `js/entdecken-ui.js` (Entdecken), `js/app.js` (UI).
 
 ## Aufbau seit v13
 
@@ -40,6 +40,15 @@ Vier Bereiche statt neun, plus Zahnrad für Einstellungen:
 - Alte Links (`#analyse/…`, `#entdecken/…`, `#genius/…`, `#lage`, `#themen/…` usw.) werden umgeleitet. Vollständige Karte: [`docs/sitemap-v13.md`](docs/sitemap-v13.md).
 - Daten: `localStorage["anlage-app-v1"]` bleibt; die Migration ergänzt nur `schema: 13` und `ui` und legt vorher einmalig eine Kopie unter `anlage-app-v1-vor-v13` an (in den Einstellungen herunterladbar).
 - Die klickbare Skizze liegt weiter unter `/skizze/`, ist aber nicht verlinkt.
+
+## Depot-Analyse (v14)
+
+`#depot/analyse` liest den Saxo-«Transaktions- und Saldenbericht» (PDF, Deutsch) und vergleicht ihn mit dem Plan: Überblick (Kontowert, Cash/investiert, G/V je Position), Bausteine gegen Zielbänder, Regionen per Look-through (Schätzung mit Quelle und Stand), Europa-Spanne gegen die Region-Einstellung, Vergleich mit den ETF-Vorschlägen, Kosten (Kommission, Umsatzabgabe Inland/Ausland, % vom Handelsvolumen, geschätzte Umrechnungskosten) und Aufbau. Optional «In Mein Depot übernehmen» mit Vorschau; idempotent über Saxo-Positions-ID/ISIN und Trade-ID.
+
+- Datenschutz: Das PDF wird nur im Browser gelesen (pdf.js 6.5.438, Legacy-Build, unter `app/vendor/pdfjs/`, Apache-2.0, lazy geladen). Nichts wird hochgeladen. Gespeichert wird nur das Ergebnis unter `depotAnalyse` in `localStorage`; Kontonummern nur maskiert (letzte 3 Ziffern), kein Name, keine Adresse, kein Rohtext. «Bericht löschen» entfernt es.
+- Daten: `app/data/depot-analyse-2026-12.json` (Länderaufteilung VALL laut Vanguard-Factsheet 31.08.2026, TER, Saxo-Umrechnungsgebühr, Umsatzabgabe) mit Quelle und Datum.
+- Tests: `tests/saxo-pdf.test.mjs`, `tests/depot-analyse.test.mjs` mit `tests/fixtures/saxo-testbericht.pdf`. Dieser Bericht ist FREI ERFUNDEN (Konto CH-99999123, Zahlen erfunden) und wird von `tests/fixtures/make-saxo-testbericht.py` erzeugt. Echte Berichte gehören nie ins Repository.
+- Migration: `schema: 14`, sonst nichts geändert; vorher einmalige Kopie unter `anlage-app-v1-vor-v14`.
 
 ## Darstellung
 

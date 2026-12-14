@@ -25,6 +25,7 @@ export const DEPOT = [
   { slug: 'ausgleich', label: 'Ausgleich' },
   { slug: 'aufbau', label: 'Aufbau' },
   { slug: 'positionen', label: 'Positionen' },
+  { slug: 'analyse', label: 'Analyse' },
 ];
 export const IDEEN = [
   { slug: '', label: 'Themen' },
@@ -87,7 +88,7 @@ export function parseRoute(hash) {
     case 'depot': {
       const sub = DEPOT.some(d => d.slug === r.sub) ? r.sub : '';
       r.sub = sub; r.key = 'depot' + (sub ? '/' + sub : '');
-      r.legacy = { view: { '': null, ausgleich: 'rebalancing', aufbau: 'aufbau', positionen: 'portfolio' }[sub] };
+      r.legacy = { view: { '': null, ausgleich: 'rebalancing', aufbau: 'aufbau', positionen: 'portfolio', analyse: null }[sub] };
       break;
     }
     case 'ideen':

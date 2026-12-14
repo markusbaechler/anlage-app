@@ -4,7 +4,7 @@ import { DEFAULT_ETFS, ETF_KRITERIEN } from './etfs.js';
 import { parseCSV, FIELDS, guessMapping } from './csv.js';
 import * as R from './routes.js';
 import * as H from './heute.js';
-import { BACKUP_KEY } from './migrate.js';
+import { BACKUP_KEY, BACKUP_KEY_V14 } from './migrate.js';
 import { SITEMAP } from './sitemap.js';
 import * as D from './delight.js';
 import * as Ideas from './ideas.js';
@@ -17,6 +17,8 @@ import * as Kurse from './kurse.js';
 import * as DBX from './dropbox-sync.js';
 import * as Ent from './entdecken.js';
 import * as EntUI from './entdecken-ui.js';
+import * as SX from './saxo-pdf.js';
+import * as DA from './depot-analyse.js';
 
 const { fmtCHF, fmtPct, fmtNum, fmtDate, parseNum, LABEL } = C;
 let state = load();
@@ -138,6 +140,7 @@ function render() {
   catch (e) { console.error(e); html = `<h1>Diese Ansicht klemmt</h1><section class="card"><p>${esc(e.message || e)}</p><a class="btn primary" href="#heute">Zu Heute</a></section>`; title = 'Fehler'; }
   const mainEl = $('#main');
   mainEl.innerHTML = R.rewriteLinks(html);
+  mainEl.querySelectorAll('nav.tabs').forEach(n => { const on = n.querySelector('a.on'); if (on && on.offsetLeft + on.offsetWidth > n.clientWidth) n.scrollLeft = on.offsetLeft - 16; });
   const fon = fachOn(r.key);
   document.body.classList.toggle('fach-on', fon);
   if (fon) mainEl.querySelectorAll('details.fach, details.more').forEach(d => { d.open = true; });
@@ -191,7 +194,7 @@ function vHeute() {
   if (acts.length) {
     const m = acts[0];
     const btn = m.action ? `<button type="button" class="btn primary big" data-action="${m.action}">${esc(m.cta)}</button>` : `<a class="btn primary big" href="${m.href}">${esc(m.cta)}</a>`;
-    h += `<section class="card next" data-next="${esc(m.id)}"><p class="label">Als Nächstes</p>${m.level !== 'todo' ? `<div class="mb">${pill(m.level)}</div>` : ''}<h2 class="next-t">${esc(m.titel)}</h2><p class="muted">${esc(m.warum)}</p>${btn}${m.id === 'start' ? '<a class="btn ghost" href="#depot/positionen">Ich habe schon Positionen</a>' : ''}</section>`;
+    h += `<section class="card next" data-next="${esc(m.id)}"><p class="label">Als Nächstes</p>${m.level !== 'todo' ? `<div class="mb">${pill(m.level)}</div>` : ''}<h2 class="next-t">${esc(m.titel)}</h2><p class="muted">${esc(m.warum)}</p>${btn}${m.id === 'start' ? '<a class="btn ghost" href="#depot/analyse">Ich habe schon ein Depot: Saxo-Bericht laden</a>' : ''}</section>`;
     const rest = acts.slice(1);
     if (rest.length) h += `<section class="card flat danach"><p class="label">Danach</p><ul class="list">${rest.map(a => `<li><a href="${a.href || '#heute'}" ${a.action ? `data-action="${a.action}"` : ''}><span class="lvdot ${a.level}" aria-label="${esc((LV[a.level] || LV.todo)[1])}">${(LV[a.level] || LV.todo)[0]}</span><span class="grow"><b>${esc(a.titel)}</b><span class="cap">${esc(a.warum)}</span></span><span class="chev" aria-hidden="true">›</span></a></li>`).join('')}</ul></section>`;
   } else {
@@ -237,6 +240,7 @@ function vDepot(r) {
   if (sub === 'ausgleich') return [top + stripHead(vRebal()), 'Ausgleich · Mein Depot'];
   if (sub === 'aufbau') return [top + stripHead(vAufbau()), 'Aufbau · Mein Depot'];
   if (sub === 'positionen') return [top + stripHead(vPortfolio()), 'Positionen · Mein Depot'];
+  if (sub === 'analyse') return [top + vDepotAnalyse(), 'Analyse · Mein Depot'];
   const st = status(); const pi = planInfo();
   let h = top;
   if (!(st.total > 0)) {
@@ -261,6 +265,194 @@ function vDepot(r) {
   </ul></section>`;
   h += fach(fachTable(st) + '<h4>Limiten</h4>' + limitsTable(st));
   return [h, 'Mein Depot'];
+}
+
+// ---------- Mein Depot › Analyse (Saxo-Bericht) ----------
+// Die PDF-Datei wird nur im Browser gelesen (pdf.js aus vendor/). Gespeichert wird nur das Ergebnis in localStorage.
+let daData = null, daBusy = false, daError = null;
+async function loadPdfjs() {
+  const base = new URL('vendor/pdfjs/', document.baseURI);
+  const m = await import(new URL('pdf.min.mjs', base).href);
+  m.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', base).href;
+  return m;
+}
+async function readSaxoFile(file) {
+  if (!file) return;
+  daError = null;
+  if (!/\.pdf$/i.test(file.name || '') && file.type !== 'application/pdf') { daError = { msg: 'Das ist keine PDF-Datei. Bitte den Saxo-Bericht als PDF wählen.' }; render(); return; }
+  if (file.size > 25e6) { daError = { msg: 'Die Datei ist grösser als 25 MB. Ist das wirklich der Saxo-Bericht?' }; render(); return; }
+  daBusy = true; render();
+  try {
+    const pdfjs = await loadPdfjs();
+    const lines = await SX.extractPdfLines(await file.arrayBuffer(), pdfjs);
+    const rep = SX.parseSaxoReport(lines);
+    if (!rep.ok) { daError = { msg: 'Der Bericht liess sich nicht vollständig lesen. Er wurde nicht gespeichert.', rep }; return; }
+    state.depotAnalyse = { bericht: rep, importiert: null };
+    save(state);
+    toast('Bericht gelesen. Nichts wurde hochgeladen.');
+  } catch (e) {
+    console.warn(e);
+    daError = { msg: /password/i.test(e?.name || e?.message || '') ? 'Die PDF-Datei ist mit einem Passwort geschützt. Bitte ohne Passwort exportieren.' : 'Die Datei konnte nicht gelesen werden (' + (e?.message || e) + ').' };
+  } finally { daBusy = false; render(); }
+}
+function daPlan() {
+  const pi = planInfo(); if (!pi) return null;
+  const n = pi.next;
+  const offen = n ? n.items.filter(i => !i.done) : [];
+  return { active: pi.active, planned: pi.planned, done: pi.done, overdue: pi.overdue, next: n ? { nr: n.nr, datum: n.datum, chf: offen.reduce((s, i) => s + (i.chf || 0), 0), offen: offen.length } : null };
+}
+function daRecommended() {
+  try {
+    if (etfUniversum.length) {
+      const { mix } = currentMix();
+      const out = (mix.lines || []).map(l => ({ ...l.etf, rolle: l.block }));
+      if (mix.goldEtf) out.push({ ...mix.goldEtf, rolle: 'gold' });
+      for (const e of state.settings.etfs) if (e.aktiv && e.isin && !out.some(o => String(o.isin || '').toUpperCase() === e.isin.toUpperCase())) out.push({ ...e, sixCcy: e.whg, rolle: e.rolle });
+      for (const o of out) if (!o.index) { const u = etfUniversum.find(x => String(x.isin || '').toUpperCase() === String(o.isin || '').toUpperCase()); if (u && u.index) o.index = u.index; }
+      if (out.length) return out;
+    }
+  } catch (e) { console.warn(e); }
+  return state.settings.etfs.filter(e => e.aktiv && ['welt', 'schweiz', 'gold'].includes(e.rolle)).map(e => ({ ...e, sixCcy: e.whg, rolle: e.rolle }));
+}
+function daCtx() {
+  let mixWeights = null;
+  try { if (etfUniversum.length) mixWeights = currentMix().mix.weights || null; } catch (e) { console.warn(e); }
+  return {
+    targets: state.settings.targets, limits: state.settings.limits, prefs: G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS), mixWeights,
+    recommended: daRecommended(), appEtfs: state.settings.etfs, universum: etfUniversum, lookCatalog, daData, plan: daPlan(),
+    defence: (t, n) => defenceForTicker(t, n), viewLabel: v => (G.VIEW_OPTIONS.find(o => o.value === v) || {}).label || v || '–',
+  };
+}
+const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmtCHF(Math.abs(n || 0));
+const gvCls = n => n > 0 ? 'pos-g' : n < 0 ? 'neg' : '';
+function daFileButton(label, primary) {
+  return '<label class="btn ' + (primary ? 'primary big' : 'ghost') + ' filebtn"><input type="file" id="saxoFile" accept="application/pdf,.pdf" hidden>' + label + '</label>';
+}
+function daErrorCard() {
+  if (!daError) return '';
+  const r = daError.rep; const SEC = { konto: 'Kontostand-Übersicht', bestand: 'Bestände', trans: 'Transaktionen', buch: 'Buchungsnachweis' };
+  let h = '<section class="card alert"><div class="mb">' + pill('gelb', 'Nicht gespeichert') + '</div><p class="statement">' + esc(daError.msg) + '</p>';
+  if (r) {
+    h += '<p class="label">Das wurde erkannt</p><ul class="plain">'
+      + '<li>' + (r.erkannt?.seiten || 0) + ' Seite(n); Abschnitte: ' + esc((r.erkannt?.abschnitte || []).map(s => SEC[s] || s).join(', ') || 'keiner') + '</li>'
+      + '<li>' + (r.erkannt?.positionen || 0) + ' Position(en), ' + (r.erkannt?.transaktionen || 0) + ' Transaktion(en), ' + (r.erkannt?.buchungen || 0) + ' Buchung(en)</li>'
+      + (r.kontostand?.end ? '<li>Kontowert ' + fmtCHF(r.kontostand.end.kontowert, 2) + '</li>' : '<li>Kein Kontowert gefunden</li>')
+      + (r.warnungen || []).map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>';
+  }
+  h += '<p class="cap">Erwartet wird der Saxo-«Transaktions- und Saldenbericht» als PDF (Deutsch).</p></section>';
+  return h;
+}
+function daMeter(x, planActive) {
+  const lv = x.inBand ? 'gruen' : planActive ? 'grau' : 'gelb';
+  const max = Math.max(60, (x.max || 0) + 5, Math.min(100, x.pct + 5));
+  return '<div class="meter"><div class="mhead"><span>' + BLOCK_ICON[x.b] + ' <b>' + LABEL[x.b] + '</b></span><span class="num">' + fmtPct(x.pct, 0) + ' ' + pill(lv, x.inBand ? 'im Band' : planActive ? 'im Aufbau' : 'ausserhalb') + '</span></div>'
+    + '<div class="mbar" role="img" aria-label="' + LABEL[x.b] + ' ' + fmtPct(x.pct, 0) + ', Ziel ' + x.target + ' Prozent"><span class="band" style="left:' + (x.min / max * 100) + '%;width:' + ((x.max - x.min) / max * 100) + '%"></span><span class="fill ' + lv + '" style="width:' + Math.min(100, x.pct / max * 100) + '%"></span><span class="tick" style="left:' + (x.target / max * 100) + '%"></span></div>'
+    + '<p class="cap">Ziel ' + x.target + ' % · ' + term('band', 'Zielband') + ' ' + x.min + '–' + x.max + ' % · ' + fmtCHF(x.chf) + '</p></div>';
+}
+function vDepotAnalyse() {
+  const da = state.depotAnalyse; const rep = da?.bericht;
+  let h = '';
+  if (daBusy) return '<section class="card one"><p class="label">Depot-Analyse</p><p class="statement">Der Bericht wird gelesen … Die Datei bleibt in diesem Browser.</p></section>';
+  if (!rep) {
+    h += daErrorCard();
+    h += '<section class="card one"><p class="label">Depot-Analyse</p><h2>Was steckt wirklich in deinem Saxo-Depot?</h2><p class="statement">Lade deinen Saxo-Bericht als PDF. Die App vergleicht ihn mit deinem Plan: Cash, Bausteine, Regionen, Kosten und Aufbau.</p>'
+      + daFileButton('PDF-Bericht wählen', true)
+      + '<p class="cap">Erwartet: Saxo «Transaktions- und Saldenbericht» (PDF). Die Datei wird nur hier im Browser gelesen; nichts wird hochgeladen oder verschickt. Gespeichert wird nur das Ergebnis, die Kontonummer nur maskiert.</p></section>';
+    h += fach('<p>Gelesen werden die Abschnitte Kontostand-Übersicht, Bestände, Transaktionen und Buchungsnachweis. Name und Adresse werden nicht übernommen. Die Analyse nutzt deine Ziele und Regionen-Einstellungen aus der App sowie datierte Factsheet-Daten. Nichts davon ist eine Kauf- oder Verkaufsempfehlung.</p>');
+    return h;
+  }
+  const a = DA.analyseReport(rep, daCtx());
+  const o = a.overview; const pi = daPlan(); const planActive = !!pi?.active;
+  h += daErrorCard();
+  // 1) Überblick
+  h += '<section class="card one"><p class="label">Depot-Analyse · Kontowert laut Saxo, Stand ' + fmtDate(o.stichtag) + '</p><div class="big hero-amt">' + fmtCHF(o.kontowert, 2) + '</div>'
+    + '<p class="statement">' + fmtPct(o.cashPct, 0) + ' sind Cash, ' + fmtPct(o.investedPct, 0) + ' sind investiert.</p>'
+    + '<div class="splitbar" role="img" aria-label="Cash ' + fmtPct(o.cashPct, 0) + ', investiert ' + fmtPct(o.investedPct, 0) + '"><span class="inv" style="width:' + Math.min(100, o.investedPct || 0).toFixed(1) + '%"></span></div>'
+    + '<p class="cap">Investiert ' + fmtCHF(o.invested, 2) + ' · Cash ' + fmtCHF(o.cash, 2) + (o.einlagen != null ? ' · Einzahlungen im Zeitraum ' + fmtCHF(o.einlagen, 2) : '') + '</p>'
+    + '<ul class="list compact">' + a.positions.map(p => '<li><span class="grow"><b>' + esc(p.ticker || p.name) + ' <span class="tag b-' + (p.cls.baustein === 'obligationen' ? 'liq' : p.cls.baustein) + '">' + esc(LABEL[p.cls.baustein] || 'Obligationen') + '</span></b><span class="cap">' + esc(p.name) + ' · ' + fmtNum(p.menge, p.menge % 1 ? 3 : 0) + ' Stück</span></span><span class="val">' + fmtCHF(p.wert, 2) + '<span class="cap ' + gvCls(p.gv) + '">' + sgn(p.gv) + (p.pct != null ? ' (' + fmtPct(p.pct, 2) + ')' : '') + '</span></span></li>').join('') + '</ul>'
+    + '<p class="cap">Gewinn/Verlust der Positionen: <b class="' + gvCls(o.gvPositionen) + '">' + sgn(o.gvPositionen) + '</b>' + (o.gvKonto != null ? ' · Konto inkl. Kosten: <b class="' + gvCls(o.gvKonto) + '">' + sgn(o.gvKonto) + '</b>' : '') + '</p>'
+    + '<p class="cap">Bericht ' + esc(rep.berichtsart || 'Saxo') + ', Zeitraum ' + fmtDate(o.zeitraum?.von) + '–' + fmtDate(o.zeitraum?.bis) + ', erstellt am ' + fmtDate(o.generiert) + (rep.konto ? ' · Konto ' + esc(rep.konto) : '') + '</p></section>';
+  // 2) Was auffällt
+  h += '<section class="card flat"><p class="label">Was auffällt</p>' + (a.flags.length ? '<ul class="list">' + a.flags.map(f => '<li><span class="lvdot ' + (f.level === 'info' ? 'todo' : f.level) + '" aria-label="' + esc(f.level === 'info' ? 'Hinweis' : (LV[f.level] || LV.todo)[1]) + '">' + (f.level === 'info' ? 'i' : (LV[f.level] || LV.todo)[0]) + '</span><span class="grow"><b>' + esc(f.titel) + (f.schaetzung ? ' <span class="tag">Schätzung</span>' : '') + '</b><span class="cap">' + esc(f.text) + '</span></span></li>').join('') + '</ul>' : '<p class="muted">Nichts Auffälliges gegenüber deinem Plan.</p>') + '</section>';
+  // 3) Abgleich mit dem Plan
+  h += '<section class="card"><p class="label">Abgleich mit deinem Plan</p>' + a.bausteine.map(x => daMeter(x, planActive)).join('')
+    + '<p class="cap">Einordnung: ' + a.positions.map(p => esc(p.ticker || p.name) + ' → ' + esc(LABEL[p.cls.baustein] || p.cls.baustein) + ' (' + esc(p.cls.quelle) + ')').join('; ') + '. Liquidität = Barguthaben laut Bericht. Ziele und Bänder aus deinen Einstellungen.</p></section>';
+  // Regionen
+  const R0 = a.regions;
+  if (R0.equity > 0) {
+    const eu = R0.europa;
+    h += '<section class="card"><p class="label">' + term('lookthrough', 'Regionen deiner Aktien') + ' <span class="tag">Schätzung</span></p>'
+      + R0.items.map(x => '<div class="meter"><div class="mhead"><span>' + esc(x.label) + '</span><span class="num">' + fmtPct(x.pct, 1) + ' · ' + fmtCHF(x.chf) + '</span></div><div class="mbar"><span class="fill ' + (x.key === 'rest' || x.key === 'unbekannt' ? 'grau' : 'gruen') + '" style="width:' + Math.min(100, x.pct) + '%"></span></div></div>').join('')
+      + '<p class="statement small-s">Europa ohne Schweiz: ' + (eu.maxPct > eu.minPct + 0.05 ? 'mindestens ' + fmtPct(eu.minPct, 1) + ', höchstens ' + fmtPct(eu.maxPct, 1) : fmtPct(eu.minPct, 1)) + ' deiner Aktien (' + fmtCHF(eu.minChf) + (eu.maxChf > eu.minChf + 1 ? '–' + fmtCHF(eu.maxChf) : '') + '). Deine Einstellung: ' + esc(daCtx().viewLabel(G.normalizePrefs(state.geniusPrefs || G.DEFAULT_PREFS).regionen.europa)) + '.</p>'
+      + '<p class="cap">Grundlage: ' + R0.sources.map(s => esc(s.titel) + ': ' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.quelle) + '</a>' : esc(s.quelle))).join('; ') + (R0.sources.length ? '. ' : '') + 'Schweizer ETF zählen zu 100 % Schweiz. «Nicht aufgeteilt» ist der Rest, den das Factsheet nicht nach Ländern ausweist.</p>'
+      + fach('<div class="tablewrap"><table><thead><tr><th>Region (Block des Mix)</th><th class="r">Ist</th><th class="r">Ziel im Mix</th><th>Deine Einstellung</th></tr></thead><tbody>' + R0.vsTarget.map(v => '<tr><td>' + esc(v.label) + '</td><td class="r">' + fmtPct(v.ist, 1) + '</td><td class="r">' + (v.ziel != null ? fmtPct(v.ziel, 1) : '–') + '</td><td>' + esc(daCtx().viewLabel(v.einstellung)) + '</td></tr>').join('') + (R0.restPct > 0 ? '<tr><td>Nicht aufgeteilt</td><td class="r">' + fmtPct(R0.restPct, 1) + '</td><td class="r">–</td><td></td></tr>' : '') + '</tbody></table></div><p class="muted small">Ist = Anteil an deinen Aktien laut Bericht (Basisplan + Eigene Ideen), aufgeschlüsselt mit den Länderanteilen der Factsheets. «Ziel im Mix» = Aktien-Basisplan des Fundament-Genius (Mix neu rechnen). Abgedeckt: ' + fmtPct(R0.coveragePct, 0) + ' der Aktien. ' + esc(a.positions.map(p => p.lt.hinweis).filter(Boolean).join(' ')) + '</p>', 'Details: Ist gegen Ziel je Region')
+      + '</section>';
+  }
+  // Vergleich mit den Vorschlägen
+  if (a.vergleich.length) {
+    h += '<section class="card"><p class="label">Im Vergleich zu den Vorschlägen der App</p>' + a.vergleich.map(v => '<p class="statement small-s">' + esc(v.pos.ticker || v.pos.name) + ' steht nicht unter den ETF-Vorschlägen der App. Das ist keine Wertung, nur ein Vergleich.</p>'
+      + '<div class="tablewrap"><table><thead><tr><th>ETF</th><th>Index</th><th class="r">TER</th><th>SIX-Linie</th></tr></thead><tbody><tr class="sum"><td>' + esc(v.pos.ticker) + ' · ' + esc(v.pos.name) + '</td><td>' + esc(v.index || '–') + '</td><td class="r">' + (v.ter != null ? fmtNum(v.ter, 2) + ' %' : '–') + '</td><td>' + esc(v.sixCcy || '–') + '</td></tr>'
+      + v.alternativen.map(e => '<tr><td>' + esc(e.ticker) + ' · ' + esc(e.name) + '</td><td>' + esc(e.index || '–') + '</td><td class="r">' + (e.ter != null ? fmtNum(e.ter, 2) + ' %' : '–') + '</td><td>' + esc(e.sixCcy || e.whg || '–') + '</td></tr>').join('') + '</tbody></table></div>'
+      + '<p class="cap">' + (v.info ? esc(v.info.indexHinweis || '') + ' ' + esc(v.info.sixHinweis || '') + ' ' : '') + (v.sixCcy && v.sixCcy !== 'CHF' && daData?.saxoFx ? 'Bei einer Linie in ' + esc(v.sixCcy) + ' rechnet Saxo jeden Kauf und Verkauf um (bis 0.25 %, ' + esc(daData.saxoFx.quelle) + '). ' : '') + 'Quellen: ' + esc(v.terQuelle || '–') + '; Vorschläge: ETF-Universum der App (justETF, 06.12.2026).</p>').join('') + '</section>';
+  }
+  // 3) Kosten
+  const k = a.costs;
+  if (k.volumen > 0 || k.gebucht > 0) {
+    h += '<section class="card"><p class="label">Kosten</p><div class="big">' + (k.pct != null ? fmtPct(k.pct, 2) : '–') + '</div><p class="statement">' + fmtCHF(k.gebucht, 2) + ' Gebühren auf ' + fmtCHF(k.volumen, 2) + ' gehandelt.</p>'
+      + '<ul class="plain"><li>Kommission ' + fmtCHF(k.kommission, 2) + '</li><li>Umsatzabgabe Inland ' + fmtCHF(k.stempelInland, 2) + '</li><li>Umsatzabgabe Ausland ' + fmtCHF(k.stempelAusland, 2) + '</li>' + (k.andere ? '<li>Weitere Gebühren ' + fmtCHF(k.andere, 2) + '</li>' : '') + '</ul>'
+      + (k.fxKosten != null ? '<p class="note"><b>Währungsumrechnung: etwa ' + fmtCHF(k.fxKosten, 2) + '</b> <span class="tag">Schätzung</span><br>Das sind ' + fmtPct(k.fxPct, 2) + ' der Käufe in Fremdwährung. Gerechnet als «Gesamtkosten» minus «gebuchte Kosten» im Bericht; passt zur Saxo-Umrechnungsgebühr von höchstens ' + fmtNum(daData?.saxoFx?.pct ?? 0.25, 2) + ' %.</p>' : '')
+      + '<p class="cap">Prozent = gebuchte Kosten ÷ Handelsvolumen (Betrag der Käufe und Verkäufe ohne Kosten). Quelle: Buchungsnachweis und Transaktionen im Bericht.</p>'
+      + fach('<div class="tablewrap"><table><thead><tr><th>Datum</th><th>Titel</th><th>Art</th><th class="r">Volumen</th><th class="r">Kosten</th><th class="r">%</th><th class="r">Gesamtkosten</th></tr></thead><tbody>' + k.trades.map(t => '<tr><td>' + fmtDate(t.datum) + '</td><td>' + esc(t.instrument || '–') + '</td><td>' + esc(t.art) + ' ' + fmtNum(t.menge) + (t.ccy ? ' · ' + esc(t.ccy) : '') + '</td><td class="r">' + fmtCHF(t.gross, 2) + '</td><td class="r">' + fmtCHF(t.kosten, 2) + '</td><td class="r">' + fmtPct(t.pct, 2) + '</td><td class="r">' + fmtCHF(t.gesamtkosten, 2) + '</td></tr>').join('') + '</tbody></table></div>'
+        + k.fxTrades.map(f => '<p class="muted small"><b>' + esc(f.instrument || f.ccy) + ':</b> gebuchter Umrechnungskurs ' + fmtNum(f.fx, 4) + ' (' + fmtDate(f.datum) + ')' + (f.posFx ? ', Bewertungskurs im Bestand ' + fmtNum(f.posFx, 4) + ' (' + fmtDate(f.posFxDatum) + '): ' + (f.vsPosPct > 0 ? '+' : '') + fmtNum(f.vsPosPct, 2) + ' %. ' + (f.vsPosAussagekraeftig ? 'Gleicher Tag: die Differenz ist eine grobe Schätzung des Aufschlags.' : 'Die beiden Kurse stammen von verschiedenen Tagen; die Differenz ist vor allem Marktbewegung und taugt hier nicht als Spread-Schätzung.') : '') + (f.mid ? ' Rückgerechneter Mittelkurs bei 0.25 % Aufschlag: ' + fmtNum(f.mid, 4) + ' (Schätzung).' : '') + ' Mehrkosten laut Bericht: ' + fmtCHF(f.extra, 2) + ' = ' + fmtPct(f.extraPct, 2) + '.</p>').join('')
+        + '<p class="muted small">' + esc(daData?.stempel?.text || '') + ' Quelle: ' + esc(daData?.stempel?.quelle || '–') + '. ' + esc(daData?.saxoFx?.text || '') + '</p>', 'Details: Kosten je Transaktion')
+      + '</section>';
+  }
+  // 4) Aufbau-Fortschritt
+  const au = a.aufbau;
+  if (pi) {
+    const p0 = au.anteilVomPlan != null ? Math.min(100, au.anteilVomPlan) : 0;
+    h += '<section class="card"><p class="label">Aufbau</p><p class="statement">' + (au.investiertNetto != null ? 'Laut Bericht investiert: ' + fmtCHF(au.investiertNetto, 2) + (pi.planned > 0 ? ' von ' + fmtCHF(pi.planned) + ' im Aufbauplan (' + fmtPct(au.anteilVomPlan, 0) + ').' : '.') : 'Im Bericht stehen keine Käufe.') + '</p>'
+      + '<div class="progress"><div style="width:' + p0.toFixed(1) + '%"></div></div>'
+      + '<p class="cap">In der App abgehakt: ' + fmtCHF(pi.done) + '. ' + (pi.next ? 'Als Nächstes laut Plan: Tranche ' + pi.next.nr + ' am ' + fmtDate(pi.next.datum) + (pi.overdue ? ' (fällig)' : '') + ', ' + fmtCHF(pi.next.chf) + ' auf ' + pi.next.offen + ' ETF.' : 'Der Aufbauplan ist abgeschlossen.') + '</p>'
+      + '<a class="btn" href="#depot/aufbau">' + (pi.next ? 'Zur Checkliste' : 'Zum Aufbauplan') + '</a></section>';
+  } else {
+    h += '<section class="card"><p class="label">Aufbau</p><p class="statement">Noch kein Aufbauplan in der App. ' + (o.cash > 0 ? fmtCHF(o.cash, 2) + ' liegen laut Bericht als Cash bereit.' : '') + '</p><p class="cap">Der Aufbauplan verteilt das Kapital in Tranchen auf die vier Bausteine.</p><a class="btn" href="#depot/aufbau">Aufbauplan ansehen</a></section>';
+  }
+  // 5) Übernehmen und Verwalten
+  const prev = DA.planImport(rep, state, daCtx());
+  h += '<section class="card one"><p class="label">In Mein Depot übernehmen</p>' + (prev.nichts ? '<div class="mb">' + pill('gruen', 'Übernommen') + '</div><p class="muted">Positionen, Liquidität und Käufe aus diesem Bericht sind in der App.</p>' : '<p class="muted">Positionen, Liquidität und Käufe aus dem Bericht in die App übernehmen. Du siehst vorher, was sich ändert; doppelt wird nichts angelegt.</p><button type="button" class="btn primary big" data-action="da-import">Vorschau ansehen</button>')
+    + '<div class="btns">' + daFileButton('Neuen Bericht laden', false) + '<button type="button" class="btn ghost danger" data-action="da-delete">Bericht löschen</button></div>'
+    + '<p class="cap">Gelesen am ' + (rep.geladenAm ? new Date(rep.geladenAm).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–') + ' in diesem Browser. Gespeichert ist nur das Ergebnis (localStorage), keine PDF-Datei.</p></section>';
+  // Details
+  const checks = rep.checks || [];
+  h += fach('<h4>Positionen laut Bericht</h4><div class="tablewrap"><table><thead><tr><th>Titel</th><th>Symbol · ISIN</th><th class="r">Menge</th><th class="r">Einstand</th><th class="r">Kurs</th><th class="r">Umr.</th><th class="r">G/V</th><th class="r">Marktwert CHF</th></tr></thead><tbody>' + a.positions.map(p => '<tr><td>' + esc(p.name) + '</td><td>' + esc([p.symbol, p.isin].filter(Boolean).join(' · ')) + '</td><td class="r">' + fmtNum(p.menge, p.menge % 1 ? 3 : 0) + '</td><td class="r">' + fmtNum(p.einstand, 4) + ' ' + esc(p.ccy || '') + '</td><td class="r">' + fmtNum(p.kurs, 4) + '</td><td class="r">' + fmtNum(p.fx, 4) + '</td><td class="r ' + gvCls(p.gv) + '">' + fmtNum(p.gv, 2) + '</td><td class="r">' + fmtNum(p.wert, 2) + '</td></tr>').join('') + '</tbody></table></div>'
+    + '<h4>Transaktionen</h4><div class="tablewrap"><table><thead><tr><th>Datum</th><th>Ereignis</th><th>Titel</th><th class="r">Betrag CHF</th><th class="r">Kosten</th></tr></thead><tbody>' + (rep.transaktionen || []).map(t => '<tr><td>' + fmtDate(t.datum) + '</td><td>' + esc(t.ereignis || t.art) + '</td><td>' + esc(t.instrument || t.produkt || '–') + '</td><td class="r">' + fmtNum(t.betrag, 2) + '</td><td class="r">' + fmtNum(t.kosten, 2) + '</td></tr>').join('') + '</tbody></table></div>'
+    + '<h4>Buchungsnachweis</h4><div class="tablewrap"><table><thead><tr><th>Typ</th><th class="r">Gesamt CHF</th></tr></thead><tbody>' + (rep.buchungen || []).map(b => '<tr><td>' + esc(b.typ || b.art) + '</td><td class="r">' + fmtNum(b.gesamt, 2) + '</td></tr>').join('') + '</tbody></table></div>'
+    + '<h4>Kontrollsummen</h4><ul class="plain">' + checks.map(c => '<li>' + (c.ok ? '✓' : '✕') + ' ' + esc(c.text) + '</li>').join('') + (rep.warnungen || []).map(w => '<li>! ' + esc(w) + '</li>').join('') + '</ul>'
+    + '<p class="muted small">Erkannt: ' + (rep.erkannt?.seiten || 0) + ' Seiten, ' + (rep.erkannt?.positionen || 0) + ' Positionen, ' + (rep.erkannt?.transaktionen || 0) + ' Transaktionen, ' + (rep.erkannt?.buchungen || 0) + ' Buchungen' + ((rep.erkannt?.andere || []).length ? '; weitere Abschnitte (nicht ausgewertet): ' + esc(rep.erkannt.andere.join(', ')) : '') + '. Alle Zahlen aus dem Bericht; Regionen sind Schätzungen aus Factsheets (Quelle und Stand oben). Keine Anlageberatung.</p>', 'Details: Bericht, Kontrollsummen');
+  return h;
+}
+function daImportDialog() {
+  const rep = state.depotAnalyse?.bericht; if (!rep) return;
+  const p = DA.planImport(rep, state, daCtx());
+  const AC = { neu: ['gruen', 'neu'], aktualisieren: ['gelb', 'ändern'], gleich: ['grau', 'gleich'] };
+  let h = '<form id="daImportForm" class="form"><h2>In Mein Depot übernehmen</h2><p class="muted">Stand des Berichts: ' + fmtDate(rep.stichtag) + '. Kurse werden nur übernommen, wenn sie nicht neuer in der App stehen.</p>';
+  h += '<div class="tablewrap"><table class="da-prev"><thead><tr><th>Titel</th><th class="r">Stück</th></tr></thead><tbody>' + p.rows.map(r => '<tr><td><div class="da-prev-tags">' + pill(AC[r.action][0], AC[r.action][1]) + (r.action === 'neu' ? ' <span class="tag b-' + r.pos.baustein + '">' + LABEL[r.pos.baustein] + '</span>' : '') + '</div>' + esc(r.p.name) + '<br><span class="muted small">' + esc([r.p.isin, r.p.ticker].filter(Boolean).join(' · ')) + '</span>' + (r.action === 'neu' ? '<br><span class="muted small">Baustein: ' + esc(r.cls.quelle) + '</span>' : '<br><span class="muted small">Baustein bleibt</span>') + (r.mehrfach ? '<br><span class="muted small">In der App auf ' + r.updates.length + ' Positionen verteilt; die Aufteilung bleibt.</span>' : '') + '</td><td class="r">' + (r.action === 'neu' ? fmtNum(r.pos.stueck, 3).replace(/\.000$/, '') : r.updates.map(u => fmtNum(u.from, 3).replace(/\.000$/, '') + ' → ' + fmtNum(u.to, 3).replace(/\.000$/, '')).join('<br>')) + '</td></tr>').join('') + '</tbody></table></div>';
+  if (p.untouched.length) h += '<p class="muted small">Nicht im Bericht, bleiben unverändert: ' + p.untouched.map(x => esc(x.titel)).join(', ') + '.</p>';
+  if (p.liquiditaet) h += '<label class="check"><input type="checkbox" name="liq" ' + (p.liquiditaet.gleich ? 'disabled' : 'checked') + '> Liquidität auf das Barguthaben laut Bericht setzen: ' + fmtCHF(p.liquiditaet.von, 2) + ' → ' + fmtCHF(p.liquiditaet.nach, 2) + (p.liquiditaet.gleich ? ' (schon gleich)' : '') + '</label>';
+  h += '<label class="check"><input type="checkbox" name="tx" ' + (p.txNeu.length ? 'checked' : 'disabled') + '> ' + p.txNeu.length + ' Käufe/Verkäufe übernehmen (für Umsatz und Steuer-Ampel)' + (p.txAlt ? '; ' + p.txAlt + ' schon vorhanden' : '') + '</label>';
+  if (Object.keys(p.fxNeu).length) h += '<p class="muted small">Fehlende Wechselkurse aus dem Bericht: ' + Object.entries(p.fxNeu).map(([c, v]) => '1 ' + esc(c) + ' = ' + fmtNum(v, 4) + ' CHF').join(', ') + '.</p>';
+  h += '<p class="muted small">Baustein, Thema und Kategorie kannst du danach unter Positionen anpassen.</p><div class="btns"><button class="btn primary" type="submit">' + (p.nichts ? 'Alles schon übernommen' : 'Übernehmen') + '</button><button class="btn ghost" type="button" data-action="dlg-close">Abbrechen</button></div></form>';
+  openDialog(h);
+}
+function daImportApply(form) {
+  const rep = state.depotAnalyse?.bericht; if (!rep) return closeDialog();
+  const fd = new FormData(form);
+  const p = DA.planImport(rep, state, daCtx());
+  const res = DA.applyImport(state, p, { liquiditaet: !!fd.get('liq'), transaktionen: !!fd.get('tx') });
+  state.depotAnalyse.importiert = { datum: today(), stichtag: rep.stichtag };
+  closeDialog(); persist();
+  toast(res.neu + ' neu, ' + res.aktualisiert + ' geändert' + (res.transaktionen ? ', ' + res.transaktionen + ' Käufe' : '') + '.');
 }
 
 // ---------- Ideen ----------
@@ -817,7 +1009,7 @@ function vPortfolio() {
   h += head(aA, st.total > 0 ? (pi?.active ? `Aufbau läuft: ${fmtCHF(st.total - st.by.liq)} investiert, ${fmtCHF(st.by.liq)} Liquidität.` : out.length ? `${out.map(b => LABEL[b]).join(', ')} ${out.length > 1 ? 'liegen' : 'liegt'} ausserhalb der Bandbreite.` : 'Ist und Soll passen zusammen: alle Bausteine liegen in ihrer Bandbreite.') : 'Noch keine Positionen erfasst.', st.total > 0 ? `Gesamtvermögen ${fmtCHF(st.total)}` : '');
   h += `<section class="card"><h2>Ist gegen Soll</h2>${bars(st)}</section>`;
   h += `<section class="card"><h2>Liquidität</h2><form id="liqForm" class="inline"><label>Cash in CHF${numIn('liq', state.liquiditaet ? Math.round(state.liquiditaet * 100) / 100 : '', 'placeholder="0"')}</label><button class="btn" type="submit">Speichern</button></form><p class="muted small">Kontostand bei Saxo in CHF. Fremdwährungs-Cash bitte umgerechnet eintragen.</p></section>`;
-  h += `<section class="card"><div class="sechead"><h2>Positionen (${state.positions.length})</h2><div class="btns"><button class="btn primary" data-action="pos-new">+ Position</button><button class="btn" data-action="csv-open">CSV importieren</button></div></div>`;
+  h += `<section class="card"><div class="sechead"><h2>Positionen (${state.positions.length})</h2><div class="btns"><button class="btn primary" data-action="pos-new">+ Position</button><button class="btn" data-action="csv-open">CSV importieren</button><a class="btn ghost" href="#depot/analyse">Saxo-Bericht (PDF)</a></div></div>`;
   if (!state.positions.length) h += `<p class="muted">Noch keine Positionen. Erfasse sie von Hand, importiere einen Saxo-Export als CSV oder hake im <a href="#aufbau">Aufbauplan</a> gekaufte Tranchen ab.</p>`;
   else {
     h += `<ul class="poscards">${st.positions.map(p => `<li class="poscard"><div class="grow"><b>${esc(p.titel)}</b><span class="cap"><span class="tag b-${p.baustein}">${LABEL[p.baustein]}</span>${p.typ === 'aktie' && p.kategorie ? ' ' + (p.kategorie === 'kern' ? 'Kernposition' : 'Wette') : ''}${p.thema ? ' · ' + esc(p.thema) : ''}</span></div><div class="pv"><b>${p.wert == null ? pill('gelb', 'Kurs fehlt') : fmtCHF(p.wert)}</b><span class="cap">${fmtPct(p.anteil)}${p.gv != null ? ` · <span class="${p.gv >= 0 ? 'pos-g' : 'neg'}">${p.gv > 0 ? '+' : ''}${fmtCHF(p.gv)}</span>` : ''}</span></div><button class="icon" data-action="pos-edit" data-id="${p.id}" aria-label="${esc(p.titel)} bearbeiten">✎</button></li>`).join('')}</ul>`;
@@ -1057,6 +1249,7 @@ function vSettings() {
   h += `<section class="card"><h2>Daten und Sicherung</h2><p class="muted">Alle Daten liegen nur in diesem Browser (localStorage). Für PC und Handy: Sicherung exportieren und auf dem anderen Gerät importieren, oder Dropbox sobald der App-Key steht.</p>
     <div class="btns"><button class="btn" data-action="backup-export">Sicherung exportieren (JSON)</button><label class="btn">Sicherung importieren<input type="file" id="backupFile" accept=".json,application/json" hidden></label></div>
     ${localStorage.getItem(BACKUP_KEY) ? '<div class="btns"><button class="btn ghost" data-action="backup-pre13">Sicherheitskopie vor v13 exportieren</button></div><p class="muted small">Beim ersten Start von v13 wurde eine unveränderte Kopie deiner bisherigen Daten im Browser abgelegt. Gelöscht wurde nichts.</p>' : ''}
+    ${localStorage.getItem(BACKUP_KEY_V14) ? '<div class="btns"><button class="btn ghost" data-action="backup-pre14">Sicherheitskopie vor v14 exportieren</button></div><p class="muted small">Beim ersten Start von v14 wurde ebenfalls eine unveränderte Kopie abgelegt.</p>' : ''}
     <div class="btns">${state.demo ? '<button class="btn ghost" data-action="demo-clear">Beispieldaten entfernen</button>' : ''}<button class="btn ghost danger" data-action="wipe">Alle Daten löschen</button></div>
     <p class="muted small">Kurse: aus der öffentlichen Datei <code>data/kurse.json</code> (Updater, mit Quelle und Datum) oder manuell. Manuell festgehaltene Kurse werden nicht überschrieben. Anzeige «Kurse vom …» in der Analyse. Wechselkurse: frankfurter.dev, plus FX aus der Kursdatei wenn vorhanden.</p>
     <p class="muted small">Zuletzt gespeichert: ${state.updated ? new Date(state.updated).toLocaleString('de-CH') : '–'}</p>
@@ -1237,7 +1430,10 @@ document.addEventListener('click', async ev => {
     'fach-toggle': () => { const k = el.dataset.key; fachPrefs = R.setFach(localStorage, k, !fachOn(k)); render(); },
     'term': () => { const x = TERMS[el.dataset.term]; if (x) { openDialog(`<div class="term-sheet"><p class="label">Fachbegriff</p><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p><button type="button" class="btn big" data-action="dlg-close">Verstanden</button></div>`); } },
     'backup-pre13': () => { const raw = localStorage.getItem(BACKUP_KEY); if (!raw) return toast('Keine Sicherheitskopie vorhanden.'); download('anlage-app-sicherung-vor-v13.json', JSON.stringify({ app: 'anlage-app', version: 1, exportiert: new Date().toISOString(), data: JSON.parse(raw) }, null, 2)); },
+    'backup-pre14': () => { const raw = localStorage.getItem(BACKUP_KEY_V14); if (!raw) return toast('Keine Sicherheitskopie vorhanden.'); download('anlage-app-sicherung-vor-v14.json', JSON.stringify({ app: 'anlage-app', version: 1, exportiert: new Date().toISOString(), data: JSON.parse(raw) }, null, 2)); },
     'ent-nein': () => openEntJournal('nein', el.dataset.theme, el.dataset.symbol),
+    'da-import': () => daImportDialog(),
+    'da-delete': () => { if (confirm('Gelesenen Saxo-Bericht aus diesem Browser löschen? Übernommene Positionen bleiben.')) { state.depotAnalyse = null; daError = null; persist(); toast('Bericht gelöscht.'); } },
     'entdecken-reset': () => { state.entdecken = null; entdeckenData = bundledEntdecken; persist(); toast('Mitgelieferte Entdecken-Datei aktiv.'); },
   };
   if (map[a]) { ev.preventDefault(); await map[a](); }
@@ -1319,6 +1515,7 @@ document.addEventListener('change', ev => {
     const file = el.files[0]; if (!file) return;
     file.text().then(txt => { try { const d = Ent.normalize(JSON.parse(txt)); state.entdecken = d; entdeckenData = d; persist(); toast('Entdecken-JSON geladen.'); } catch (e) { toast(e.message || 'Datei ungültig.'); } });
   }
+  else if (el.id === 'saxoFile') { const file = el.files && el.files[0]; readSaxoFile(file); }
   else if (el.id === 'backupFile') {
     const file = el.files[0]; if (!file) return;
     file.text().then(t => { try { const s = validateBackup(JSON.parse(t)); if (confirm('Sicherung importieren? Die aktuellen Daten werden ersetzt.')) { state = s; persist(); toast('Sicherung importiert.'); } } catch (e) { toast(e.message || 'Datei ungültig.'); } });
@@ -1343,6 +1540,7 @@ document.addEventListener('submit', ev => {
     location.hash = '#monat/2';
   }
   else if (f.id === 'posForm') savePos(f);
+  else if (f.id === 'daImportForm') daImportApply(f);
   else if (f.id === 'csvForm') importCsv(f);
   else if (f.id === 'liqForm') { state.liquiditaet = Math.max(0, parseNum(new FormData(f).get('liq')) || 0); persist(); toast('Liquidität gespeichert.'); }
   else if (f.id === 'fxForm') { const fd = new FormData(f); for (const [k, v] of fd) { const n = parseNum(v); if (k.startsWith('fx_') && n > 0) state.fx.rates[k.slice(3)] = n; } state.fx.date = today(); state.fx.quelle = 'manuell'; persist(); toast('Wechselkurse gespeichert.'); }
@@ -1454,6 +1652,7 @@ Promise.all([
   }
   render();
 }).catch(e => console.warn(e));
+fetchJson('data/depot-analyse-2026-12.json').then(d => { daData = d; if (route().key === 'depot/analyse') render(); }).catch(e => console.warn(e));
 // Dropbox OAuth-Rückkehr (?code=)
 if (new URLSearchParams(location.search).get('code') && state.dropbox?.appKey) {
   DBX.consumeRedirect(state.dropbox.appKey).then(() => { toast('Dropbox verbunden.'); render(); }).catch(e => toast(e.message || 'Dropbox-Anmeldung fehlgeschlagen.'));
@@ -1470,7 +1669,7 @@ function showUpdateBanner() {
   d.id = 'swBanner';
   d.className = 'sw-banner';
   d.setAttribute('role', 'status');
-  d.innerHTML = `<p>Neue Version verfügbar: v13 ist einfacher, mit vier Bereichen. Bitte neu laden, deine Daten bleiben erhalten.</p><button type="button" class="btn primary" id="swReload">Neu laden</button>`;
+  d.innerHTML = `<p>Neue Version verfügbar: v14 bringt die Depot-Analyse für den Saxo-Bericht. Bitte neu laden, deine Daten bleiben erhalten.</p><button type="button" class="btn primary" id="swReload">Neu laden</button>`;
   document.body.appendChild(d);
   d.querySelector('#swReload').addEventListener('click', () => location.reload());
 }
@@ -1495,4 +1694,4 @@ function setupUpdates() {
 // Wechselkurse beim Start automatisch holen, wenn älter als 1 Tag
 if (!state.fx.date || (Date.now() - new Date(state.fx.date)) / 864e5 > 1) fxRefresh(true).catch(() => {});
 setupUpdates();
-window.__app = { get state() { return state; }, C, A, AU, Ent, EntUI, R, H, migration: lastMigration };
+window.__app = { get state() { return state; }, C, A, AU, Ent, EntUI, R, H, DA, SX, migration: lastMigration };

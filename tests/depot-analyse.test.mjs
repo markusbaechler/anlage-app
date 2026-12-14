@@ -1,0 +1,78 @@
+// Analyse- und Übernahme-Test mit dem SYNTHETISCHEN Testbericht (frei erfunden).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as pdfjs from '../app/vendor/pdfjs/pdf.min.mjs';
+import * as SX from '../app/js/saxo-pdf.js';
+import * as DA from '../app/js/depot-analyse.js';
+import { emptyState } from '../app/js/store.js';
+
+pdfjs.GlobalWorkerOptions.workerSrc = new URL('../app/vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+const J = p => JSON.parse(readFileSync(new URL('../app/data/' + p, import.meta.url), 'utf8'));
+let n = 0;
+const t = (name, fn) => { fn(); n++; console.log('✓', name); };
+
+const rep = SX.parseSaxoReport(await SX.extractPdfLines(readFileSync(new URL('./fixtures/saxo-testbericht.pdf', import.meta.url)), pdfjs));
+const uni = J('etf-universum.json');
+const state = emptyState();
+const ctx = {
+  targets: state.settings.targets, limits: state.settings.limits,
+  prefs: { regionen: { usa: 'neutral', europa: 'raus', japan: 'leicht-ueber', em: 'neutral', schweiz: 'neutral' } },
+  mixWeights: null, recommended: state.settings.etfs,
+  appEtfs: state.settings.etfs, universum: Array.isArray(uni) ? uni : (uni.etfs || []), lookCatalog: J('etf-lookthrough-2026-12.json'),
+  daData: J('depot-analyse-2026-12.json'), plan: null, defence: () => null, viewLabel: v => v,
+};
+const a = DA.analyseReport(rep, ctx);
+
+t('Überblick aus dem Bericht', () => {
+  assert.equal(a.overview.kontowert, 60783.41);
+  assert.equal(a.overview.cash, 30121.41);
+  assert.ok(Math.abs(a.overview.cashPct - 30121.41 / 60783.41 * 100) < 0.01);
+});
+
+t('Bausteine: Gold erkannt, Aktie als Idee, Liquidität = Cash', () => {
+  const b = Object.fromEntries(a.bausteine.map(x => [x.b, x]));
+  assert.equal(b.gold.chf, 6000);
+  assert.equal(b.liq.chf, 30121.41);
+  assert.ok(b.ideen.chf >= 880);
+});
+
+t('Look-through VALL mit Quelle; Europa als Spanne', () => {
+  const vall = a.positions.find(p => p.ticker === 'VALL');
+  assert.ok(vall.lt && vall.lt.quelle && vall.lt.stand, 'Quelle fehlt');
+  assert.ok(a.regions.europa.minChf > 0 && a.regions.europa.maxChf >= a.regions.europa.minChf);
+  assert.ok(a.regions.sources.length > 0);
+});
+
+t('Flags: Europa «raus» trotzdem vorhanden, VALL kein App-Vorschlag', () => {
+  const ids = a.flags.map(f => f.id);
+  assert.ok(ids.includes('raus-europa'), ids.join(','));
+  assert.ok(ids.includes('nicht-vorschlag-VALL'), ids.join(','));
+  assert.ok(a.flags.find(f => f.id === 'raus-europa').schaetzung);
+});
+
+t('Kosten: Provision, Stempel, FX-Schätzung markiert', () => {
+  assert.equal(a.costs.kommission, 30); assert.equal(a.costs.stempelAusland, 34.66); assert.equal(a.costs.stempelInland, 6.93);
+  assert.ok(Math.abs(a.costs.fxKosten - (19.69 + 23.03)) < 0.02);
+  assert.ok(a.costs.pct > 0 && a.costs.pct < 1);
+});
+
+t('Übernahme: Vorschau, dann idempotent', () => {
+  const s = emptyState();
+  const plan = DA.planImport(rep, s, ctx);
+  assert.equal(plan.rows.filter(r => r.action === 'neu').length, 5);
+  const s1 = structuredClone(s); const r1 = DA.applyImport(s1, plan, { liquiditaet: true, transaktionen: true });
+  assert.equal(r1.neu, 5); assert.equal(s1.liquiditaet, 30121.41);
+  assert.equal(s1.positions.length, 5);
+  assert.ok(s1.positions.every(p => String(p.id).startsWith('saxo-')));
+  const nTx = s1.transactions.length;
+  assert.ok(nTx >= 6);
+  const plan2 = DA.planImport(rep, s1, ctx);
+  assert.ok(plan2.nichts, 'zweiter Import muss «nichts zu tun» melden');
+  const s2 = structuredClone(s1); const r2 = DA.applyImport(s2, plan2, { liquiditaet: true, transaktionen: true });
+  assert.equal(r2.neu, 0); assert.equal(r2.transaktionen, 0);
+  assert.equal(s2.positions.length, 5);
+  assert.equal(s2.transactions.length, nTx);
+  assert.deepEqual(s2.positions, s1.positions);
+});
+
+console.log(n + ' Tests ok (depot-analyse, synthetische Daten)');

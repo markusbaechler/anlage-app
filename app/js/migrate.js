@@ -1,7 +1,9 @@
-// Datenmigration v12 -> v13. Grundsatz: nie etwas löschen, nur ergänzen.
-// Alle Felder aus v12 (Positionen, Plan, Journal, Genius, Dropbox, Merkliste, KS 36 …) bleiben unverändert.
-export const SCHEMA = 13;
+// Datenmigration v12 -> v13 -> v14. Grundsatz: nie etwas löschen, nur ergänzen.
+// Alle Felder (Positionen, Plan, Journal, Genius, Dropbox, Merkliste, KS 36 …) bleiben unverändert.
+// v14 ergänzt nur die Schema-Nummer; der gelesene Saxo-Bericht (depotAnalyse) kommt erst dazu, wenn du einen lädst.
+export const SCHEMA = 14;
 export const BACKUP_KEY = 'anlage-app-v1-vor-v13';
+export const BACKUP_KEY_V14 = 'anlage-app-v1-vor-v14';
 
 export function defaultUi() {
   return { theseChecked: {}, monatDone: null, kaufEntwurf: null };
@@ -26,11 +28,11 @@ export function migrateState(raw) {
   return { state: s, changed, notes };
 }
 
-// Einmalige Sicherheitskopie vor der Migration (nur wenn noch keine existiert).
-export function backupBeforeMigration(storage, rawString) {
+// Einmalige Sicherheitskopie vor der Migration (nur wenn unter diesem Schlüssel noch keine existiert).
+export function backupBeforeMigration(storage, rawString, key = BACKUP_KEY) {
   try {
-    if (!rawString || storage.getItem(BACKUP_KEY)) return false;
-    storage.setItem(BACKUP_KEY, rawString);
+    if (!rawString || storage.getItem(key)) return false;
+    storage.setItem(key, rawString);
     return true;
   } catch { return false; }
 }
