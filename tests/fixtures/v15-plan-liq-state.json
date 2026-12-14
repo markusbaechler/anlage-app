@@ -1,0 +1,823 @@
+{
+ "version": 1,
+ "schema": 14,
+ "ui": {
+  "theseChecked": {},
+  "monatDone": null,
+  "kaufEntwurf": null
+ },
+ "settings": {
+  "targets": {
+   "basis": {
+    "target": 50,
+    "min": 40,
+    "max": 55
+   },
+   "ideen": {
+    "target": 20,
+    "min": 15,
+    "max": 30
+   },
+   "liq": {
+    "target": 25,
+    "min": 20,
+    "max": 30
+   },
+   "gold": {
+    "target": 5,
+    "min": 0,
+    "max": 10
+   }
+  },
+  "limits": {
+   "chShare": 20,
+   "chMin": 15,
+   "chMax": 40,
+   "kernMax": 3,
+   "wetteMax": 1,
+   "wettenTotal": 5,
+   "themaMax": 10,
+   "stressEquity": -50,
+   "stressGold": 0,
+   "lossTolerance": -30
+  },
+  "parkIdeen": true,
+  "crash": {
+   "enabled": true,
+   "threshold": -20,
+   "high": null,
+   "current": null
+  },
+  "etfs": [
+   {
+    "key": "welt",
+    "rolle": "welt",
+    "name": "UBS Core MSCI World UCITS ETF USD acc",
+    "isin": "IE00BD4TXV59",
+    "ticker": "WRDUSW",
+    "whg": "CHF",
+    "ter": 0.06,
+    "groesse": 11667,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": false,
+    "hinweis": "Rund 1'500 Titel aus 23 Industrieländern; enthält selbst ca. 2–3 % Schweiz. Alternative: iShares Core MSCI World (IE00B4L5Y983, SWDA, TER 0.20 %, CHF 120.8 Mrd., an der SIX nur in USD)."
+   },
+   {
+    "key": "schweiz",
+    "rolle": "schweiz",
+    "name": "iShares Core SPI (CH)",
+    "isin": "CH0237935652",
+    "ticker": "CHSPI",
+    "whg": "CHF",
+    "ter": 0.1,
+    "groesse": 6542,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": true,
+    "hinweis": "Gesamter Schweizer Aktienmarkt (SPI), ausschüttend."
+   },
+   {
+    "key": "gold",
+    "rolle": "gold",
+    "name": "UBS ETF (CH) Gold (USD) A-dis",
+    "isin": "CH0106027193",
+    "ticker": "AUUSI",
+    "whg": "CHF",
+    "ter": 0.23,
+    "groesse": 4407,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": false,
+    "hinweis": "Physisch hinterlegt, an der SIX auch in CHF handelbar. Alternativen: Swisscanto (CH) Gold ETF EA CHF (CH0139101593, ZGLD, TER 0.40 %, CHF 5.8 Mrd.); iShares Gold (CH) (CH0104136236, CSGOLD, TER 0.19 %, CHF 1.2 Mrd., an der SIX nur USD)."
+   },
+   {
+    "key": "th-energie",
+    "rolle": "thema",
+    "thema": "Energie",
+    "name": "iShares Global Clean Energy Transition UCITS ETF USD (Dist)",
+    "isin": "IE00B1XNHC34",
+    "ticker": "INRG",
+    "whg": "USD",
+    "ter": 0.65,
+    "groesse": 2197,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": false,
+    "hinweis": "TER hoch (typisch für Themen-ETF). An der SIX in USD."
+   },
+   {
+    "key": "th-gesundheit",
+    "rolle": "thema",
+    "thema": "Gesundheit",
+    "name": "Xtrackers MSCI World Health Care UCITS ETF 1C",
+    "isin": "IE00BM67HK77",
+    "ticker": "XDWH",
+    "whg": "CHF",
+    "ter": 0.25,
+    "groesse": 3714,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": false,
+    "hinweis": "Breiter Gesundheitssektor, an der SIX in CHF."
+   },
+   {
+    "key": "th-quanten",
+    "rolle": "thema",
+    "thema": "Quantencomputing",
+    "name": "VanEck Quantum Computing UCITS ETF A",
+    "isin": "IE0007Y8Y157",
+    "ticker": "QNTM",
+    "whg": "CHF",
+    "ter": 0.55,
+    "groesse": 629,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": false,
+    "hinweis": "Unter 1 Mrd., Minimum (mehrere hundert Mio.) erfüllt. Junger, schwankungsreicher Fonds."
+   },
+   {
+    "key": "th-nahrung",
+    "rolle": "thema",
+    "thema": "Nahrung",
+    "name": "Rize Sustainable Future of Food UCITS ETF",
+    "isin": "IE00BLRPQH31",
+    "ticker": "ESSN",
+    "whg": "CHF",
+    "ter": 0.45,
+    "groesse": 48,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": false,
+    "aktiv": false,
+    "schweiz": false,
+    "hinweis": "Erfüllt die Kriterien NICHT (nur ca. CHF 48 Mio.). iShares Agribusiness (IE00B6R52143) ist an der SIX nicht kotiert. Anteil bleibt im Basisplan geparkt, bis eine Lösung gefunden ist."
+   },
+   {
+    "key": "th-wasser",
+    "rolle": "thema",
+    "thema": "Wasser",
+    "name": "iShares Global Water UCITS ETF",
+    "isin": "IE00B1TXK627",
+    "ticker": "IH2O",
+    "whg": "USD",
+    "ter": 0.65,
+    "groesse": 1867,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": false,
+    "hinweis": "TER hoch. An der SIX in USD."
+   },
+   {
+    "key": "th-robotik",
+    "rolle": "thema",
+    "thema": "Robotik, Drohnen, humanoide Roboter",
+    "name": "iShares Automation & Robotics UCITS ETF",
+    "isin": "IE00BYZK4552",
+    "ticker": "RBOT",
+    "whg": "USD",
+    "ter": 0.4,
+    "groesse": 4129,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": false,
+    "hinweis": "An der SIX in USD."
+   },
+   {
+    "key": "th-qualitaet",
+    "rolle": "thema",
+    "thema": "Solide Titel (Qualitätsaktien)",
+    "name": "iShares Edge MSCI World Quality Factor UCITS ETF (Acc)",
+    "isin": "IE00BP3QZ601",
+    "ticker": "IWQU",
+    "whg": "USD",
+    "ter": 0.25,
+    "groesse": 5589,
+    "quelle": "justETF, abgerufen 06.12.2026",
+    "verifiziert": true,
+    "kriterienOk": true,
+    "aktiv": true,
+    "schweiz": false,
+    "hinweis": "An der SIX in USD."
+   }
+  ],
+  "vermoegenZiel": 500000
+ },
+ "positions": [],
+ "liquiditaet": 500000,
+ "fx": {
+  "rates": {
+   "EUR": 0.9294544102611766,
+   "GBP": 1.1139454835080371,
+   "USD": 0.8614006374364717
+  },
+  "date": "2026-12-14",
+  "quelle": "frankfurter.dev"
+ },
+ "plan": {
+  "input": {
+   "kapital": 500000,
+   "monatlich": 0,
+   "dauer": 12,
+   "rhythmus": "monatlich",
+   "start": "2026-12-14"
+  },
+  "created": "2026-12-14",
+  "investShare": 0.75,
+  "endWealth": 500000,
+  "endInvested": 375000,
+  "tranches": [
+   {
+    "nr": 1,
+    "datum": "2026-12-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 31250,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "gjum36r0c4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "0lcl6exnc4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "5pisb1inc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "pvfz8hb6c4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 2,
+    "datum": "2027-01-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 62500,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "m0scd9flc4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "asdsxq14c4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "ru426eapc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "3g2sdpx1c4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 3,
+    "datum": "2027-02-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 93750,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "0n0pop4pc4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "treg3cfac4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "zre1yrlzc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "7o80490mc4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 4,
+    "datum": "2027-03-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 125000,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "yye6wny0c4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "1kwgo995c4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "q04mlmkbc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "6cc5782nc4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 5,
+    "datum": "2027-04-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 156250,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "owcvof05c4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "ppn8sbv9c4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "84ut9b2wc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "afmo08xic4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 6,
+    "datum": "2027-05-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 187500,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "z5qmm35xc4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "y47soz0xc4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "pcpsusf2c4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "do2cclcuc4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 7,
+    "datum": "2027-06-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 218750,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "czr2nnysc4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "ehcmua70c4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "ow7wwsd5c4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "4lk1u7zlc4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 8,
+    "datum": "2027-07-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 250000,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "u3vkc93mc4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "v731qth1c4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "8slr6ya3c4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "vpas7jn4c4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 9,
+    "datum": "2027-08-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 281250,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "m5q8xy7ic4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "jqp9u1z4c4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "ip72ui9xc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "4jo6oawmc4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 10,
+    "datum": "2027-09-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 312500,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "rtl9x21nc4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "xdtxj8qic4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "kurvsvhrc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "tjv91kzac4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 11,
+    "datum": "2027-10-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 343750,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "ct893yikc4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "iy9cx7jdc4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "ifbsvyzwc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "rlh2idfcc4gt",
+      "done": false
+     }
+    ]
+   },
+   {
+    "nr": 12,
+    "datum": "2027-11-14",
+    "einzahlung": 0,
+    "invest": 31250,
+    "bausteine": {
+     "basis": 20833.33,
+     "ideen": 8333.33,
+     "gold": 2083.33
+    },
+    "kumuliert": 375000,
+    "einzahlungDone": false,
+    "items": [
+     {
+      "baustein": "basis",
+      "etfKey": "welt",
+      "chf": 15000,
+      "id": "vafdghaxc4gt",
+      "done": false
+     },
+     {
+      "baustein": "basis",
+      "etfKey": "schweiz",
+      "chf": 5833.33,
+      "id": "y8azqi4dc4gt",
+      "done": false
+     },
+     {
+      "baustein": "ideen",
+      "etfKey": "welt",
+      "chf": 8333.33,
+      "geparkt": true,
+      "id": "qezmd7czc4gt",
+      "done": false
+     },
+     {
+      "baustein": "gold",
+      "etfKey": "gold",
+      "chf": 2083.33,
+      "id": "3yz4f12yc4gt",
+      "done": false
+     }
+    ]
+   }
+  ],
+  "doneBefore": 0
+ },
+ "demo": false,
+ "rebalChecks": {},
+ "milestones": {},
+ "ideas": null,
+ "watchlist": [],
+ "geniusPrefs": {
+  "horizont": "10-20",
+  "risiko": "hoch",
+  "chAnteil": 20,
+  "waehrung": "offen",
+  "regionen": {
+   "usa": "neutral",
+   "europa": "leicht-unter",
+   "schweiz": "neutral",
+   "japan": "leicht-ueber",
+   "em": "neutral"
+  },
+  "regionGewichte": {},
+  "esg": "egal",
+  "ertrag": "thesaurierend",
+  "einfachheit": "4-6",
+  "rhythmus": "monatlich",
+  "taktik": "leicht",
+  "obligationen": false,
+  "ankerGdp": 50,
+  "maxRegion": 45,
+  "goldAnteil": 5,
+  "rohstoffe": false,
+  "geniusMigratedTo": 9
+ },
+ "geniusComplete": false,
+ "lagebild": null,
+ "journal": {
+  "entries": []
+ },
+ "deposits": [],
+ "transactions": [],
+ "rejectedIdeas": [],
+ "lastRebalance": null,
+ "ks36": {},
+ "steuerErtraege": [],
+ "dropbox": {
+  "appKey": ""
+ },
+ "depotAnalyse": null,
+ "updated": "2026-12-14T21:57:03.773Z"
+}

@@ -722,3 +722,12 @@ a.crumb:hover{color:var(--brand2)}
 .etfv-why li{font-size:.92rem;padding:.25rem 0}
 .note.small{font-size:.88rem}
 .meter .cap{margin:.15rem 0 .2rem}
+/* v16 Ist gegen Soll: eigene Klassen (kollidierten mit .bars/.bar der Analyse) */
+.isb{display:grid;gap:1.1rem}
+.isb-row{display:grid;gap:.4rem;min-width:0}
+.isb-head{display:flex;justify-content:space-between;align-items:baseline;gap:.2rem .8rem;flex-wrap:wrap;font-size:.95rem}
+.isb-name{font-weight:600}
+.isb-track{position:relative;height:12px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.isb-foot{margin:0}
+.fill.ok.plan,.fill.plan{outline:0}
+.emptyd .stack{margin-top:.8rem}

@@ -4,7 +4,7 @@ import { DEFAULT_ETFS, ETF_KRITERIEN } from './etfs.js';
 import { parseCSV, FIELDS, guessMapping } from './csv.js';
 import * as R from './routes.js';
 import * as H from './heute.js';
-import { BACKUP_KEY, BACKUP_KEY_V14 } from './migrate.js';
+import { BACKUP_KEY, BACKUP_KEY_V14, BACKUP_KEY_V16 } from './migrate.js';
 import { SITEMAP } from './sitemap.js';
 import * as D from './delight.js';
 import * as Ideas from './ideas.js';
@@ -183,14 +183,14 @@ function vHeute() {
   const ziel = state.settings.vermoegenZiel || 500000;
   const datum = new Date().toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
   const statement = !(st.total > 0)
-    ? (state.plan ? 'Der Aufbauplan steht. Jetzt die erste Tranche kaufen.' : 'Willkommen. Der erste Schritt ist der Aufbauplan.')
+    ? (state.plan ? 'Der Aufbauplan steht. Echte Zahlen kommen aus dem Saxo-Bericht.' : 'Willkommen. Der erste Schritt ist der Aufbauplan.')
     : lv === 'gruen' ? 'Du bist auf Kurs.' : lv === 'gelb' ? (pi?.active ? 'Der Aufbau läuft.' : 'Weitgehend auf Kurs.') : 'Nicht ganz auf Kurs.';
   const pct = ziel > 0 ? Math.min(100, st.total / ziel * 100) : 0;
   let h = screenHead('Heute', 'heute', { lead: esc(datum) });
   h += `<section class="card hero2"><div class="row">${orb(lv)}<div class="grow"><p class="label">Dein Stand</p><p class="hero-statement">${statement}</p></div></div>
-    <p class="hero-amt tabular" data-count="${Math.round(st.total)}">${fmtCHF(st.total)}</p>
+    ${st.total > 0 ? `<p class="hero-amt tabular" data-count="${Math.round(st.total)}">${fmtCHF(st.total)}</p>
     <p class="hero-sub">Gesamtvermögen${kurseStamp() ? ' · ' + kurseStamp() : ''}</p>
-    <div class="goalbar" role="img" aria-label="${fmtPct(pct, 0)} vom Ziel ${fmtCHF(ziel)}"><span style="width:${pct.toFixed(1)}%"></span></div><p class="hero-sub">${fmtPct(pct, 0)} von deinem Ziel ${fmtCHF(ziel)}</p></section>`;
+    <div class="goalbar" role="img" aria-label="${fmtPct(pct, 0)} vom Ziel ${fmtCHF(ziel)}"><span style="width:${pct.toFixed(1)}%"></span></div><p class="hero-sub">${fmtPct(pct, 0)} von deinem Ziel ${fmtCHF(ziel)}</p>` : '<p class="hero-sub">Noch keine echten Positionen. Saxo-Bericht laden oder Position erfassen.</p>'}</section>`;
   if (acts.length) {
     const m = acts[0];
     const btn = m.action ? `<button type="button" class="btn primary big" data-action="${m.action}">${esc(m.cta)}</button>` : `<a class="btn primary big" href="${m.href}">${esc(m.cta)}</a>`;
@@ -243,24 +243,21 @@ function vDepot(r) {
   if (sub === 'analyse') return [top + vDepotAnalyse(), 'Analyse · Mein Depot'];
   const st = status(); const pi = planInfo();
   let h = top;
-  if (!(st.total > 0)) {
-    h += `<section class="card one"><p class="label">Gesamtvermögen</p><div class="big">${fmtCHF(0)}</div><p class="statement">${state.plan ? 'Der Aufbauplan steht. Hake gekaufte Tranchen ab, dann erscheinen hier deine Bausteine.' : 'Noch kein Depot erfasst. Der Aufbauplan verteilt dein Kapital in Tranchen auf die vier Bausteine.'}</p>
-      <div class="stack"><a class="btn primary big" href="#depot/aufbau">${state.plan ? 'Zur Checkliste' : 'Aufbauplan starten'}</a><a class="btn ghost" href="#depot/positionen">Bestehende Positionen erfassen</a></div></section>`;
-    return [h, 'Mein Depot'];
-  }
+  if (!(st.total > 0)) return [h + liqHinweisCard() + depotLeer(), 'Mein Depot'];
+  h += liqHinweisCard();
   const off = C.BAUSTEINE.filter(b => !st.inBand[b]);
   const rot = st.limits.filter(l => l.level === 'rot');
-  const statement = pi?.active ? `Der Aufbau läuft: ${fmtCHF(pi.done)} von ${fmtCHF(pi.planned)} sind investiert.`
+  const statement = pi?.active ? 'Der Aufbauplan läuft; die Planzahlen stehen unter Aufbau.'
     : rot.length ? `${rot.map(l => l.name).join(', ')} über der Limite.`
     : off.length ? `${off.map(b => LABEL[b]).join(', ')} ${off.length > 1 ? 'liegen' : 'liegt'} ausserhalb des Bands.`
     : 'Alle vier Bausteine liegen in ihrem Zielband. Du musst nichts verschieben.';
   const monatOffen = ui().monatDone !== today().slice(0, 7);
   const cta = pi?.active ? ['#depot/aufbau', 'Zur Checkliste'] : (rot.length || off.length) ? ['#depot/ausgleich', 'Ausgleich ansehen'] : monatOffen ? ['#monat/1', 'Monat abschliessen'] : ['#depot/positionen', 'Positionen ansehen'];
-  h += `<section class="card one"><p class="label">Gesamtvermögen</p><div class="big hero-amt" data-count="${Math.round(st.total)}">${fmtCHF(st.total)}</div><p class="statement">${statement}</p>
+  h += `<section class="card one"><p class="label">Gesamtvermögen (echte Angaben)</p><div class="big hero-amt" data-count="${Math.round(st.total)}">${fmtCHF(st.total)}</div><p class="statement">${statement}</p>
     ${C.BAUSTEINE.map(b => meter(b, st, pi?.active)).join('')}
     <a class="btn primary big" href="${cta[0]}">${cta[1]}</a></section>`;
   h += `<section class="card flat"><ul class="list">
-    <li><a href="#depot/positionen"><span class="grow"><b>${state.positions.length} Position${state.positions.length === 1 ? '' : 'en'}</b><span class="cap">Liquidität ${fmtCHF(state.liquiditaet || 0)}${kurseStamp() ? ' · ' + kurseStamp() : ''}</span></span><span class="chev">›</span></a></li>
+    <li><a href="#depot/positionen"><span class="grow"><b>${state.positions.length} Position${state.positions.length === 1 ? '' : 'en'}</b><span class="cap">Liquidität ${fmtCHF(state.liquiditaet || 0)}${liqQuelleText() ? ' (' + esc(liqQuelleText()) + ')' : ''}${kurseStamp() ? ' · ' + kurseStamp() : ''}</span></span><span class="chev">›</span></a></li>
     <li><a href="#monat/1"><span class="grow"><b>Monat abschliessen</b><span class="cap">${monatOffen ? 'Diesen Monat noch offen' : 'Für diesen Monat erledigt'}</span></span><span class="chev">›</span></a></li>
   </ul></section>`;
   h += fach(fachTable(st) + '<h4>Limiten</h4>' + limitsTable(st));
@@ -442,7 +439,7 @@ function vDepotAnalyse() {
   }
   // 5) Übernehmen und Verwalten
   const prev = DA.planImport(rep, state, daCtx());
-  h += '<section class="card one"><p class="label">In Mein Depot übernehmen</p>' + (prev.nichts ? '<div class="mb">' + pill('gruen', 'Übernommen') + '</div><p class="muted">Positionen und Käufe aus diesem Bericht sind in der App.</p>' : '<p class="muted">Positionen und Käufe aus dem Bericht in die App übernehmen (Liquidität nur, wenn du sie ankreuzt). Du siehst vorher, was sich ändert; doppelt wird nichts angelegt.</p><button type="button" class="btn primary big" data-action="da-import">Vorschau ansehen</button>')
+  h += '<section class="card one"><p class="label">In Mein Depot übernehmen</p>' + (prev.nichts ? '<div class="mb">' + pill('gruen', 'Übernommen') + '</div><p class="muted">Positionen, Liquidität und Käufe aus diesem Bericht sind in der App.</p>' : '<p class="muted">Positionen und Käufe aus dem Bericht in die App übernehmen (inkl. Barguthaben als Liquidität). Du siehst vorher, was sich ändert; doppelt wird nichts angelegt.</p><button type="button" class="btn primary big" data-action="da-import">Vorschau ansehen</button>')
     + '<div class="btns">' + daFileButton('Neuen Bericht laden', false) + '<button type="button" class="btn ghost danger" data-action="da-delete">Bericht löschen</button></div>'
     + '<p class="cap">Gelesen am ' + (rep.geladenAm ? new Date(rep.geladenAm).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–') + ' in diesem Browser. Gespeichert ist nur das Ergebnis (localStorage), keine PDF-Datei.</p></section>';
   // Details
@@ -461,7 +458,7 @@ function daImportDialog() {
   let h = '<form id="daImportForm" class="form"><h2>In Mein Depot übernehmen</h2><p class="muted">Stand des Berichts: ' + fmtDate(rep.stichtag) + '. Kurse werden nur übernommen, wenn sie nicht neuer in der App stehen.</p>';
   h += '<div class="tablewrap"><table class="da-prev"><thead><tr><th>Titel</th><th class="r">Stück</th></tr></thead><tbody>' + p.rows.map(r => '<tr><td><div class="da-prev-tags">' + pill(AC[r.action][0], AC[r.action][1]) + (r.action === 'neu' ? ' <span class="tag b-' + r.pos.baustein + '">' + LABEL[r.pos.baustein] + '</span>' : '') + '</div>' + esc(r.p.name) + '<br><span class="muted small">' + esc([r.p.isin, r.p.ticker].filter(Boolean).join(' · ')) + '</span>' + (r.action === 'neu' ? '<br><span class="muted small">Baustein: ' + esc(r.cls.quelle) + '</span>' : '<br><span class="muted small">Baustein bleibt</span>') + (r.mehrfach ? '<br><span class="muted small">In der App auf ' + r.updates.length + ' Positionen verteilt; die Aufteilung bleibt.</span>' : '') + '</td><td class="r">' + (r.action === 'neu' ? fmtNum(r.pos.stueck, 3).replace(/\.000$/, '') : r.updates.map(u => fmtNum(u.from, 3).replace(/\.000$/, '') + ' → ' + fmtNum(u.to, 3).replace(/\.000$/, '')).join('<br>')) + '</td></tr>').join('') + '</tbody></table></div>';
   if (p.untouched.length) h += '<p class="muted small">Nicht im Bericht, bleiben unverändert: ' + p.untouched.map(x => esc(x.titel)).join(', ') + '.</p>';
-  if (p.liquiditaet) h += '<label class="check"><input type="checkbox" name="liq" ' + (p.liquiditaet.gleich ? 'disabled' : '') + '> Liquidität auf das Barguthaben laut Bericht setzen: ' + fmtCHF(p.liquiditaet.von, 2) + ' → ' + fmtCHF(p.liquiditaet.nach, 2) + (p.liquiditaet.gleich ? ' (schon gleich)' : '') + '</label>';
+  if (p.liquiditaet) h += '<label class="check"><input type="checkbox" name="liq" ' + (p.liquiditaet.gleich ? 'disabled' : 'checked') + '> Liquidität auf das Barguthaben laut Bericht setzen: ' + fmtCHF(p.liquiditaet.von, 2) + ' → ' + fmtCHF(p.liquiditaet.nach, 2) + ' (Quelle: Saxo-Bericht vom ' + fmtDate(p.liquiditaet.stichtag) + ')' + (p.liquiditaet.gleich ? ' (schon gleich)' : '') + '</label>';
   h += '<label class="check"><input type="checkbox" name="tx" ' + (p.txNeu.length ? 'checked' : 'disabled') + '> ' + p.txNeu.length + ' Käufe/Verkäufe übernehmen (für Umsatz und Steuer-Ampel)' + (p.txAlt ? '; ' + p.txAlt + ' schon vorhanden' : '') + '</label>';
   if (Object.keys(p.fxNeu).length) h += '<p class="muted small">Fehlende Wechselkurse aus dem Bericht: ' + Object.entries(p.fxNeu).map(([c, v]) => '1 ' + esc(c) + ' = ' + fmtNum(v, 4) + ' CHF').join(', ') + '.</p>';
   h += '<p class="muted small">Baustein, Thema und Kategorie kannst du danach unter Positionen anpassen.</p><div class="btns"><button class="btn primary" type="submit">' + (p.nichts ? 'Alles schon übernommen' : 'Übernehmen') + '</button><button class="btn ghost" type="button" data-action="dlg-close">Abbrechen</button></div></form>';
@@ -810,7 +807,7 @@ function vMonat(r) {
     const already = (state.deposits || []).find(x => String(x.date || '').slice(0, 7) === ym);
     let h = flowHead(1, 3, 'Einzahlung', '#depot');
     h += `<section class="card one"><p class="label">${esc(mName)}: neues Geld</p><form id="monatForm" class="form"><label>Einzahlung auf das Saxo-Konto (CHF)<input name="betrag" inputmode="decimal" value="${esc(monat.betrag ?? (already ? '' : monatlichDefault() || ''))}" placeholder="0"></label>
-      <p class="cap">Wird zur Liquidität addiert und als Einzahlung für die Rendite-Rechnung festgehalten.${already ? ` Diesen Monat schon erfasst: ${fmtCHF(already.amount)}.` : ''}</p>
+      <p class="cap">Wird als Einzahlung für die Rendite-Rechnung festgehalten und zur Liquidität addiert, sobald diese als echter Kontostand erfasst ist (Mein Depot › Positionen oder Saxo-Bericht).${already ? ` Diesen Monat schon erfasst: ${fmtCHF(already.amount)}.` : ''}</p>
       <button class="btn primary big" type="submit">Weiter: Verteilen</button><button type="button" class="btn ghost" data-action="monat-skip">Keine Einzahlung diesen Monat</button></form></section>`;
     return [h, 'Monat abschliessen'];
   }
@@ -874,14 +871,13 @@ function planForm(p) {
   return `<form id="planForm" class="card form">
     <h2>${p ? 'Plan anpassen' : 'Aufbauplan erstellen'}</h2>
     <div class="fgrid">
-      <label>Vorhandenes Kapital (CHF)${numIn('kapital', d.kapital, 'required placeholder="z.B. 400\'000"')}<small>${p ? 'Aktuelle Liquidität laut App. Bereits Investiertes wird automatisch berücksichtigt.' : 'Cash, das investiert werden soll (inkl. Reserve).'}</small></label>
+      <label>Plankapital (CHF)${numIn('kapital', d.kapital, 'required placeholder="z.B. 400\'000"')}<small>Planzahl: das Kapital, das du über die Tranchen investieren willst (inkl. Reserve). Es zählt nicht als Liquidität oder Vermögen in Mein Depot. Bereits Investiertes wird automatisch berücksichtigt.</small></label>
       <label>Laufende Einzahlung pro Monat (CHF)${numIn('monatlich', d.monatlich, 'placeholder="z.B. 2\'000"')}</label>
       <label>Staffelungsdauer (Monate)<select name="dauer">${[6, 12, 18, 24, 36].map(n => `<option ${+d.dauer === n ? 'selected' : ''}>${n}</option>`).join('')}${[6, 12, 18, 24, 36].includes(+d.dauer) ? '' : `<option selected>${d.dauer}</option>`}</select></label>
       <label>Rhythmus<select name="rhythmus"><option value="monatlich" ${d.rhythmus === 'monatlich' ? 'selected' : ''}>monatlich</option><option value="quartalsweise" ${d.rhythmus === 'quartalsweise' ? 'selected' : ''}>quartalsweise</option></select></label>
       <label>Erste Tranche am<input type="date" name="start" value="${esc(d.start)}" required></label>
     </div>
     <label class="check"><input type="checkbox" name="parkIdeen" ${state.settings.parkIdeen ? 'checked' : ''}> «Eigene Ideen» vorerst im Basisplan-ETF parken (empfohlen, bis eigene Titel ausgewählt sind). Sonst: Themen-ETF als Platzhalter.</label>
-    ${p ? '' : `<label class="check"><input type="checkbox" name="asLiq" checked> Kapital als Liquidität in der App erfassen</label>`}
     <div class="btns"><button class="btn primary" type="submit">${p ? 'Offene Tranchen neu berechnen' : 'Plan erstellen'}</button>${p ? '<button class="btn ghost" type="button" data-action="plan-form-close">Abbrechen</button>' : ''}</div>
   </form>`;
 }
@@ -904,7 +900,7 @@ function vAufbau() {
   const pct = pi.planned > 0 ? pi.done / pi.planned * 100 : 0;
   h += head(pi.active ? (pi.overdue ? 'gelb' : 'gruen') : 'gruen', pi.active ? `${fmtCHF(pi.done)} von ${fmtCHF(pi.planned)} investiert. ${pi.next ? `Nächste Tranche: Nr. ${pi.next.nr} am ${fmtDate(pi.next.datum)}${pi.overdue ? ' (fällig)' : ''}.` : ''}` : 'Der Aufbauplan ist abgeschlossen. Ab jetzt gelten Einzahlungen und Rebalancing.',
     `${p.tranches.length} Tranchen ${p.input.rhythmus}, über ${p.input.dauer} Monate. Liquidität ${T.liq.target} % bleibt als Cash.`);
-  h += `<div class="card planhead">${D.ringSvg(pct, 112, 'umgesetzt')}<div class="grow"><div class="progress"><div style="width:${Math.min(100, pct).toFixed(1)}%"></div></div><p class="muted">${fmtPct(pct, 0)} des Plans umgesetzt · Ziel nach Plan: ${fmtCHF(p.endInvested)} investiert, ${fmtCHF(p.endWealth - p.endInvested)} Liquidität</p>
+  h += `<div class="card planhead">${D.ringSvg(pct, 112, 'umgesetzt')}<div class="grow"><div class="progress"><div style="width:${Math.min(100, pct).toFixed(1)}%"></div></div><p class="cap"><span class="tag">Plan</span> Plankapital ${fmtCHF(p.input.kapital)}${p.input.monatlich > 0 ? ' + ' + fmtCHF(p.input.monatlich) + ' pro Monat' : ''}. Planzahl, kein Vermögen: In Mein Depot zählt nur echtes Cash und echte Positionen.</p><p class="muted">${fmtPct(pct, 0)} des Plans umgesetzt · Ziel nach Plan: ${fmtCHF(p.endInvested)} investiert, ${fmtCHF(p.endWealth - p.endInvested)} Liquidität</p>
     <div class="btns"><button class="btn" data-action="plan-form">Plan anpassen</button><button class="btn ghost danger" data-action="plan-delete">Plan löschen</button></div></div></div>`;
   if (showPlanForm) h += planForm(p.input);
 
@@ -923,7 +919,7 @@ function vAufbau() {
     const allDone = t.items.every(i => i.done);
     const due = !allDone && t.datum <= today();
     h += `<details class="card tranche ${allDone ? 'done' : ''}" ${pi.next && pi.next.nr === t.nr ? 'open' : ''}><summary><span class="tnr">${allDone ? '✓' : t.nr}</span><span class="tdate">${fmtDate(t.datum)}${t.vorgezogen ? ' <span class="tag">vorgezogen</span>' : ''}${due ? ' <span class="tag rot">fällig</span>' : ''}</span><span class="tamt">${fmtCHF(t.items.reduce((s, i) => s + i.chf, 0))}</span></summary>
-      ${t.einzahlung > 0 ? `<label class="check einz"><input type="checkbox" data-action="einz" data-t="${t.nr}" ${t.einzahlungDone ? 'checked' : ''}> Einzahlung von ${fmtCHF(t.einzahlung)} auf das Saxo-Konto ist eingegangen (wird zur Liquidität addiert)</label>` : ''}
+      ${t.einzahlung > 0 ? `<label class="check einz"><input type="checkbox" data-action="einz" data-t="${t.nr}" ${t.einzahlungDone ? 'checked' : ''}> Einzahlung von ${fmtCHF(t.einzahlung)} auf das Saxo-Konto ist eingegangen (zählt zur Liquidität, sobald Cash als echter Kontostand erfasst ist)</label>` : ''}
       <ul class="checklist">${t.items.map(i => itemRow(t, i)).join('')}</ul>
       ${fach(`<p class="mono">Investitionsbetrag dieser Tranche: ${fmtCHF(t.invest, 2)}<br>Basisplan ${fmtCHF(t.bausteine.basis)} · Eigene Ideen ${fmtCHF(t.bausteine.ideen)} · Gold ${fmtCHF(t.bausteine.gold)}<br>Kumuliert investiert nach dieser Tranche: ${fmtCHF(t.kumuliert)}</p>`, 'Berechnung')}
     </details>`;
@@ -967,7 +963,6 @@ function createPlan(form) {
   const st = status();
   const existing = { basis: st.by.basis, ideen: st.by.ideen, gold: st.by.gold };
   const keep = state.plan ? state.plan.tranches.filter(t => t.items.some(i => i.done)).map(t => ({ ...t, items: t.items.filter(i => i.done) })) : [];
-  if (!state.plan && f.get('asLiq')) state.liquiditaet = input.kapital;
   const res = C.buildPlan(input, state.settings.targets, existing);
   const E = etfSet();
   const nr0 = keep.length;
@@ -989,14 +984,14 @@ function tickItem(tnr, iid, checked) {
     if (pos) { const cost = pos.stueck * (pos.einstand ?? pos.kurs) + stueck * kurs; pos.stueck += stueck; pos.einstand = cost / pos.stueck; pos.kurs = kurs; pos.kursDatum = today(); i.posId = pos.id; }
     else { const np = { id: uid(), titel: e.name, isin: e.isin, ticker: e.ticker, baustein: i.baustein, thema: i.geparkt ? 'Geparkt (Welt-ETF)' : (i.thema || ''), typ: 'etf', kategorie: '', schweiz: !!e.schweiz, waehrung: e.whg, stueck, einstand: kurs, kurs, kursDatum: today(), geparkt: !!i.geparkt }; state.positions.push(np); i.posId = np.id; }
     i.done = true; i.appliedStueck = stueck; i.appliedKurs = kurs; i.appliedCHF = stueck * kurs * r; i.doneDate = today();
-    state.liquiditaet = Math.max(0, (state.liquiditaet || 0) - i.appliedCHF);
-    toast(`Gebucht: ${stueck} × ${e.ticker}, Liquidität −${fmtCHF(i.appliedCHF)}`);
+    if (state.liquiditaetQuelle) state.liquiditaet = Math.max(0, (state.liquiditaet || 0) - i.appliedCHF);
+    toast(`Gebucht: ${stueck} × ${e.ticker}${state.liquiditaetQuelle ? ', Liquidität −' + fmtCHF(i.appliedCHF) : ''}`);
     celebrateTick(iid, before);
     return;
   } else {
     const pos = state.positions.find(p => p.id === i.posId);
     if (pos) { const cost = pos.stueck * (pos.einstand ?? pos.kurs) - i.appliedStueck * i.appliedKurs; pos.stueck -= i.appliedStueck; if (pos.stueck <= 1e-9) state.positions = state.positions.filter(p => p !== pos); else pos.einstand = cost / pos.stueck; }
-    state.liquiditaet = (state.liquiditaet || 0) + (i.appliedCHF || 0);
+    if (state.liquiditaetQuelle) state.liquiditaet = (state.liquiditaet || 0) + (i.appliedCHF || 0);
     i.done = false; delete i.appliedStueck; delete i.appliedKurs; delete i.appliedCHF; delete i.posId;
   }
   persist();
@@ -1016,23 +1011,41 @@ function celebrateTick(iid, before) {
 }
 
 // ---------- Portfolio ----------
-function bars(st) {
+function bars(st, planActive) {
   const T = state.settings.targets;
-  return `<div class="bars">${C.BAUSTEINE.map(b => { const t = T[b]; const p = st.pct[b]; const max = 100; const ok = st.inBand[b];
-    return `<div class="bar"><div class="bl"><span>${LABEL[b]}</span><span><b>${fmtPct(p)}</b> <span class="muted">Ziel ${t.target} %</span></span></div>
-    <div class="track" title="Bandbreite ${t.min}–${t.max} %"><div class="band" style="left:${t.min / max * 100}%;width:${(t.max - t.min) / max * 100}%"></div><div class="tgt" style="left:${t.target / max * 100}%"></div><div class="fill ${ok ? 'ok' : 'off'} b-${b}" style="width:${Math.min(100, p) / max * 100}%"></div></div>
-    <div class="muted small">${fmtCHF(st.by[b])} · Band ${t.min}–${t.max} %</div></div>`; }).join('')}</div>`;
+  return `<div class="isb">${C.BAUSTEINE.map(b => { const t = T[b]; const p = st.pct[b]; const max = 100; const ok = st.inBand[b];
+    return `<div class="isb-row"><div class="isb-head"><span class="isb-name">${LABEL[b]}</span><span><b>${fmtPct(p)}</b> <span class="muted">Ziel ${t.target} %</span></span></div>
+    <div class="isb-track" title="Bandbreite ${t.min}–${t.max} %"><div class="band" style="left:${t.min / max * 100}%;width:${(t.max - t.min) / max * 100}%"></div><div class="tgt" style="left:${t.target / max * 100}%"></div><div class="fill ${ok || planActive ? 'ok' : 'off'} b-${b}" style="width:${Math.min(100, p) / max * 100}%"></div></div>
+    <div class="muted small isb-foot">${fmtCHF(st.by[b])} · Band ${t.min}–${t.max} %</div></div>`; }).join('')}</div>`;
+}
+// v16: Mein Depot zeigt nur echte Angaben (Saxo-Bericht, erfasste Positionen, echtes Cash). Plan-Zahlen stehen nur im Aufbauplan.
+function liqQuelleText() {
+  const q = state.liquiditaetQuelle;
+  if (!(state.liquiditaet > 0) || !q) return '';
+  if (q.art === 'saxo') return 'Saxo-Bericht vom ' + fmtDate(q.stichtag);
+  return 'von dir erfasst' + (q.datum ? ' am ' + fmtDate(q.datum) : '');
+}
+function liqHinweisCard() {
+  const hn = ui().liqHinweis; if (!hn) return '';
+  return `<section class="card note" id="liqHinweis"><p class="label">Neu: nur echte Zahlen</p><p>Cash zählt in Mein Depot jetzt nur noch aus einem Saxo-Bericht oder als echter Kontostand, den du selbst erfasst. Die bisherigen ${fmtCHF(hn.alt)} waren das Kapital deines Aufbauplans, keine echte Liquidität. Sie bleiben im <a href="#depot/aufbau">Aufbauplan</a> als Planzahl (${fmtCHF(hn.planKapital)}) erhalten und zählen nicht als Gesamtvermögen.</p><button type="button" class="btn" data-action="liq-hint-ok">Verstanden</button></section>`;
+}
+function depotLeer() {
+  const da = state.depotAnalyse?.bericht;
+  return `<section class="card one emptyd"><p class="label">Mein Depot</p><p class="statement">Noch keine echten Positionen. Saxo-Bericht laden oder Position erfassen.</p><p class="muted">Hier erscheint nur, was wirklich auf deinem Konto liegt: Positionen aus dem Saxo-Bericht oder von dir erfasst, dazu echtes Cash.${da ? ' Ein Saxo-Bericht (Stand ' + fmtDate(da.stichtag) + ') ist geladen, aber noch nicht übernommen.' : ''} Das Kapital des Aufbauplans ist nur eine Planzahl.</p>
+    <div class="stack">${da ? '<a class="btn primary big" href="#depot/analyse">In Mein Depot übernehmen</a>' : '<a class="btn primary big" href="#depot/analyse">Saxo-Bericht laden</a>'}<a class="btn" href="#depot/positionen">Position erfassen</a>${state.plan ? '<a class="btn ghost" href="#depot/aufbau">Aufbauplan ansehen (Plan)</a>' : '<a class="btn ghost" href="#depot/aufbau">Aufbauplan starten</a>'}</div></section>`;
 }
 function vPortfolio() {
   const st = status(); const pi = planInfo();
   const aA = C.ampelAufteilung(st, pi?.active);
-  let h = '<h1>Portfolio</h1>';
-  const out = C.BAUSTEINE.filter(b => !st.inBand[b]);
-  h += head(aA, st.total > 0 ? (pi?.active ? `Aufbau läuft: ${fmtCHF(st.total - st.by.liq)} investiert, ${fmtCHF(st.by.liq)} Liquidität.` : out.length ? `${out.map(b => LABEL[b]).join(', ')} ${out.length > 1 ? 'liegen' : 'liegt'} ausserhalb der Bandbreite.` : 'Ist und Soll passen zusammen: alle Bausteine liegen in ihrer Bandbreite.') : 'Noch keine Positionen erfasst.', st.total > 0 ? `Gesamtvermögen ${fmtCHF(st.total)}` : '');
-  h += `<section class="card"><h2>Ist gegen Soll</h2>${bars(st)}</section>`;
-  h += `<section class="card"><h2>Liquidität</h2><form id="liqForm" class="inline"><label>Cash in CHF${numIn('liq', state.liquiditaet ? Math.round(state.liquiditaet * 100) / 100 : '', 'placeholder="0"')}</label><button class="btn" type="submit">Speichern</button></form><p class="muted small">Kontostand bei Saxo in CHF. Fremdwährungs-Cash bitte umgerechnet eintragen.</p></section>`;
+  let h = '<h1>Portfolio</h1>' + liqHinweisCard();
+  if (st.total > 0) {
+    const out = C.BAUSTEINE.filter(b => !st.inBand[b]);
+    h += head(aA, pi?.active ? `Aufbau läuft: ${fmtCHF(st.total - st.by.liq)} investiert, ${fmtCHF(st.by.liq)} Liquidität.` : out.length ? `${out.map(b => LABEL[b]).join(', ')} ${out.length > 1 ? 'liegen' : 'liegt'} ausserhalb der Bandbreite.` : 'Ist und Soll passen zusammen: alle Bausteine liegen in ihrer Bandbreite.', `Gesamtvermögen ${fmtCHF(st.total)} (echte Angaben)`);
+    h += `<section class="card"><h2>Ist gegen Soll</h2>${bars(st, pi?.active)}</section>`;
+  } else h += depotLeer();
+  h += `<section class="card"><h2>Liquidität</h2><form id="liqForm" class="inline"><label>Cash in CHF (echter Kontostand)${numIn('liq', state.liquiditaet ? Math.round(state.liquiditaet * 100) / 100 : '', 'placeholder="0"')}</label><button class="btn" type="submit">Speichern</button></form>${liqQuelleText() ? `<p class="small"><span class="tag">Quelle</span> ${esc(liqQuelleText())}</p>` : ''}<p class="muted small">Kontostand bei Saxo in CHF, aus dem Saxo-Bericht oder von dir erfasst. Fremdwährungs-Cash bitte umgerechnet eintragen. Das Plankapital des Aufbauplans gehört nicht hierher.</p></section>`;
   h += `<section class="card"><div class="sechead"><h2>Positionen (${state.positions.length})</h2><div class="btns"><button class="btn primary" data-action="pos-new">+ Position</button><button class="btn" data-action="csv-open">CSV importieren</button><a class="btn ghost" href="#depot/analyse">Saxo-Bericht (PDF)</a></div></div>`;
-  if (!state.positions.length) h += `<p class="muted">Noch keine Positionen. Erfasse sie von Hand, importiere einen Saxo-Export als CSV oder hake im <a href="#aufbau">Aufbauplan</a> gekaufte Tranchen ab.</p>`;
+  if (!state.positions.length) h += `<p class="muted">Noch keine echten Positionen. Lade den <a href="#depot/analyse">Saxo-Bericht</a>, erfasse sie von Hand, importiere einen Saxo-Export als CSV oder hake im <a href="#depot/aufbau">Aufbauplan</a> gekaufte Tranchen ab.</p>`;
   else {
     h += `<ul class="poscards">${st.positions.map(p => `<li class="poscard"><div class="grow"><b>${esc(p.titel)}</b><span class="cap"><span class="tag b-${p.baustein}">${LABEL[p.baustein]}</span>${p.typ === 'aktie' && p.kategorie ? ' ' + (p.kategorie === 'kern' ? 'Kernposition' : 'Wette') : ''}${p.thema ? ' · ' + esc(p.thema) : ''}</span></div><div class="pv"><b>${p.wert == null ? pill('gelb', 'Kurs fehlt') : fmtCHF(p.wert)}</b><span class="cap">${fmtPct(p.anteil)}${p.gv != null ? ` · <span class="${p.gv >= 0 ? 'pos-g' : 'neg'}">${p.gv > 0 ? '+' : ''}${fmtCHF(p.gv)}</span>` : ''}</span></div><button class="icon" data-action="pos-edit" data-id="${p.id}" aria-label="${esc(p.titel)} bearbeiten">✎</button></li>`).join('')}</ul>`;
     h += fach(`<div class="tablewrap"><table class="pos"><thead><tr><th>Titel</th><th>Baustein</th><th class="r">Stück</th><th class="r">Kurs</th><th class="r">Wert CHF</th><th class="r">Anteil</th><th class="r">G/V</th><th></th></tr></thead><tbody>${st.positions.map(p => `<tr>
@@ -1191,7 +1204,7 @@ function computeRebal() {
 function vRebal() {
   const pi = planInfo(); const st0 = status();
   let h = '<h1>Rebalancing</h1>';
-  if (!(st0.total > 0) && !(parseNum(rb.betrag) > 0)) return h + head('grau', 'Noch nichts zum Ausgleichen. Erfasse zuerst Positionen oder starte den Aufbauplan.') + `<div class="card btns"><a class="btn primary" href="#aufbau">Zum Aufbauplan</a><a class="btn" href="#portfolio">Positionen erfassen</a></div>`;
+  if (!(st0.total > 0) && !(parseNum(rb.betrag) > 0)) return h + head('grau', 'Noch nichts zum Ausgleichen: Noch keine echten Positionen. Saxo-Bericht laden oder Position erfassen.') + `<div class="card btns"><a class="btn primary" href="#depot/analyse">Saxo-Bericht laden</a><a class="btn" href="#depot/positionen">Position erfassen</a><a class="btn ghost" href="#depot/aufbau">Aufbauplan (Plan)</a></div>`;
   const { res, all } = computeRebal();
   const buys = all.filter(o => o.chf > 0), sells = all.filter(o => o.chf < 0);
   const sentence = all.length ? `${sells.length ? `${sells.length} Verkauf/Kürzung${sells.length > 1 ? 'en' : ''} und ` : ''}${buys.length} Kauf${buys.length !== 1 ? 'e' : ''}: ${rb.mode === 'einzahlung' ? 'so fliesst die Einzahlung in die untergewichteten Bausteine.' : 'so kommt das Portfolio zurück in die Bandbreiten.'}` : rb.mode === 'einzahlung' && !(parseNum(rb.betrag) > 0) ? 'Gib den Betrag der neuen Einzahlung ein.' : 'Kein Handlungsbedarf: alles liegt in den Bandbreiten und innerhalb der Limiten.';
@@ -1271,6 +1284,7 @@ function vSettings() {
   h += `<section class="card"><h2>Daten und Sicherung</h2><p class="muted">Alle Daten liegen nur in diesem Browser (localStorage). Für PC und Handy: Sicherung exportieren und auf dem anderen Gerät importieren, oder Dropbox sobald der App-Key steht.</p>
     <div class="btns"><button class="btn" data-action="backup-export">Sicherung exportieren (JSON)</button><label class="btn">Sicherung importieren<input type="file" id="backupFile" accept=".json,application/json" hidden></label></div>
     ${localStorage.getItem(BACKUP_KEY) ? '<div class="btns"><button class="btn ghost" data-action="backup-pre13">Sicherheitskopie vor v13 exportieren</button></div><p class="muted small">Beim ersten Start von v13 wurde eine unveränderte Kopie deiner bisherigen Daten im Browser abgelegt. Gelöscht wurde nichts.</p>' : ''}
+    ${localStorage.getItem(BACKUP_KEY_V16) ? '<div class="btns"><button class="btn ghost" data-action="backup-pre16">Sicherheitskopie vor v16 exportieren</button></div><p class="muted small">Beim ersten Start von v16 wurde eine unveränderte Kopie abgelegt (enthält u. a. die frühere Liquidität).</p>' : ''}
     ${localStorage.getItem(BACKUP_KEY_V14) ? '<div class="btns"><button class="btn ghost" data-action="backup-pre14">Sicherheitskopie vor v14 exportieren</button></div><p class="muted small">Beim ersten Start von v14 wurde ebenfalls eine unveränderte Kopie abgelegt.</p>' : ''}
     <div class="btns">${state.demo ? '<button class="btn ghost" data-action="demo-clear">Beispieldaten entfernen</button>' : ''}<button class="btn ghost danger" data-action="wipe">Alle Daten löschen</button></div>
     <p class="muted small">Kurse: aus der öffentlichen Datei <code>data/kurse.json</code> (Updater, mit Quelle und Datum) oder manuell. Manuell festgehaltene Kurse werden nicht überschrieben. Anzeige «Kurse vom …» in der Analyse. Wechselkurse: frankfurter.dev, plus FX aus der Kursdatei wenn vorhanden.</p>
@@ -1455,6 +1469,8 @@ document.addEventListener('click', async ev => {
     'backup-pre14': () => { const raw = localStorage.getItem(BACKUP_KEY_V14); if (!raw) return toast('Keine Sicherheitskopie vorhanden.'); download('anlage-app-sicherung-vor-v14.json', JSON.stringify({ app: 'anlage-app', version: 1, exportiert: new Date().toISOString(), data: JSON.parse(raw) }, null, 2)); },
     'ent-nein': () => openEntJournal('nein', el.dataset.theme, el.dataset.symbol),
     'da-import': () => daImportDialog(),
+    'liq-hint-ok': () => { ui().liqHinweis = null; persist(); },
+    'backup-pre16': () => { const raw = localStorage.getItem(BACKUP_KEY_V16); if (!raw) return toast('Keine Sicherheitskopie vorhanden.'); download('anlage-app-sicherung-vor-v16.json', JSON.stringify({ app: 'anlage-app', version: 1, exportiert: new Date().toISOString(), data: JSON.parse(raw) }, null, 2)); },
     'da-delete': () => { if (confirm('Gelesenen Saxo-Bericht aus diesem Browser löschen? Übernommene Positionen bleiben.')) { state.depotAnalyse = null; daError = null; persist(); toast('Bericht gelöscht.'); } },
     'entdecken-reset': () => { state.entdecken = null; entdeckenData = bundledEntdecken; persist(); toast('Mitgelieferte Entdecken-Datei aktiv.'); },
   };
@@ -1475,7 +1491,7 @@ document.addEventListener('change', ev => {
   const el = ev.target; const a = el.dataset?.action;
   if (a === 'tick') tickItem(el.dataset.t, el.dataset.i, el.checked);
   else if (a === 'kauf-ack') { const d = ui().kaufEntwurf; if (d) { d.ack = el.checked; save(state); } const nx = document.querySelector('[data-action=kauf-go][data-to="3"]'); if (nx) nx.disabled = !el.checked; }
-  else if (a === 'einz') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); if (el.checked !== !!t.einzahlungDone) { state.liquiditaet = (state.liquiditaet || 0) + (el.checked ? t.einzahlung : -t.einzahlung); t.einzahlungDone = el.checked; persist(); } }
+  else if (a === 'einz') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); if (el.checked !== !!t.einzahlungDone) { if (state.liquiditaetQuelle) state.liquiditaet = Math.max(0, (state.liquiditaet || 0) + (el.checked ? t.einzahlung : -t.einzahlung)); t.einzahlungDone = el.checked; persist(); } }
   else if (a === 'rb-check') { rb.checks[el.dataset.key] = el.checked; el.closest('li').classList.toggle('done', el.checked); }
   else if (a === 'etf-kurs') { const e = etfByKey(el.dataset.k); e.kurs = parseNum(el.value); e.kursDatum = today(); persist(); }
   else if (a === 'item-stueck') { const t = state.plan.tranches.find(x => x.nr === +el.dataset.t); const i = t.items.find(x => x.id === el.dataset.i); const v = parseNum(el.value); i.stueckOverride = v > 0 ? Math.floor(v) : undefined; persist(); }
@@ -1558,13 +1574,13 @@ document.addEventListener('submit', ev => {
   else if (f.id === 'monatForm') {
     const b = Math.max(0, parseNum(new FormData(f).get('betrag')) || 0);
     monat.betrag = b;
-    if (b > 0) { state.liquiditaet = (state.liquiditaet || 0) + b; (state.deposits || (state.deposits = [])).push({ date: today(), amount: b, note: 'Monat abschliessen' }); state.monatlichEinzahlung = b; persist(); toast(`Einzahlung ${fmtCHF(b)} festgehalten.`); }
+    if (b > 0) { if (state.liquiditaetQuelle) state.liquiditaet = (state.liquiditaet || 0) + b; (state.deposits || (state.deposits = [])).push({ date: today(), amount: b, note: 'Monat abschliessen' }); state.monatlichEinzahlung = b; persist(); toast(`Einzahlung ${fmtCHF(b)} festgehalten.${state.liquiditaetQuelle ? '' : ' Die Liquidität ändert sich erst mit echtem Cash.'}`); }
     location.hash = '#monat/2';
   }
   else if (f.id === 'posForm') savePos(f);
   else if (f.id === 'daImportForm') daImportApply(f);
   else if (f.id === 'csvForm') importCsv(f);
-  else if (f.id === 'liqForm') { state.liquiditaet = Math.max(0, parseNum(new FormData(f).get('liq')) || 0); persist(); toast('Liquidität gespeichert.'); }
+  else if (f.id === 'liqForm') { const v = Math.max(0, parseNum(new FormData(f).get('liq')) || 0); state.liquiditaet = v; state.liquiditaetQuelle = v > 0 ? { art: 'manuell', datum: today() } : null; persist(); toast('Liquidität gespeichert.'); }
   else if (f.id === 'fxForm') { const fd = new FormData(f); for (const [k, v] of fd) { const n = parseNum(v); if (k.startsWith('fx_') && n > 0) state.fx.rates[k.slice(3)] = n; } state.fx.date = today(); state.fx.quelle = 'manuell'; persist(); toast('Wechselkurse gespeichert.'); }
   else if (f.id === 'crashForm') { const fd = new FormData(f); state.settings.crash.high = parseNum(fd.get('high')); state.settings.crash.current = parseNum(fd.get('current')); persist(); }
   else if (f.id === 'rbForm') { rb.betrag = new FormData(f).get('betrag'); rb.checks = {}; render(); }

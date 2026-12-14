@@ -1,4 +1,4 @@
-const CACHE = 'anlage-app-v15';
+const CACHE = 'anlage-app-v16';
 const ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/calc.js', './js/store.js', './js/etfs.js', './js/csv.js', './js/delight.js', './js/ideas.js', './js/genius.js', './js/genius-ui.js', './js/bl.js',

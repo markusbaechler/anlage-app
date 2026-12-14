@@ -399,9 +399,9 @@ export function planImport(rep, state, ctx = {}) {
   for (const p of rep.positionen || []) if (p.ccy && p.ccy !== 'CHF' && p.fx > 0 && !(state.fx?.rates?.[p.ccy] > 0)) fxNeu[p.ccy] = p.fx;
   return {
     rows, untouched, txNeu, txAlt: tx.length - txNeu.length, fxNeu,
-    liquiditaet: cash != null ? { von: state.liquiditaet || 0, nach: cash, gleich: Math.abs((state.liquiditaet || 0) - cash) < 0.005 } : null,
+    liquiditaet: cash != null ? { von: state.liquiditaet || 0, nach: cash, stichtag: rep.stichtag, gleich: Math.abs((state.liquiditaet || 0) - cash) < 0.005 && state.liquiditaetQuelle?.art === 'saxo' && state.liquiditaetQuelle?.stichtag === rep.stichtag } : null,
     stichtag: rep.stichtag,
-    nichts: rows.every(r => r.action === 'gleich') && !txNeu.length && !Object.keys(fxNeu).length,
+    nichts: rows.every(r => r.action === 'gleich') && !txNeu.length && !Object.keys(fxNeu).length && (cash == null || (Math.abs((state.liquiditaet || 0) - cash) < 0.005 && state.liquiditaetQuelle?.art === 'saxo' && state.liquiditaetQuelle?.stichtag === rep.stichtag)),
   };
 }
 export function applyImport(state, plan, opts = {}) {
@@ -420,7 +420,7 @@ export function applyImport(state, plan, opts = {}) {
     }
     if (r.action === 'aktualisieren') akt++;
   }
-  if (opts.liquiditaet !== false && plan.liquiditaet && !plan.liquiditaet.gleich) state.liquiditaet = plan.liquiditaet.nach;
+  if (opts.liquiditaet !== false && plan.liquiditaet && !plan.liquiditaet.gleich) { state.liquiditaet = plan.liquiditaet.nach; state.liquiditaetQuelle = { art: 'saxo', stichtag: plan.liquiditaet.stichtag || plan.stichtag || null }; }
   let tx = 0;
   if (opts.transaktionen !== false) {
     state.transactions = state.transactions || [];

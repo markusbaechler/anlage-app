@@ -42,4 +42,7 @@ assert.ok(!a.some(x => x.id === 'monat'));
 assert.equal(H.overall({ status: { total: 0 }, plan: null }, []), 'grau');
 assert.equal(H.overall({ status: { total: 1 } }, [{ level: 'gelb' }]), 'gelb');
 assert.equal(H.overall({ status: { total: 1 } }, [{ level: 'todo' }]), 'gruen');
+// v16: Plan ohne echte Daten: genau eine ruhige Aufforderung, Saxo-Bericht zu laden (Plankapital zählt nicht)
+a = H.nextActions({ ...ctx({ positions: [], liquiditaet: 0, plan: { tranches: [], input: { kapital: 500000 } } }), status: baseStatus([], { total: 0 }) });
+assert.equal(a.length, 1); assert.equal(a[0].id, 'daten'); assert.equal(a[0].href, '#depot/analyse');
 console.log('heute ok');

@@ -1,10 +1,10 @@
 import { defaultSettings } from './calc.js';
 import { DEFAULT_ETFS } from './etfs.js';
-import { migrateState, backupBeforeMigration, defaultUi, SCHEMA, BACKUP_KEY, BACKUP_KEY_V14 } from './migrate.js';
+import { migrateState, backupBeforeMigration, defaultUi, SCHEMA, BACKUP_KEY, BACKUP_KEY_V14, BACKUP_KEY_V16 } from './migrate.js';
 const KEY = 'anlage-app-v1';
 export const clone = o => JSON.parse(JSON.stringify(o));
 export function emptyState() {
-  return { version: 1, schema: SCHEMA, ui: defaultUi(), settings: { ...defaultSettings(), etfs: clone(DEFAULT_ETFS), vermoegenZiel: 500000 }, positions: [], liquiditaet: 0, fx: { rates: {}, date: null, quelle: null }, plan: null, demo: false, rebalChecks: {}, milestones: {}, ideas: null, watchlist: [], geniusPrefs: null, geniusComplete: false, lagebild: null, journal: { entries: [] }, deposits: [], transactions: [], rejectedIdeas: [], lastRebalance: null, ks36: {}, steuerErtraege: [], dropbox: { appKey: '' }, depotAnalyse: null, updated: null };
+  return { version: 1, schema: SCHEMA, ui: defaultUi(), settings: { ...defaultSettings(), etfs: clone(DEFAULT_ETFS), vermoegenZiel: 500000 }, positions: [], liquiditaet: 0, liquiditaetQuelle: null, fx: { rates: {}, date: null, quelle: null }, plan: null, demo: false, rebalChecks: {}, milestones: {}, ideas: null, watchlist: [], geniusPrefs: null, geniusComplete: false, lagebild: null, journal: { entries: [] }, deposits: [], transactions: [], rejectedIdeas: [], lastRebalance: null, ks36: {}, steuerErtraege: [], dropbox: { appKey: '' }, depotAnalyse: null, updated: null };
 }
 export function normalize(s) {
   const e = emptyState();
@@ -30,6 +30,7 @@ export function normalize(s) {
   if (!out.ks36) out.ks36 = {};
   if (!out.dropbox) out.dropbox = { appKey: '' };
   if (out.lastRebalance === undefined) out.lastRebalance = null;
+  if (out.liquiditaetQuelle === undefined || typeof out.liquiditaetQuelle !== 'object') out.liquiditaetQuelle = null;
   if (out.depotAnalyse === undefined || (out.depotAnalyse && typeof out.depotAnalyse !== 'object')) out.depotAnalyse = null;
   return migrateState(out).state;
 }
@@ -43,8 +44,9 @@ export function load() {
       const from = Number(parsed.schema) || 12;
       if (m.changed && from < SCHEMA) {
         const b13 = from < 13 ? backupBeforeMigration(localStorage, raw, BACKUP_KEY) : false;
-        const b14 = backupBeforeMigration(localStorage, raw, BACKUP_KEY_V14);
-        lastMigration = { notes: m.notes, backup: b13 || b14 };
+        const b14 = from < 14 ? backupBeforeMigration(localStorage, raw, BACKUP_KEY_V14) : false;
+        const b16 = backupBeforeMigration(localStorage, raw, BACKUP_KEY_V16);
+        lastMigration = { notes: m.notes, backup: b13 || b14 || b16 };
       }
       return normalize(m.state);
     }

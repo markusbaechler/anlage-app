@@ -41,6 +41,15 @@ Vier Bereiche statt neun, plus Zahnrad für Einstellungen:
 - Daten: `localStorage["anlage-app-v1"]` bleibt; die Migration ergänzt nur `schema: 13` und `ui` und legt vorher einmalig eine Kopie unter `anlage-app-v1-vor-v13` an (in den Einstellungen herunterladbar).
 - Die klickbare Skizze liegt weiter unter `/skizze/`, ist aber nicht verlinkt.
 
+## Nur echte Angaben in Mein Depot (v16)
+
+- **Mein Depot** zählt nur Positionen (erfasst oder aus dem Saxo-Bericht) und echtes Cash (Saxo-Bericht oder von dir erfasst). Das Plankapital des Aufbauplans (z. B. CHF 500'000 über 3 bis 5 Jahre) ist eine **Planzahl**: Es steht nur unter «Aufbau», ist dort als «Plan» gekennzeichnet und zählt weder als Gesamtvermögen noch als Liquidität.
+- Ursache bis v15: Beim Anlegen des Aufbauplans war «als Liquidität erfassen» vorangekreuzt und kopierte das Plankapital in die Liquidität. Das Häkchen und die Kopie sind entfernt.
+- Quelle des Cash: Feld `liquiditaetQuelle` (`saxo` mit Stichtag oder `manuell`). Plan-Haken und Monatseinzahlung ändern das Cash nur, wenn eine echte Quelle vorhanden ist.
+- Migration v15 → v16 (verlustfrei): Entspricht die Liquidität dem Plankapital (oder dem daraus abgeleiteten Plan-Rest), wird sie auf 0 gesetzt; das Plankapital bleibt im Plan. Die Sicherheitskopie des unveränderten Zustands liegt unter `anlage-app-v1-vor-v16` (Einstellungen → «Sicherheitskopie vor v16 exportieren»). Anderes, selbst erfasstes Cash bleibt und gilt als «von dir erfasst». Ein einmaliger Hinweis erklärt die Änderung.
+- Ohne echte Daten zeigen «Ist gegen Soll» und die Ampel den Leerzustand «Noch keine echten Positionen. Saxo-Bericht laden oder Position erfassen.», keine 0-%-Balken.
+- Balken-Layout: Beschriftung und Wert stehen über dem Balken (`.isb`); die Klasse `.bar` aus den Listen `ul.bars` überdeckte vorher die Texte. Der Smoke-Test prüft per Bounding-Box bei 360, 390 und 1366 px, hell und dunkel, dass keine Beschriftung überlappt, abgeschnitten oder verdeckt ist.
+
 ## ETF-Bewertung und grösste Positionen (v15)
 
 In der Depot-Analyse bekommt jeder ETF aus dem Bericht ein Urteil («passt gut / teilweise / nicht zu deinem Plan») mit Gründen: Kosten gegen den günstigsten vergleichbaren Vorschlag der App, Fondsgrösse, SIX-Linie, Replikation und Domizil, Regionen gegen deine Einstellungen (Europa, Schweiz-Maximum, Japan), Überschneidung, Konzentration (Top 10) und Bewertung (KGV/KBV nur, wo Anbieter oder Indexanbieter sie mit Datum ausweisen). «Grösste Positionen» rechnet Gewicht im ETF × deinen ETF-Wert plus direkt gehaltene Aktien, in % des investierten Kapitals, mit Abdeckung und Hinweis über der Kernposition-Limite. Liquidität bleibt in der Analyse vorerst draussen; alle Prozente beziehen sich auf das investierte Kapital. Daten: Abschnitt «bewertung» in app/data/depot-analyse-2026-12.json (je ETF Quelle und Stand).

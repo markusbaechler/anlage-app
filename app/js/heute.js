@@ -91,6 +91,8 @@ export function nextActions(ctx) {
   // Wechselkurse veraltet
   const fxNeeded = [...new Set((state.positions || []).map(p => up(p.waehrung || 'CHF')).filter(c => c !== 'CHF'))];
   if (fxNeeded.length && (!state.fx?.date || days(String(state.fx.date).slice(0, 10), today) > 7)) out.push({ id: 'fx', level: 'todo', titel: 'Wechselkurse aktualisieren', warum: `${fxNeeded.join(', ')}: älter als eine Woche.`, cta: 'Jetzt holen', action: 'fx-refresh' });
+  // v16: Mit Plan, aber ohne echte Daten: Mein Depot zeigt nichts Erfundenes. Eine ruhige Aufforderung, keine zweite Hauptaktion.
+  if (empty && state.plan) out.push({ id: 'daten', level: 'todo', titel: 'Echte Daten erfassen', warum: 'Mein Depot zeigt nur, was wirklich auf deinem Konto liegt. Lade deinen Saxo-Bericht oder erfasse eine Position. Das Kapital im Aufbauplan ist nur eine Planzahl.', cta: 'Saxo-Bericht laden', href: '#depot/analyse' });
   out.sort((a, b) => RANK[a.level] - RANK[b.level]);
   return out;
 }

@@ -65,6 +65,7 @@ t('Übernahme: Vorschau, dann idempotent', () => {
   assert.equal(plan.rows.filter(r => r.action === 'neu').length, 5);
   const s1 = structuredClone(s); const r1 = DA.applyImport(s1, plan, { liquiditaet: true, transaktionen: true });
   assert.equal(r1.neu, 5); assert.equal(s1.liquiditaet, 30121.41);
+  assert.deepEqual(s1.liquiditaetQuelle, { art: 'saxo', stichtag: '2026-11-30' });
   assert.equal(s1.positions.length, 5);
   assert.ok(s1.positions.every(p => String(p.id).startsWith('saxo-')));
   const nTx = s1.transactions.length;

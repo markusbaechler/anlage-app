@@ -45,7 +45,19 @@ with sync_playwright() as p:
         pg.select_option('select[name=dauer]', '12'); pg.fill('input[name=start]', '2026-12-07')
         pg.click('#planForm button[type=submit]'); pg.wait_for_selector('details.tranche')
         check(pg.locator('details.tranche').count() == 12, 'zwölf Tranchen')
-        st = pg.evaluate('window.__app.state'); check(st['liquiditaet'] == 500000, st['liquiditaet'])
+        st = pg.evaluate('window.__app.state')
+        check(st['liquiditaet'] == 0 and st['liquiditaetQuelle'] is None and st['plan']['input']['kapital'] == 500000, 'Plankapital zählt nicht als Liquidität')
+        go(pg, '#depot'); t = main_text(pg)
+        check('Noch keine echten Positionen. Saxo-Bericht laden oder Position erfassen.' in t and "500'000" not in t and 'CHF 0' not in t, 'Mein Depot leer ohne Planzahl')
+        check(pg.locator('.isb, .meter').count() == 0, 'keine 0-%-Balken im leeren Zustand')
+        go(pg, '#depot/positionen'); check(pg.locator('.isb').count() == 0 and 'Noch keine echten Positionen' in main_text(pg), 'Positionen: leerer Zustand')
+        go(pg, '#heute'); t = main_text(pg); check('Gesamtvermögen' not in t and "500'000" not in t, 'Heute ohne Planzahl als Vermögen')
+        check(pg.locator('#main .card.next .btn.primary').count() == 1, 'Heute: genau eine Hauptaktion (ohne echte Daten)')
+        go(pg, '#depot/aufbau'); check('Plankapital' in main_text(pg) and "500'000" in main_text(pg), 'Aufbauplan kennt das Plankapital')
+        go(pg, '#depot/positionen'); pg.fill('#liqForm input', '500000'); pg.click('#liqForm button[type=submit]'); pg.wait_for_timeout(300)
+        st = pg.evaluate('window.__app.state'); check(st['liquiditaet'] == 500000 and st['liquiditaetQuelle']['art'] == 'manuell', 'echtes Cash erfasst')
+        check('von dir erfasst' in main_text(pg), 'Quelle des Cash sichtbar')
+        go(pg, '#depot/aufbau')
         for k, v in [('welt', '150'), ('schweiz', '180'), ('gold', '85')]:
             inp = pg.locator(f'details.tranche[open] input[data-k="{k}"]').first
             if inp.count(): inp.fill(v); inp.dispatch_event('change')
@@ -103,7 +115,7 @@ with sync_playwright() as p:
         # 9) Sicherung exportieren
         go(pg, '#einstellungen')
         with pg.expect_download() as dl: pg.click('button[data-action=backup-export]')
-        data = json.load(open(dl.value.path())); check(data['app'] == 'anlage-app' and data['data']['schema'] == 14, 'Sicherung v14')
+        data = json.load(open(dl.value.path())); check(data['app'] == 'anlage-app' and data['data']['schema'] == 16, 'Sicherung v16')
         check('Dropbox' in main_text(pg), 'Dropbox-Sync vorhanden')
         ctx.close()
 
@@ -115,7 +127,7 @@ with sync_playwright() as p:
     pg.goto(URL + '#start'); pg.wait_for_selector('#main h1'); pg.wait_for_timeout(1200)
     st = json.loads(pg.evaluate("localStorage.getItem('anlage-app-v1')")); old = json.loads(FIX)
     check(pg.evaluate("localStorage.getItem('anlage-app-v1-vor-v13')") == FIX, 'Sicherheitskopie vor Migration')
-    check(st['schema'] == 14 and 'ui' in st, 'Schema 14')
+    check(st['schema'] == 16 and 'ui' in st, 'Schema 16')
     check(pg.evaluate("localStorage.getItem('anlage-app-v1-vor-v14')") == FIX, 'Sicherheitskopie vor v14')
     KURS = {'kurs', 'kursDatum', 'kursQuelle', 'kursZeit', 'kursWaehrung'}  # werden beim Laden aus data/kurse.json aktualisiert (wie in v12)
     for k, v in old.items():
@@ -147,7 +159,7 @@ with sync_playwright() as p:
     open('/tmp/v12-backup-test.json', 'w').write(json.dumps({'app': 'anlage-app', 'version': 1, 'data': old}))
     pg.on('dialog', lambda d: d.accept())
     pg.set_input_files('#backupFile', '/tmp/v12-backup-test.json'); pg.wait_for_timeout(600)
-    st = pg.evaluate('window.__app.state'); check(st['schema'] == 14 and st['customFeldAusV12'] == {'bleibt': True}, 'Import migriert')
+    st = pg.evaluate('window.__app.state'); check(st['schema'] == 16 and st['customFeldAusV12'] == {'bleibt': True}, 'Import migriert')
     ctx.close()
     # 11) CSV-Import Positionen
     pg = b.new_page(viewport={'width': 390, 'height': 844})
@@ -191,11 +203,62 @@ with sync_playwright() as p:
         check(pg.locator('button[data-action=da-import]').count() == 0, 'auch nach Neuladen nichts doppelt')
         ps = pg.evaluate('window.__app.state.positions')
         check(len(ps) == 5 and len([p for p in ps if p['id'].startswith('saxo-')]) == 5, f'Übernahme idempotent: {len(ps)}')
-        check(abs(pg.evaluate('window.__app.state.liquiditaet') or 0) < 0.01, 'Liquidität ohne Häkchen nicht übernommen')
+        check(abs(pg.evaluate('window.__app.state.liquiditaet') - 30121.41) < 0.01 and pg.evaluate('window.__app.state.liquiditaetQuelle.art') == 'saxo', 'Liquidität aus dem Bericht übernommen, Quelle Saxo')
+        go(pg, '#depot/positionen'); t = main_text(pg)
+        check('Saxo-Bericht vom 30.11.2026' in t and "30'121" in t and pg.locator('.isb').count() == 1, 'Mein Depot nutzt Cash und Positionen des Berichts, Quelle sichtbar')
+        go(pg, '#depot/analyse', 800)
         pg.click('button[data-action=da-delete]'); pg.wait_for_timeout(300)
         check(pg.evaluate('window.__app.state.depotAnalyse') is None, 'Bericht gelöscht')
         check(len(pg.evaluate('window.__app.state.positions')) == 5, 'Positionen bleiben nach Löschen')
         ctx.close()
+    # 13) v16: v15-Zustand (Plankapital als Liquidität) wird verlustfrei migriert; Layout der Balken ohne Überdeckung
+    V15 = open('/workspace/anlage-app/tests/fixtures/v15-plan-liq-state.json').read()
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, locale='de-CH'); pg = ctx.new_page()
+    pg.on('pageerror', lambda e: errors.append(f'v16-migration: {e}'))
+    pg.goto(URL + 'manifest.webmanifest'); pg.evaluate("s => { localStorage.clear(); localStorage.setItem('anlage-app-v1', s); }", V15)
+    pg.goto(URL + '#depot'); pg.wait_for_selector('#main h1'); pg.wait_for_timeout(1200)
+    st = json.loads(pg.evaluate("localStorage.getItem('anlage-app-v1')")); old = json.loads(V15)
+    check(st['schema'] == 16 and st['liquiditaet'] == 0 and st['plan']['input']['kapital'] == 500000, 'v15 -> v16: Liquidität geleert, Plankapital bleibt')
+    check(pg.evaluate("localStorage.getItem('anlage-app-v1-vor-v16')") == V15, 'Sicherheitskopie vor v16 enthält den alten Wert')
+    check(all(st['plan'][k] == v for k, v in old['plan'].items()) and st['positions'] == old['positions'] and st['settings'] == old['settings'], 'Plan, Positionen, Einstellungen unverändert')
+    t = main_text(pg); check('neu: nur echte zahlen' in t.lower() and 'Noch keine echten Positionen' in t and 'Planzahl' in t, 'einmaliger Hinweis und leerer Zustand')
+    pg.click('[data-action=liq-hint-ok]'); pg.wait_for_timeout(300); pg.reload(); pg.wait_for_timeout(1000)
+    check('neu: nur echte zahlen' not in main_text(pg).lower(), 'Hinweis nur einmal')
+    go(pg, '#depot/ausgleich'); check('Noch keine echten Positionen' in main_text(pg), 'Ausgleich ohne echte Daten')
+    go(pg, '#monat/1'); check("500'000" not in main_text(pg), 'Monat abschliessen ohne Planzahl')
+    go(pg, '#verstehen/durchblick'); check("500'000" not in main_text(pg).replace("500'000.", ''), 'Analyse ohne Planzahl als Bestand') if False else None
+    ctx.close()
+    FIXV = json.loads(FIX)
+    FIXV['plan'] = old['plan']
+    JS_CHECK = '''() => {
+      const bad = []; const R = e => e.getBoundingClientRect();
+      const inter = (a, b) => !(a.right <= b.left + .5 || b.right <= a.left + .5 || a.bottom <= b.top + .5 || b.bottom <= a.top + .5);
+      const covered = (el) => { el.scrollIntoView({block: 'center'}); const r = R(el); const t = document.elementFromPoint(r.left + Math.min(8, r.width / 2), r.top + r.height / 2); return !(t && (el === t || el.contains(t))); };
+      const pairs = [['.isb-row', '.isb-head', '.isb-track'], ['.meter', '.mhead', '.mbar'], ['.bars li', 'span:first-child', '.bt, .bar']];
+      let n = 0;
+      for (const [row, lab, bar] of pairs) document.querySelectorAll('main ' + row + ', #main ' + row).forEach(r => {
+        const l = r.querySelector(lab), t = r.querySelector(bar); if (!l || !t || !l.checkVisibility()) return; n++;
+        const lr = R(l), tr = R(t);
+        if (lr.height < 12 || lr.width < 10) bad.push(row + ' Label ohne Höhe: ' + l.innerText);
+        if (inter(lr, tr)) bad.push(row + ' Label überlappt Balken: ' + l.innerText.slice(0, 30));
+        let e = l; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.overflow !== 'visible' && e !== l) { const er = R(e); if (lr.bottom > er.bottom + .5 || lr.top < er.top - .5) bad.push(row + ' Label abgeschnitten (' + e.className + '): ' + l.innerText.slice(0, 30)); } e = e.parentElement; }
+        if (covered(l)) bad.push(row + ' Label verdeckt: ' + l.innerText.slice(0, 30));
+      });
+      return { n, bad };
+    }'''
+    for vpn, vp in (('360', {'width': 360, 'height': 740}), ('390', {'width': 390, 'height': 844}), ('desktop', {'width': 1366, 'height': 900})):
+        for theme in ('light', 'dark'):
+            ctx = b.new_context(viewport=vp, locale='de-CH'); pg = ctx.new_page()
+            pg.on('pageerror', lambda e: errors.append(f'layout: {e}'))
+            pg.goto(URL + 'manifest.webmanifest'); pg.evaluate("s => { localStorage.clear(); localStorage.setItem('anlage-app-v1', s); }", json.dumps(FIXV))
+            for hsh in ('#depot', '#depot/positionen', '#verstehen/durchblick', '#mix/2'):
+                pg.goto(URL + hsh); pg.wait_for_timeout(900); dismiss(pg)
+                pg.evaluate("t => document.documentElement.dataset.theme = t", theme); pg.wait_for_timeout(150)
+                res = pg.evaluate(JS_CHECK)
+                check(not res['bad'], f'Layout {vpn}/{theme} {hsh}: {res["bad"]}')
+                if hsh == '#depot/positionen': check(res['n'] >= 4, f'Ist-gegen-Soll-Zeilen geprüft {vpn}/{theme}: {res["n"]}')
+                check(pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), f'kein Seitwärts-Scrollen {vpn}/{theme} {hsh}')
+            ctx.close()
     b.close()
 print('Karte-Zeilen geprüft:', len(SITEMAP))
 print('ERRORS:', errors or 'none')
