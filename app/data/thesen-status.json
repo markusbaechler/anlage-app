@@ -1,8 +1,8 @@
 {
   "schema": "anlage-app-thesen-status",
   "version": 1,
-  "stand": "2026-12-19",
-  "fetchedAt": "2026-12-19T11:12:59+05:00",
+  "stand": "2026-12-26",
+  "fetchedAt": "2026-12-26T11:06:19+05:00",
   "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
   "disclaimer": "Nur maschinell prüfbare Teile eines Ausstiegskriteriums werden automatisch bewertet (z. B. eine numerische Margen-Schwelle, ein 52-Wochen-Drawdown, ein Zielpreisschnitt). Qualitative Bedingungen bleiben «manuell prüfen». Keine Anlageberatung.",
   "ideas": [
@@ -14,9 +14,9 @@
       "yahooTicker": "CCJ",
       "isin": "CA13321L1085",
       "exitCriterion": "Langfristpreis (TradeTech) fällt unter 70 USD/lb und bleibt zwei Quartale darunter, oder Produktion verfehlt die Prognose zwei Quartale in Folge ohne Sonderfaktor.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 67.800003,
+      "price": 67.650002,
       "currency": "USD",
       "fundamentals": {},
       "level": "gelb",
@@ -56,6 +56,11 @@
           "stand": "2026-12-19",
           "level": "gelb",
           "kurz": "Kurs steht -45 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "gelb",
+          "kurz": "Kurs steht -45 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -67,9 +72,9 @@
       "yahooTicker": "YCA.L",
       "isin": "JE00BF50RG45",
       "exitCriterion": "Abschlag auf NAV über 40 % ohne Massnahmen des Verwaltungsrats, oder Uran-Spotpreis unter 60 USD/lb.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 540.0,
+      "price": 532.5,
       "currency": "GBp",
       "fundamentals": {},
       "level": "grau",
@@ -104,6 +109,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -115,9 +125,9 @@
       "yahooTicker": "BCHN.SW",
       "isin": "CH0025536027",
       "exitCriterion": "Auftragseingang fällt zwei Halbjahre in Folge und die operative Marge sinkt unter 10 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-23",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 524.0,
+      "price": 534.0,
       "currency": "CHF",
       "fundamentals": {},
       "level": "grau",
@@ -152,6 +162,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -163,21 +178,21 @@
       "yahooTicker": "HELP",
       "isin": "CA4234921076",
       "exitCriterion": "EMBRACE verfehlt den primären Endpunkt, die FDA verlangt eine zusätzliche Zulassungsstudie, oder die Kasse reicht ohne weitere Finanzierung weniger als 12 Monate.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 8.13,
+      "price": 8.1,
       "currency": "USD",
       "fundamentals": {},
       "level": "gelb",
       "pruefung": "teilweise",
       "manual": true,
-      "grund": "Kurs steht -37 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium). Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»).",
-      "kurz": "Kurs steht -37 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium).",
+      "grund": "Kurs steht -38 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium). Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»).",
+      "kurz": "Kurs steht -38 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium).",
       "flags": [
         {
           "id": "dd35",
           "level": "gelb",
-          "text": "Kurs steht -37 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+          "text": "Kurs steht -38 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         },
         {
           "id": "manuell",
@@ -205,6 +220,11 @@
           "stand": "2026-12-19",
           "level": "gelb",
           "kurz": "Kurs steht -37 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "gelb",
+          "kurz": "Kurs steht -38 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -216,9 +236,9 @@
       "yahooTicker": "4519.T",
       "isin": "JP3519400000",
       "exitCriterion": "Operative Marge fällt unter 35 % oder Roche ändert die Lizenz-/Vertriebsvereinbarungen deutlich zu Chugais Nachteil.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 7093.0,
+      "price": 7273.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -253,6 +273,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -264,7 +289,7 @@
       "yahooTicker": "BANB.SW",
       "isin": "CH1176493729",
       "exitCriterion": "Umsatzwachstum unter 5 % in zwei aufeinanderfolgenden Geschäftsjahren oder Verlust eines Grosskunden mit mehr als 15 % Umsatzanteil.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-23",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
       "price": 64.650002,
       "currency": "CHF",
@@ -301,6 +326,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -312,9 +342,9 @@
       "yahooTicker": "IBM",
       "isin": "US4592001014",
       "exitCriterion": "Umsatzwachstum negativ in zwei Jahren in Folge oder IBM verschiebt die Quanten-Roadmap mehrfach und öffentlich.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 276.579987,
+      "price": 284.529999,
       "currency": "USD",
       "fundamentals": {},
       "level": "grau",
@@ -347,6 +377,11 @@
         },
         {
           "stand": "2026-12-19",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
@@ -360,9 +395,9 @@
       "yahooTicker": "6702.T",
       "isin": "JP3818000006",
       "exitCriterion": "1000-Qubit-System bis Ende Geschäftsjahr (31.03.2027) nicht in Betrieb ohne glaubwürdige neue Frist, oder operative Marge unter 8 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 3878.0,
+      "price": 4195.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -395,6 +430,11 @@
         },
         {
           "stand": "2026-12-19",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
@@ -408,9 +448,9 @@
       "yahooTicker": "6965.T",
       "isin": "JP3771800004",
       "exitCriterion": "Kein Anstieg des ausgewiesenen Quanten-/Photonik-Auftragseingangs innerhalb von zwei Jahren oder operative Marge unter 8 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 2274.5,
+      "price": 2222.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -443,6 +483,11 @@
         },
         {
           "stand": "2026-12-19",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
@@ -456,9 +501,9 @@
       "yahooTicker": "NTR",
       "isin": "CA67077M1086",
       "exitCriterion": "Kali-Preise fallen so tief, dass der operative Cashflow die Dividende nicht mehr deckt, oder die Dividende wird gekürzt.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 65.889999,
+      "price": 67.029999,
       "currency": "USD",
       "fundamentals": {},
       "level": "grau",
@@ -493,6 +538,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -504,9 +554,9 @@
       "yahooTicker": "6326.T",
       "isin": "JP3266400005",
       "exitCriterion": "Operative Marge fällt unter 7 % oder der Absatz in Nordamerika bricht über zwei Quartale deutlich ein.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 2441.5,
+      "price": 2552.5,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -541,6 +591,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -552,9 +607,9 @@
       "yahooTicker": "LNN",
       "isin": "US5355551061",
       "exitCriterion": "Zwei Geschäftsjahre ohne Umsatzwachstum und operative Marge unter 8 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 90.709999,
+      "price": 94.730003,
       "currency": "USD",
       "fundamentals": {},
       "level": "grau",
@@ -589,6 +644,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -600,22 +660,17 @@
       "yahooTicker": "XYL",
       "isin": "US98419M1009",
       "exitCriterion": "Organisches Wachstum bleibt zwei Jahre unter 3 % oder die operative Marge fällt unter 12 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 94.580002,
+      "price": 98.510002,
       "currency": "USD",
       "fundamentals": {},
-      "level": "gelb",
-      "pruefung": "teilweise",
+      "level": "grau",
+      "pruefung": "manuell",
       "manual": true,
-      "grund": "Kurs steht -35 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium). Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»).",
-      "kurz": "Kurs steht -35 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium).",
+      "grund": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»).",
+      "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»).",
       "flags": [
-        {
-          "id": "dd35",
-          "level": "gelb",
-          "text": "Kurs steht -35 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
-        },
         {
           "id": "manuell",
           "level": "grau",
@@ -642,6 +697,11 @@
           "stand": "2026-12-19",
           "level": "gelb",
           "kurz": "Kurs steht -35 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -653,9 +713,9 @@
       "yahooTicker": "6370.T",
       "isin": "JP3270000007",
       "exitCriterion": "Zwei weitere Projektverluste oder operative Marge unter 8 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 5866.0,
+      "price": 5855.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "gelb",
@@ -695,6 +755,11 @@
           "stand": "2026-12-19",
           "level": "gelb",
           "kurz": "Kurs steht -39 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "gelb",
+          "kurz": "Kurs steht -39 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -706,21 +771,21 @@
       "yahooTicker": "ERII",
       "isin": "US29270J1007",
       "exitCriterion": "Verlust von Marktanteilen bei Druckaustauschern an Wettbewerber oder zwei Jahre ohne Umsatzwachstum.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 6.95,
+      "price": 7.41,
       "currency": "USD",
       "fundamentals": {},
       "level": "gelb",
       "pruefung": "teilweise",
       "manual": true,
-      "grund": "Kurs steht -57 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium). Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»).",
-      "kurz": "Kurs steht -57 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium).",
+      "grund": "Kurs steht -54 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium). Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»).",
+      "kurz": "Kurs steht -54 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium).",
       "flags": [
         {
           "id": "dd35",
           "level": "gelb",
-          "text": "Kurs steht -57 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+          "text": "Kurs steht -54 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         },
         {
           "id": "manuell",
@@ -748,6 +813,11 @@
           "stand": "2026-12-19",
           "level": "gelb",
           "kurz": "Kurs steht -57 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "gelb",
+          "kurz": "Kurs steht -54 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -759,9 +829,9 @@
       "yahooTicker": "6954.T",
       "isin": "JP3802400006",
       "exitCriterion": "Operative Marge fällt unter 15 % oder der Auftragseingang bleibt vier Quartale unter dem Vorjahr.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 5777.0,
+      "price": 6118.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -796,6 +866,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -807,9 +882,9 @@
       "yahooTicker": "TDY",
       "isin": "US8793601050",
       "exitCriterion": "Organisches Wachstum unter 3 % über zwei Jahre oder operative Marge unter 15 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 665.98999,
+      "price": 667.25,
       "currency": "USD",
       "fundamentals": {},
       "level": "grau",
@@ -844,6 +919,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -855,9 +935,9 @@
       "yahooTicker": "6324.T",
       "isin": "JP3765150002",
       "exitCriterion": "Humanoid-Bestellungen steigen in zwei Jahren nicht auf mindestens 10 % des Umsatzes oder die operative Marge bleibt unter 8 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 5980.0,
+      "price": 6490.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -892,6 +972,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -903,9 +988,9 @@
       "yahooTicker": "6268.T",
       "isin": "JP3651210001",
       "exitCriterion": "Marktanteil bei Roboter-Getrieben sinkt oder die operative Marge fällt unter 6 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 4080.0,
+      "price": 4287.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -940,6 +1025,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -951,9 +1041,9 @@
       "yahooTicker": "6861.T",
       "isin": "JP3236200006",
       "exitCriterion": "Operative Marge fällt unter 45 % oder der Umsatz schrumpft zwei Jahre in Folge.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 15380.0,
+      "price": 15480.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -986,6 +1076,11 @@
         },
         {
           "stand": "2026-12-19",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
@@ -999,9 +1094,9 @@
       "yahooTicker": "7741.T",
       "isin": "JP3837800006",
       "exitCriterion": "Operative Marge fällt unter 28 % oder Hoya verliert die Technologieführerschaft bei EUV-Maskenrohlingen.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 24910.0,
+      "price": 24925.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -1034,6 +1129,11 @@
         },
         {
           "stand": "2026-12-19",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
@@ -1047,9 +1147,9 @@
       "yahooTicker": "4063.T",
       "isin": "JP3371200001",
       "exitCriterion": "Operative Marge unter 18 % oder Wafer-Marktanteil sinkt deutlich.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 5638.0,
+      "price": 5483.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -1084,6 +1184,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -1095,9 +1200,9 @@
       "yahooTicker": "5802.T",
       "isin": "JP3407400005",
       "exitCriterion": "Operative Marge fällt unter 6 % oder Aufträge im Energiekabel-Segment gehen zwei Halbjahre zurück.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 1520.0,
+      "price": 1529.5,
       "currency": "JPY",
       "fundamentals": {},
       "level": "gelb",
@@ -1137,6 +1242,11 @@
           "stand": "2026-12-19",
           "level": "gelb",
           "kurz": "Kurs steht -55 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "gelb",
+          "kurz": "Kurs steht -55 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
       ]
     },
@@ -1148,9 +1258,9 @@
       "yahooTicker": "6508.T",
       "isin": "JP3919800007",
       "exitCriterion": "Operative Marge unter 7 % oder Auftragseingang im Energiesegment zwei Halbjahre rückläufig.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 8138.0,
+      "price": 8124.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -1185,6 +1295,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -1196,9 +1311,9 @@
       "yahooTicker": "LAND.SW",
       "isin": "CH0371153492",
       "exitCriterion": "Umsatzprognose FY2026 (1.085-1.115 Mrd. USD) wird verfehlt oder der Auftragsbestand sinkt zwei Quartale in Folge.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-23",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 60.0,
+      "price": 59.5,
       "currency": "CHF",
       "fundamentals": {},
       "level": "grau",
@@ -1231,6 +1346,11 @@
         },
         {
           "stand": "2026-12-19",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
@@ -1244,9 +1364,9 @@
       "yahooTicker": "BSLN.SW",
       "isin": "CH0011432447",
       "exitCriterion": "Cresemba-Umsatz sinkt zwei Halbjahre in Folge oder die Phase-3-Studie zu Fosmanogepix scheitert.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-23",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 72.400002,
+      "price": 73.199997,
       "currency": "CHF",
       "fundamentals": {},
       "level": "grau",
@@ -1281,6 +1401,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -1292,9 +1417,9 @@
       "yahooTicker": "4507.T",
       "isin": "JP3347200002",
       "exitCriterion": "Shionogi kürzt die Antibiotika-Forschung oder die operative Marge fällt unter 25 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 3235.0,
+      "price": 3321.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -1327,6 +1452,11 @@
         },
         {
           "stand": "2026-12-19",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
@@ -1340,9 +1470,9 @@
       "yahooTicker": "4543.T",
       "isin": "JP3546800008",
       "exitCriterion": "Umsatzwachstum unter 5 % für zwei Jahre oder operative Marge unter 12 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 2572.5,
+      "price": 2777.5,
       "currency": "JPY",
       "fundamentals": {},
       "level": "grau",
@@ -1377,6 +1507,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -1388,9 +1523,9 @@
       "yahooTicker": "ALC",
       "isin": "CH0432492467",
       "exitCriterion": "Marktanteilsverlust bei Intraokularlinsen oder Marge bleibt zwei Jahre unter 13 %.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 75.5,
+      "price": 78.830002,
       "currency": "USD",
       "fundamentals": {},
       "level": "grau",
@@ -1425,6 +1560,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -1436,9 +1576,9 @@
       "yahooTicker": "ANTO.L",
       "isin": "GB0000456144",
       "exitCriterion": "Kupferpreis fällt unter die Vollkosten der Gruppe oder Produktion verfehlt die Prognose zwei Quartale in Folge.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-24",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 2884.0,
+      "price": 2904.0,
       "currency": "GBp",
       "fundamentals": {},
       "level": "grau",
@@ -1473,6 +1613,11 @@
           "stand": "2026-12-19",
           "level": "grau",
           "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
+        },
+        {
+          "stand": "2026-12-26",
+          "level": "grau",
+          "kurz": "Mindestens ein Teil des Ausstiegskriteriums ist nur manuell prüfbar (z. B. Auftragseingang, Zulassung, «zwei Quartale»)."
         }
       ]
     },
@@ -1484,9 +1629,9 @@
       "yahooTicker": "5713.T",
       "isin": "JP3402600005",
       "exitCriterion": "Operative Marge unter 6 % oder Verlustausweis im Batteriematerial-Segment über zwei Jahre.",
-      "stand": "2026-12-18",
+      "stand": "2026-12-25",
       "quelle": "Yahoo Finance, inoffizielle Chart- und Quote-API",
-      "price": 6158.0,
+      "price": 6149.0,
       "currency": "JPY",
       "fundamentals": {},
       "level": "gelb",
@@ -1524,6 +1669,11 @@
         },
         {
           "stand": "2026-12-19",
+          "level": "gelb",
+          "kurz": "Kurs steht -51 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
+        },
+        {
+          "stand": "2026-12-26",
           "level": "gelb",
           "kurz": "Kurs steht -51 % unter dem 52-Wochen-Hoch der Yahoo-Wochereihe (Hype-/Drawdown-Hinweis, nicht automatisch das Ausstiegskriterium)."
         }
