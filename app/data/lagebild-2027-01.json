@@ -1,0 +1,595 @@
+{
+  "schema": "anlage-app-lagebild",
+  "version": 1,
+  "id": "2027-01",
+  "stand": "01.01.2027",
+  "titel": "Lagebild Januar 2027",
+  "leitSatz": "Einschätzung: Die Weltaktien beenden 2026 im Plus, haben aber im Schlussquartal nachgegeben; mehrere Zentralbanken erhöhen wegen hartnäckiger Inflation die Zinsen. Die Nervosität hat sich gegenüber Anfang Dezember beruhigt. Für einen langfristigen Sparplan spricht das für gleichmässiges Weiterinvestieren, Japan leicht übergewichtet und Europa untergewichtet.",
+  "disclaimer": "Keine Anlageberatung. «Fakt» stützt sich auf die genannte Quelle; «Einschätzung» ist eine Einordnung des Lagebilds, keine Prognose. Kennzahlen sind Momentaufnahmen.",
+  "quellenhinweis": "Zusammengestellt am 01.01.2027 mit Daten bis 31.12.2026. Jede Aussage ist als Fakt oder Einschätzung gekennzeichnet. Wo Ende Dezember noch keine neueren Daten vorlagen, ist der ältere Stand ausdrücklich genannt.",
+  "markt": {
+    "bewertung": [
+      {
+        "id": "cape-us",
+        "art": "Fakt",
+        "text": "Das Shiller-CAPE des S&P 500 lag am 31.12.2026 geschätzt bei 38.04 und damit im 97.7. Perzentil der historischen Werte.",
+        "quelle": "Testfolio, Shiller CAPE (Schätzung), Stand 31.12.2026",
+        "url": "https://testfol.io/shillercape",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "cape-regionen",
+        "art": "Fakt",
+        "text": "Zum 30.11.2026 lagen die CAPE-Werte (Research-Affiliates-Modell) bei: US Large 38.0, Europa ohne UK 21.7, Japan 26.2, Schwellenländer 20.5, All Country 29.9. Am 01.01.2027 war dies noch der neueste Stand dieser Quelle.",
+        "quelle": "Portfolio Lab / Research Affiliates, Stand 30.11.2026, abgerufen 01.01.2027",
+        "url": "https://www.portfoliolab.app/tools/global-cape-valuations",
+        "datum": "30.11.2026"
+      },
+      {
+        "id": "pe-msci",
+        "art": "Fakt",
+        "text": "Per 30.11.2026: MSCI World Kurs-Gewinn-Verhältnis 21.19, terminbasiert 16.54. MSCI Emerging Markets 12.05 bzw. 8.06. MSCI ACWI 19.52 bzw. 14.80. Am 01.01.2027 war noch das November-Factsheet veröffentlicht.",
+        "quelle": "MSCI World Index Factsheet, 30.11.2026, abgerufen 01.01.2027",
+        "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+        "datum": "30.11.2026"
+      },
+      {
+        "id": "einordnung-bewertung",
+        "art": "Einschätzung",
+        "text": "Die USA bleiben historisch und im Regionenvergleich teuer. Die günstigere Bewertung Europas allein rechtfertigt angesichts von Energieinflation und Zinserhöhungen kein Übergewicht; Japan und Schwellenländer bieten ebenfalls einen Bewertungsabstand zu den USA."
+      },
+      {
+        "id": "cma-ra",
+        "art": "Fakt",
+        "text": "Research Affiliates, erwartete nominale USD-Rendite über 10 Jahre p. a. per 30.11.2026: US Large 3.84 %, Europa ohne UK 7.97 %, Japan 6.98 %, Schwellenländer 7.36 %, All Country 5.17 %.",
+        "quelle": "Portfolio Lab / Research Affiliates, Stand 30.11.2026, abgerufen 01.01.2027",
+        "url": "https://www.portfoliolab.app/tools/global-cape-valuations",
+        "datum": "30.11.2026"
+      },
+      {
+        "id": "cma-jpm",
+        "art": "Fakt",
+        "text": "J.P. Morgan, Long-Term Capital Market Assumptions 2027 (10–15 Jahre): US-Large-Cap-Aktien 7.5 %, globale Aktien 7.5 % (USD), Schwellenländeraktien 7.1 % (USD), globales Anleihenaggregat 5.3 %, 60/40-Portfolio 7.0 % p. a.",
+        "quelle": "J.P. Morgan Asset Management, Pressemitteilung 19.10.2026",
+        "url": "https://www.prnewswire.com/news-releases/jp-morgan-releases-2027-longterm-capital-market-assumptions-projecting-7-0-return-for-6040-portfolio-over-10-15-years-302912421.html",
+        "datum": "19.10.2026"
+      },
+      {
+        "id": "cma-vanguard",
+        "art": "Fakt",
+        "text": "Vanguard erwartet für US-Aktien über 10 Jahre 5–7 % Rendite p. a. (Modellschätzung).",
+        "quelle": "Vanguard Capital Markets Model forecasts, 15.12.2026",
+        "url": "https://corporate.vanguard.com/content/corporatesite/us/en/corp/vemo/vemo-return-forecasts.html",
+        "datum": "15.12.2026"
+      },
+      {
+        "id": "cma-blackrock",
+        "art": "Fakt",
+        "text": "BlackRock, 10-Jahres-Ausgangsszenario in USD, Daten per 30.06.2026: US-Aktien 9.0 %, internationale Industrieländer 7.8 %, Schwellenländer 8.8 % p. a. Älterer Stand aus dem Vormonat; neuere regionale Werte wurden nicht verifiziert.",
+        "quelle": "Portfolio Lab, BlackRock Capital Market Assumptions, Angaben aus Lagebild-Grundlagen vom 06.12.2026",
+        "url": "https://www.portfoliolab.app/capital-market-assumptions/blackrock",
+        "datum": "30.06.2026"
+      },
+      {
+        "id": "cma-einordnung",
+        "art": "Einschätzung",
+        "text": "Die Häuser unterscheiden sich deutlich, besonders bei US-Aktien: Research Affiliates erwartet dort klar weniger als J.P. Morgan, Vanguard und BlackRock. Für die Planung ist ein vorsichtiger Wert sinnvoller als der höchste. Alle genannten Renditen sind USD-Werte bzw. für US-Anleger formuliert; in CHF können sie wegen Währungsbewegungen und tieferen CHF-Zinsen abweichen."
+      }
+    ],
+    "momentum": [
+      {
+        "id": "sp500",
+        "art": "Fakt",
+        "text": "S&P 500: Schluss 7’265.61 am 31.12.2026. Veränderung im Dezember −1.08 %, seit 30.09.2026 −5.04 %, im Gesamtjahr 2026 +6.14 %. Abstand zum Durchschnitt der letzten 200 Tagesschlüsse: −1.88 % (Kursindex bzw. Kurs ohne Dividenden).",
+        "quelle": "Yahoo Finance (inoffiziell), Schluss 31.12.2026, abgerufen 01.01.2027; eigene Rechnung",
+        "url": "https://finance.yahoo.com/quote/%5EGSPC/history/",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "nasdaq",
+        "art": "Fakt",
+        "text": "Nasdaq 100: Schluss 27’264.36 am 31.12.2026. Veränderung im Dezember +0.73 %, seit 30.09.2026 −10.34 %, im Gesamtjahr 2026 +7.98 %. Abstand zum Durchschnitt der letzten 200 Tagesschlüsse: −3.86 % (Kursindex bzw. Kurs ohne Dividenden).",
+        "quelle": "Yahoo Finance (inoffiziell), Schluss 31.12.2026, abgerufen 01.01.2027; eigene Rechnung",
+        "url": "https://finance.yahoo.com/quote/%5ENDX/history/",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "nikkei",
+        "art": "Fakt",
+        "text": "Nikkei 225: Schluss 61’060.46 am 30.12.2026. Veränderung im Dezember +1.65 %, seit 30.09.2026 −8.53 %, im Gesamtjahr 2026 +21.30 %. Abstand zum Durchschnitt der letzten 200 Tagesschlüsse: −2.73 % (Kursindex bzw. Kurs ohne Dividenden).",
+        "quelle": "Yahoo Finance (inoffiziell), Schluss 30.12.2026, abgerufen 01.01.2027; eigene Rechnung",
+        "url": "https://finance.yahoo.com/quote/%5EN225/history/",
+        "datum": "30.12.2026"
+      },
+      {
+        "id": "eurostoxx",
+        "art": "Fakt",
+        "text": "Euro Stoxx 50: Schluss 6’300.81 am 31.12.2026. Veränderung im Dezember +3.43 %, seit 30.09.2026 +0.51 %, im Gesamtjahr 2026 +8.71 %. Abstand zum Durchschnitt der letzten 200 Tagesschlüsse: +2.37 % (Kursindex bzw. Kurs ohne Dividenden).",
+        "quelle": "Yahoo Finance (inoffiziell), Schluss 31.12.2026, abgerufen 01.01.2027; eigene Rechnung",
+        "url": "https://finance.yahoo.com/quote/%5ESTOXX50E/history/",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "smi",
+        "art": "Fakt",
+        "text": "SMI: Schluss 15’105.53 am 30.12.2026. Veränderung im Dezember +1.64 %, seit 30.09.2026 +9.22 %, im Gesamtjahr 2026 +13.85 %. Abstand zum Durchschnitt der letzten 200 Tagesschlüsse: +7.61 % (Kursindex bzw. Kurs ohne Dividenden).",
+        "quelle": "Yahoo Finance (inoffiziell), Schluss 30.12.2026, abgerufen 01.01.2027; eigene Rechnung",
+        "url": "https://finance.yahoo.com/quote/%5ESSMI/history/",
+        "datum": "30.12.2026"
+      },
+      {
+        "id": "acwi",
+        "art": "Fakt",
+        "text": "iShares MSCI ACWI ETF (ACWI, USD, nur Marktdaten): Schluss 148.71 am 31.12.2026. Veränderung im Dezember −1.87 %, seit 30.09.2026 −6.34 %, im Gesamtjahr 2026 +5.10 %. Abstand zum Durchschnitt der letzten 200 Tagesschlüsse: −3.60 % (Kursindex bzw. Kurs ohne Dividenden).",
+        "quelle": "Yahoo Finance (inoffiziell), Schluss 31.12.2026, abgerufen 01.01.2027; eigene Rechnung",
+        "url": "https://finance.yahoo.com/quote/ACWI/history/",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "eem",
+        "art": "Fakt",
+        "text": "iShares MSCI Emerging Markets ETF (EEM, USD, nur Marktdaten): Schluss 56.42 am 31.12.2026. Veränderung im Dezember −5.59 %, seit 30.09.2026 −15.53 %, im Gesamtjahr 2026 +3.13 %. Abstand zum Durchschnitt der letzten 200 Tagesschlüsse: −11.25 % (Kursindex bzw. Kurs ohne Dividenden).",
+        "quelle": "Yahoo Finance (inoffiziell), Schluss 31.12.2026, abgerufen 01.01.2027; eigene Rechnung",
+        "url": "https://finance.yahoo.com/quote/EEM/history/",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "einordnung-momentum",
+        "art": "Einschätzung",
+        "text": "Der kurzfristige Trend ist gemischt bis schwach: S&P 500, Nasdaq 100, Nikkei und Schwellenländer liegen unter ihrem 200-Tage-Durchschnitt, Euro Stoxx 50 und SMI darüber. Am deutlichsten unter Druck stehen die Schwellenländer. Das ist kein Anlass, den langfristigen Sparplan auszusetzen."
+      },
+      {
+        "id": "konjunktur-usa",
+        "art": "Fakt",
+        "text": "USA: Der vorläufige S&P-Global-Composite-PMI der USA fiel im Dezember 2026 auf 51.3, nach 53.7 zuvor; die Industrieproduktion schrumpfte laut Reuters erstmals seit mehr als anderthalb Jahren.",
+        "quelle": "Reuters, 16.12.2026; Helious (S&P Global PMI)",
+        "url": "https://www.reuters.com/business/us-business-activity-slows-sharply-factory-output-contracts-survey-shows-2026-12-16/",
+        "datum": "16.12.2026",
+        "region": "USA"
+      },
+      {
+        "id": "konjunktur-usa-phase",
+        "art": "Einschätzung",
+        "text": "USA – Phase: Späte Expansion mit Abkühlung. Die US-Wirtschaft wächst noch, verliert aber an Schwung, während die Fed die Zinsen erhöht. Das passt eher zu einer späten Expansion.",
+        "region": "USA",
+        "phase": "Späte Expansion mit Abkühlung"
+      },
+      {
+        "id": "konjunktur-europa",
+        "art": "Fakt",
+        "text": "Europa: Der vorläufige S&P-Global-Composite-PMI des Euroraums fiel im Dezember 2026 auf 51.3, nach 51.9 im November (Sechsmonatstief).",
+        "quelle": "S&P-Global-Daten, wiedergegeben bei Newsquawk, 16.12.2026",
+        "url": "https://www.newsquawk.com/headlines/european-sp-global-composite-pmi-flash-dec-513-vs-exp-52-prev-519",
+        "datum": "16.12.2026",
+        "region": "Europa"
+      },
+      {
+        "id": "konjunktur-europa-phase",
+        "art": "Einschätzung",
+        "text": "Europa – Phase: Schwache, sich abkühlende Expansion. Mässiges Wachstum, hohe Energieinflation und eine straffere EZB sprechen gegen ein Übergewicht Europas.",
+        "region": "Europa",
+        "phase": "Schwache, sich abkühlende Expansion"
+      },
+      {
+        "id": "konjunktur-japan",
+        "art": "Fakt",
+        "text": "Japan: Japan, vorläufige PMI Dezember 2026: Composite 53.0 (November 51.7), Industrie 54.8 (November 53.6), Dienstleistungen 52.7 (November 50.9).",
+        "quelle": "S&P Global, 16.12.2026",
+        "url": "https://www.pmi.spglobal.com/Public/Home/PressRelease/9df5dd8487514234a229bc985ad3d694",
+        "datum": "16.12.2026",
+        "region": "Japan"
+      },
+      {
+        "id": "konjunktur-japan-phase",
+        "art": "Einschätzung",
+        "text": "Japan – Phase: Mittlere Expansion, wieder anziehend. Japan ist unter den grossen Industrieregionen derzeit die dynamischere. Weitere Zinserhöhungen und Energieabhängigkeit begrenzen das Übergewicht.",
+        "region": "Japan",
+        "phase": "Mittlere Expansion, wieder anziehend"
+      },
+      {
+        "id": "konjunktur-schweiz",
+        "art": "Fakt",
+        "text": "Schweiz: Das KOF-Konjunkturbarometer sank im Dezember 2026 um 1.5 Punkte auf 103.9, nach revidierten 105.4 im November.",
+        "quelle": "KOF Institut, 30.12.2026",
+        "url": "https://kof.ethz.ch/news-und-veranstaltungen/medien/medienmitteilungen/2026/12/kof-konjunkturbarometer-verhaltenere-konjunkturaussichten.html",
+        "datum": "30.12.2026",
+        "region": "Schweiz"
+      },
+      {
+        "id": "konjunktur-schweiz-phase",
+        "art": "Einschätzung",
+        "text": "Schweiz – Phase: Expansion mit nachlassendem Schwung. Laut «Der Schweizer Bauer» vom 31.12.2026 lag das Barometer weiterhin über dem mittelfristigen Durchschnitt; die Aussichten haben sich dennoch eingetrübt. Kein eigener Lagebild-Tilt für die Schweiz.",
+        "region": "Schweiz",
+        "phase": "Expansion mit nachlassendem Schwung"
+      },
+      {
+        "id": "konjunktur-em",
+        "art": "Fakt",
+        "text": "Schwellenländer: Chinas offizieller Industrie-PMI lag im Dezember 2026 bei 49.5, nach 49.4 im November; das ist der dritte Monat in Folge mit Schrumpfung. Indiens vorläufiger HSBC-Composite-PMI stieg im Dezember auf 58.2, nach 56.6 im November.",
+        "quelle": "CNBC, 31.12.2026; Business Standard, 16.12.2026",
+        "url": "https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html",
+        "datum": "31.12.2026",
+        "region": "Schwellenländer"
+      },
+      {
+        "id": "konjunktur-em-phase",
+        "art": "Einschätzung",
+        "text": "Schwellenländer – Phase: Uneinheitlich: Indien stark, China schwach. Die Schwellenländer lassen sich nicht einer einheitlichen Phase zuordnen. Chinas schwache Industrie und der Kursdruck sprechen nur für einen kleinen, trotz günstiger Bewertung begrenzten Tilt.",
+        "region": "Schwellenländer",
+        "phase": "Uneinheitlich: Indien stark, China schwach"
+      }
+    ],
+    "zinsen": [
+      {
+        "id": "ecb",
+        "art": "Fakt",
+        "text": "Die EZB erhöhte am 17.12.2026 ihre Leitzinsen um 0.25 Prozentpunkte: Einlagefazilität 2.75 %, Hauptrefinanzierung 2.90 %, Spitzenrefinanzierung 3.15 %. Sie begründete dies unter anderem mit dem anhaltenden Energieschock.",
+        "quelle": "EZB, geldpolitische Entscheide und Pressekonferenz, 17.12.2026 (wiedergegeben bei Kurzy.cz)",
+        "url": "https://zpravy.kurzy.cz/886297-monetary-policy-decisions-17-12-2026/",
+        "datum": "17.12.2026"
+      },
+      {
+        "id": "fed",
+        "art": "Fakt",
+        "text": "Die US-Fed erhöhte am 09.12.2026 das Zielband der Federal Funds Rate einstimmig um 0.25 Prozentpunkte auf 4.00–4.25 %. Sie bezeichnete die Inflation weiterhin als erhöht.",
+        "quelle": "Federal Reserve, FOMC-Erklärung 09.12.2026",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+        "datum": "09.12.2026"
+      },
+      {
+        "id": "snb",
+        "art": "Fakt",
+        "text": "Die SNB liess ihren Leitzins am 10.12.2026 bei 0.00 %. Sie sieht erste Anzeichen einer breiteren Inflation und behält sich Zinsanpassungen vor.",
+        "quelle": "SNB, geldpolitische Lagebeurteilung 10.12.2026",
+        "url": "https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261210",
+        "datum": "10.12.2026"
+      },
+      {
+        "id": "boj",
+        "art": "Fakt",
+        "text": "Die Bank of Japan erhöhte ihren Leitzins am 18.12.2026 von 1.25 % auf 1.50 %.",
+        "quelle": "Reuters, 18.12.2026",
+        "url": "https://www.reuters.com/markets/asia/boj-raises-interest-rates-31-year-high-2026-12-18/",
+        "datum": "18.12.2026"
+      },
+      {
+        "id": "us10y",
+        "art": "Fakt",
+        "text": "Die Rendite zehnjähriger US-Staatsanleihen lag am 31.12.2026 bei 5.20 %.",
+        "quelle": "Yahoo Finance (inoffiziell), ^TNX, Schluss 31.12.2026, abgerufen 01.01.2027",
+        "url": "https://finance.yahoo.com/quote/%5ETNX/history/",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "einordnung-zinsen",
+        "art": "Einschätzung",
+        "text": "Fed, EZB und Bank of Japan haben im Dezember gestrafft, die SNB nicht. Der grosse Zinsabstand macht sichere Fremdwährungsanlagen nominal attraktiver, bleibt für CHF-Anleger aber mit Währungsrisiko verbunden. Höhere Renditen an den Anleihenmärkten begrenzen den Spielraum für noch höhere Aktienbewertungen."
+      }
+    ],
+    "inflation": [
+      {
+        "id": "ch-lik",
+        "art": "Fakt",
+        "text": "Schweizer Konsumentenpreise: +1.4 % im November 2026 gegenüber dem Vorjahr, −0.3 % gegenüber Oktober 2026.",
+        "quelle": "Bundesamt für Statistik, Medienmitteilung 02.12.2026",
+        "url": "https://www.admin.ch/en/newnsb/ahdpI2kd9Lw7",
+        "datum": "02.12.2026"
+      },
+      {
+        "id": "ea-hicp",
+        "art": "Fakt",
+        "text": "Inflation im Euroraum (HVPI): +3.7 % im November 2026, nach +4.0 % im Oktober. Energiepreise +17.9 % gegenüber dem Vorjahr (definitive Daten).",
+        "quelle": "Eurostat, Euroindikatoren, 17.12.2026",
+        "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-17122026-ap",
+        "datum": "17.12.2026"
+      },
+      {
+        "id": "us-inflation",
+        "art": "Fakt",
+        "text": "US-Konsumentenpreise im November 2026: +3.7 % gegenüber dem Vorjahr; ohne Nahrung und Energie +2.9 %.",
+        "quelle": "U.S. Bureau of Labor Statistics, The Economics Daily, 17.12.2026",
+        "url": "https://www.bls.gov/opub/ted/2026/consumer-prices-up-3-7-percent-over-the-year-ended-november-2026.htm",
+        "datum": "17.12.2026"
+      },
+      {
+        "id": "jp-inflation",
+        "art": "Fakt",
+        "text": "Japans Kerninflation ohne frische Lebensmittel lag im November 2026 bei +2.6 % gegenüber dem Vorjahr, ohne frische Lebensmittel und Energie bei +2.2 %.",
+        "quelle": "Reuters, 18.12.2026",
+        "url": "https://www.reuters.com/business/japans-core-consumer-inflation-jumps-november-2026-12-17/",
+        "datum": "18.12.2026"
+      },
+      {
+        "id": "einordnung-inflation",
+        "art": "Einschätzung",
+        "text": "Die Inflation hat sich leicht entspannt, liegt aber in den USA, im Euroraum und bei der japanischen Kernrate noch über dem Niveau der Schweiz. Für CHF-Anleger ist die tiefere Schweizer Teuerung relevant; importierte Energie bleibt das Hauptrisiko."
+      }
+    ],
+    "devisen": [
+      {
+        "id": "fx-ecb",
+        "art": "Fakt",
+        "text": "EZB-Referenzkurse vom 31.12.2026: EUR/CHF 0.9209, USD/CHF 0.8700, 100 JPY = CHF 0.5351.",
+        "quelle": "frankfurter.dev (EZB-Referenzkurse), Stichtag 31.12.2026, abgerufen 01.01.2027; Kreuzkurse eigene Rechnung",
+        "url": "https://api.frankfurter.dev/v1/2026-12-31?base=EUR&symbols=CHF,USD,JPY",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "fx-ytd",
+        "art": "Fakt",
+        "text": "Veränderung im Gesamtjahr 2026 (31.12.2025 bis 31.12.2026): EUR/CHF −1.13 %, USD/CHF +9.75 %, 100 JPY/CHF +5.75 %.",
+        "quelle": "frankfurter.dev (EZB-Referenzkurse), Stichtag 31.12.2026, abgerufen 01.01.2027; Kreuzkurse und Veränderungen eigene Rechnung",
+        "url": "https://api.frankfurter.dev/v1/2025-12-29..2026-12-31?base=EUR&symbols=CHF,USD,JPY,GBP,CAD,AUD,NOK",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "fx-dez",
+        "art": "Fakt",
+        "text": "Veränderung im Dezember 2026 (30.11.2026 bis 31.12.2026): EUR/CHF +0.61 %, USD/CHF +3.55 %, 100 JPY/CHF +1.66 %.",
+        "quelle": "frankfurter.dev (EZB-Referenzkurse), Stichtag 31.12.2026, abgerufen 01.01.2027; Kreuzkurse und Veränderungen eigene Rechnung",
+        "url": "https://api.frankfurter.dev/v1/2025-12-29..2026-12-31?base=EUR&symbols=CHF,USD,JPY,GBP,CAD,AUD,NOK",
+        "datum": "31.12.2026"
+      },
+      {
+        "id": "einordnung-fx",
+        "art": "Einschätzung",
+        "text": "Dollar und Yen haben 2026 gegenüber dem Franken aufgewertet und damit die CHF-Rendite entsprechender Anlagen gestützt; der Euro gab leicht nach. Auf diese Entwicklung sollte man nicht fest zählen: eine erneute Frankenstärke würde unbesicherte Fremdwährungsanlagen in CHF belasten. Die Japan-These hängt deshalb nicht allein am Wechselkurs."
+      }
+    ]
+  },
+  "geopolitik": [
+    {
+      "id": "zoelle",
+      "art": "Fakt",
+      "text": "Die USA und China haben am 23.12.2026 vereinbart, ihre Handelswaffenruhe um weitere sechs Monate bis Juli 2027 zu verlängern. Sie hält die Zölle tief und lockert Exportbeschränkungen.",
+      "quelle": "The Guardian, 23.12.2026",
+      "url": "https://www.theguardian.com/us-news/2026/dec/23/us-china-extend-trade-truce",
+      "datum": "23.12.2026"
+    },
+    {
+      "id": "taiwan",
+      "art": "Fakt",
+      "text": "Laut dem am 30.12.2026 berichteten Pentagon-Bericht führte China weiterhin häufige und umfangreiche Militärübungen rund um Taiwan durch.",
+      "quelle": "Taipei Times / Politico, 30.12.2026",
+      "url": "https://www.politico.com/news/2026/12/30/pentagon-warns-china-is-gearing-up-for-taiwan-01230603",
+      "datum": "30.12.2026"
+    },
+    {
+      "id": "ukraine",
+      "art": "Fakt",
+      "text": "Russland und die Ukraine begannen Ende Dezember eine auf zwei Tage befristete Neujahrs-Waffenruhe bis zum 01.01.2027; davor griffen sich beide Seiten weiterhin an. Eine weitere befristete Pause war für den 05.–07.01.2027 vorgesehen.",
+      "quelle": "BBC und Kyiv Post, 30.12.2026",
+      "url": "https://kyivpost.com/post/94256",
+      "datum": "30.12.2026"
+    },
+    {
+      "id": "nahost",
+      "art": "Fakt",
+      "text": "Am 31.12.2026 berichtete die New York Times laut EnergyConnects, US-Präsident Trump erwäge ernsthaft neue grössere Angriffe auf Iran; ein Entscheid stand aus. Brent-Öl (Future) lag laut Yahoo-Tagesreihe am 31.12.2026 bei 90.33 USD pro Barrel, +48.45 % seit 31.12.2025.",
+      "quelle": "EnergyConnects, 31.12.2026; Yahoo Finance (inoffiziell), Tagesreihe BZ=F, 31.12.2026, eigene Rechnung",
+      "url": "https://www.energyconnects.com/news/oil/2026/december/oil-braces-for-2027-surplus-as-year-ends-on-fresh-iran-threats/",
+      "datum": "31.12.2026"
+    },
+    {
+      "id": "einordnung-geopolitik",
+      "art": "Einschätzung",
+      "text": "Die verlängerte Handelswaffenruhe nimmt kurzfristig Druck aus den Weltmärkten. Das grösste akute Risiko ist der Iran-Konflikt mit Folgen für Ölpreis und Inflation; davon sind energieimportierende Regionen wie Europa und Japan betroffen. Das Lagebild leitet daraus keine direkten Rüstungsanlagen ab."
+    }
+  ],
+  "stimmung": [
+    {
+      "id": "vix",
+      "art": "Fakt",
+      "text": "Der Cboe Volatility Index (VIX) schloss am 31.12.2026 bei 17.69, nach 16.82 am 30.12.2026 und 21.67 am 04.12.2026.",
+      "quelle": "Yahoo Finance (inoffiziell), ^VIX, Tagesschlüsse bis 31.12.2026, abgerufen 01.01.2027",
+      "url": "https://finance.yahoo.com/quote/%5EVIX/history/",
+      "datum": "31.12.2026"
+    },
+    {
+      "id": "einordnung-vix",
+      "art": "Einschätzung",
+      "text": "Die Nervosität ist gegenüber Anfang Dezember zurückgegangen, stieg am letzten Handelstag aber wieder etwas. Ein VIX in diesem Bereich ist weder Panik noch ein Signal für aussergewöhnliche Risiken."
+    }
+  ],
+  "indexGewichte": {
+    "index": "MSCI World",
+    "stand": "30.11.2026",
+    "quelle": "MSCI World Index Factsheet, 30.11.2026 (neuestes Factsheet, abgerufen 01.01.2027)",
+    "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+    "hinweis": "Offizielle Ländergewichte des Factsheets. «Other» (12.17 %) fasst alle nicht einzeln ausgewiesenen Industrieländer zusammen (u. a. Frankreich, Deutschland, Australien, Niederlande). Der Block europaRest bündelt UK, Kanada und Other – das ist die ehrlichste Aggregation ohne erfundene Feinaufteilung.",
+    "gewichte": {
+      "usa": 72.85,
+      "japan": 5.67,
+      "uk": 3.52,
+      "kanada": 3.42,
+      "schweiz": 2.37,
+      "other": 12.17
+    }
+  },
+  "tilts": [
+    {
+      "id": "usa",
+      "block": "usa",
+      "pp": -2,
+      "konfidenz": 0.6,
+      "art": "Einschätzung",
+      "grund": "US-CAPE 38.04 am 31.12.2026 (Testfolio), hohe Bewertung und schwächerer Trend. Begrenzte Untergewichtung, keine Wette gegen den US-Markt."
+    },
+    {
+      "id": "europa",
+      "block": "europaRest",
+      "pp": -2,
+      "konfidenz": 0.5,
+      "art": "Einschätzung",
+      "grund": "Europa bleibt günstiger bewertet, aber Energieinflation, EZB-Zinserhöhung am 17.12.2026 und das Iran-Risiko sprechen zusammen mit der Präferenz für ein Untergewicht. Zu beachten: Der Block europaRest enthält neben Europa auch Kanada und weitere Länder; eine eigene Feinaufteilung sieht das Modell nicht vor."
+    },
+    {
+      "id": "japan",
+      "block": "japan",
+      "pp": 3,
+      "konfidenz": 0.6,
+      "art": "Einschätzung",
+      "grund": "Günstiger als die USA (CAPE 26.2 per 30.11.2026), anziehender Composite-PMI im Dezember (53.0) und fortschreitende Normalisierung der Geldpolitik. Begrenzt durch Energieabhängigkeit und Währungsrisiko."
+    },
+    {
+      "id": "em",
+      "block": "em",
+      "pp": 1,
+      "konfidenz": 0.4,
+      "art": "Einschätzung",
+      "grund": "Günstige Bewertung (CAPE 20.5 per 30.11.2026) und verlängerte US-China-Handelswaffenruhe. Der Zuschlag bleibt klein wegen des deutlichen Kursrückgangs und der schwachen chinesischen Industrie."
+    },
+    {
+      "id": "qualitaet",
+      "block": "qualitaet",
+      "pp": 1,
+      "konfidenz": 0.5,
+      "art": "Einschätzung",
+      "grund": "Hohe US-Bewertungen, straffere Geldpolitik und nachlassende Konjunktur sprechen bei Satelliten und Einzelideen für profitable Unternehmen mit solider Bilanz."
+    },
+    {
+      "id": "schweiz",
+      "block": "schweiz",
+      "pp": 0,
+      "konfidenz": 0.5,
+      "art": "Einschätzung",
+      "grund": "Kein Lagebild-Tilt; der Schweiz-Anteil folgt der Heimmarkt-Präferenz (Konzept: Richtwert 20 %)."
+    },
+    {
+      "id": "gold",
+      "block": "gold",
+      "pp": 0,
+      "konfidenz": 0.3,
+      "art": "Einschätzung",
+      "grund": "Geopolitische Risiken sprechen für eine bestehende Goldbeimischung, steigende US-Renditen und ein stärkerer Dollar gegen einen Ausbau. Deshalb neutral statt wie im Vormonat leicht übergewichtet. Der Tilt greift nur, wenn Gold nicht auf 0 % gesetzt ist, und wird mit der Taktik-Lust skaliert."
+    }
+  ],
+  "tiltHinweis": "Tilts sind Einschätzungen in Prozentpunkten gegenüber der marktkapitalisierten Neutralposition, begrenzt auf −5 bis +5. Die Taktik-Lust skaliert sie (keine = 0, leicht = 0.5, kräftig = 1.0), danach wird auf 100 % normiert und gekappt. Neu umgesetzt wird über künftige Sparraten, ohne Verkauf bestehender Positionen. Konfidenz von 0 bis 1 ist eine Einschätzung.",
+  "taktikFaktor": {
+    "keine": 0,
+    "leicht": 0.5,
+    "kraeftig": 1
+  },
+  "konjunktur": [
+    {
+      "id": "konjunktur-usa",
+      "art": "Fakt",
+      "text": "USA: Der vorläufige S&P-Global-Composite-PMI der USA fiel im Dezember 2026 auf 51.3, nach 53.7 zuvor; die Industrieproduktion schrumpfte laut Reuters erstmals seit mehr als anderthalb Jahren.",
+      "quelle": "Reuters, 16.12.2026; Helious (S&P Global PMI)",
+      "url": "https://www.reuters.com/business/us-business-activity-slows-sharply-factory-output-contracts-survey-shows-2026-12-16/",
+      "datum": "16.12.2026",
+      "region": "USA"
+    },
+    {
+      "id": "konjunktur-usa-phase",
+      "art": "Einschätzung",
+      "text": "USA – Phase: Späte Expansion mit Abkühlung. Die US-Wirtschaft wächst noch, verliert aber an Schwung, während die Fed die Zinsen erhöht. Das passt eher zu einer späten Expansion.",
+      "region": "USA",
+      "phase": "Späte Expansion mit Abkühlung"
+    },
+    {
+      "id": "konjunktur-europa",
+      "art": "Fakt",
+      "text": "Europa: Der vorläufige S&P-Global-Composite-PMI des Euroraums fiel im Dezember 2026 auf 51.3, nach 51.9 im November (Sechsmonatstief).",
+      "quelle": "S&P-Global-Daten, wiedergegeben bei Newsquawk, 16.12.2026",
+      "url": "https://www.newsquawk.com/headlines/european-sp-global-composite-pmi-flash-dec-513-vs-exp-52-prev-519",
+      "datum": "16.12.2026",
+      "region": "Europa"
+    },
+    {
+      "id": "konjunktur-europa-phase",
+      "art": "Einschätzung",
+      "text": "Europa – Phase: Schwache, sich abkühlende Expansion. Mässiges Wachstum, hohe Energieinflation und eine straffere EZB sprechen gegen ein Übergewicht Europas.",
+      "region": "Europa",
+      "phase": "Schwache, sich abkühlende Expansion"
+    },
+    {
+      "id": "konjunktur-japan",
+      "art": "Fakt",
+      "text": "Japan: Japan, vorläufige PMI Dezember 2026: Composite 53.0 (November 51.7), Industrie 54.8 (November 53.6), Dienstleistungen 52.7 (November 50.9).",
+      "quelle": "S&P Global, 16.12.2026",
+      "url": "https://www.pmi.spglobal.com/Public/Home/PressRelease/9df5dd8487514234a229bc985ad3d694",
+      "datum": "16.12.2026",
+      "region": "Japan"
+    },
+    {
+      "id": "konjunktur-japan-phase",
+      "art": "Einschätzung",
+      "text": "Japan – Phase: Mittlere Expansion, wieder anziehend. Japan ist unter den grossen Industrieregionen derzeit die dynamischere. Weitere Zinserhöhungen und Energieabhängigkeit begrenzen das Übergewicht.",
+      "region": "Japan",
+      "phase": "Mittlere Expansion, wieder anziehend"
+    },
+    {
+      "id": "konjunktur-schweiz",
+      "art": "Fakt",
+      "text": "Schweiz: Das KOF-Konjunkturbarometer sank im Dezember 2026 um 1.5 Punkte auf 103.9, nach revidierten 105.4 im November.",
+      "quelle": "KOF Institut, 30.12.2026",
+      "url": "https://kof.ethz.ch/news-und-veranstaltungen/medien/medienmitteilungen/2026/12/kof-konjunkturbarometer-verhaltenere-konjunkturaussichten.html",
+      "datum": "30.12.2026",
+      "region": "Schweiz"
+    },
+    {
+      "id": "konjunktur-schweiz-phase",
+      "art": "Einschätzung",
+      "text": "Schweiz – Phase: Expansion mit nachlassendem Schwung. Laut «Der Schweizer Bauer» vom 31.12.2026 lag das Barometer weiterhin über dem mittelfristigen Durchschnitt; die Aussichten haben sich dennoch eingetrübt. Kein eigener Lagebild-Tilt für die Schweiz.",
+      "region": "Schweiz",
+      "phase": "Expansion mit nachlassendem Schwung"
+    },
+    {
+      "id": "konjunktur-em",
+      "art": "Fakt",
+      "text": "Schwellenländer: Chinas offizieller Industrie-PMI lag im Dezember 2026 bei 49.5, nach 49.4 im November; das ist der dritte Monat in Folge mit Schrumpfung. Indiens vorläufiger HSBC-Composite-PMI stieg im Dezember auf 58.2, nach 56.6 im November.",
+      "quelle": "CNBC, 31.12.2026; Business Standard, 16.12.2026",
+      "url": "https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html",
+      "datum": "31.12.2026",
+      "region": "Schwellenländer"
+    },
+    {
+      "id": "konjunktur-em-phase",
+      "art": "Einschätzung",
+      "text": "Schwellenländer – Phase: Uneinheitlich: Indien stark, China schwach. Die Schwellenländer lassen sich nicht einer einheitlichen Phase zuordnen. Chinas schwache Industrie und der Kursdruck sprechen nur für einen kleinen, trotz günstiger Bewertung begrenzten Tilt.",
+      "region": "Schwellenländer",
+      "phase": "Uneinheitlich: Indien stark, China schwach"
+    }
+  ],
+  "kapitalmarktannahmen": [
+    {
+      "id": "cma-ra",
+      "art": "Fakt",
+      "text": "Research Affiliates, erwartete nominale USD-Rendite über 10 Jahre p. a. per 30.11.2026: US Large 3.84 %, Europa ohne UK 7.97 %, Japan 6.98 %, Schwellenländer 7.36 %, All Country 5.17 %.",
+      "quelle": "Portfolio Lab / Research Affiliates, Stand 30.11.2026, abgerufen 01.01.2027",
+      "url": "https://www.portfoliolab.app/tools/global-cape-valuations",
+      "datum": "30.11.2026"
+    },
+    {
+      "id": "cma-jpm",
+      "art": "Fakt",
+      "text": "J.P. Morgan, Long-Term Capital Market Assumptions 2027 (10–15 Jahre): US-Large-Cap-Aktien 7.5 %, globale Aktien 7.5 % (USD), Schwellenländeraktien 7.1 % (USD), globales Anleihenaggregat 5.3 %, 60/40-Portfolio 7.0 % p. a.",
+      "quelle": "J.P. Morgan Asset Management, Pressemitteilung 19.10.2026",
+      "url": "https://www.prnewswire.com/news-releases/jp-morgan-releases-2027-longterm-capital-market-assumptions-projecting-7-0-return-for-6040-portfolio-over-10-15-years-302912421.html",
+      "datum": "19.10.2026"
+    },
+    {
+      "id": "cma-vanguard",
+      "art": "Fakt",
+      "text": "Vanguard erwartet für US-Aktien über 10 Jahre 5–7 % Rendite p. a. (Modellschätzung).",
+      "quelle": "Vanguard Capital Markets Model forecasts, 15.12.2026",
+      "url": "https://corporate.vanguard.com/content/corporatesite/us/en/corp/vemo/vemo-return-forecasts.html",
+      "datum": "15.12.2026"
+    },
+    {
+      "id": "cma-blackrock",
+      "art": "Fakt",
+      "text": "BlackRock, 10-Jahres-Ausgangsszenario in USD, Daten per 30.06.2026: US-Aktien 9.0 %, internationale Industrieländer 7.8 %, Schwellenländer 8.8 % p. a. Älterer Stand aus dem Vormonat; neuere regionale Werte wurden nicht verifiziert.",
+      "quelle": "Portfolio Lab, BlackRock Capital Market Assumptions, Angaben aus Lagebild-Grundlagen vom 06.12.2026",
+      "url": "https://www.portfoliolab.app/capital-market-assumptions/blackrock",
+      "datum": "30.06.2026"
+    },
+    {
+      "id": "cma-einordnung",
+      "art": "Einschätzung",
+      "text": "Die Häuser unterscheiden sich deutlich, besonders bei US-Aktien: Research Affiliates erwartet dort klar weniger als J.P. Morgan, Vanguard und BlackRock. Für die Planung ist ein vorsichtiger Wert sinnvoller als der höchste. Alle genannten Renditen sind USD-Werte bzw. für US-Anleger formuliert; in CHF können sie wegen Währungsbewegungen und tieferen CHF-Zinsen abweichen."
+    }
+  ],
+  "anzeigeHinweis": "Konjunktur und Kapitalmarktannahmen sind zusätzlich unter Momentum bzw. Bewertung eingetragen, weil die aktuelle App-Ansicht nur die bisherigen Abschnitte darstellt."
+}

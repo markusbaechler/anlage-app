@@ -1,0 +1,37 @@
+{
+  "monat": "2027-01",
+  "stand": "01.01.2027",
+  "datei": "monatsbrief-2027-01.json",
+  "aufKurs": true,
+  "aufKursText": "Auf Kurs: ja, für die langfristige Strategie. Das persönliche Depot wird in diesem öffentlichen Brief nicht bewertet.",
+  "lage": "Einschätzung: Auf Kurs – ja. Die langfristige Strategie aus breiten ETFs, Sparplan und Buy-and-hold bleibt gültig. Die Märkte haben das Jahr im Plus beendet, das Schlussquartal war aber schwächer. Dieses Urteil gilt für die Strategie; den Stand deines Depots prüfst du in der App.",
+  "drei": [
+    "Fakt: Der S&P 500 gewann 2026 6.14 %, verlor aber seit 30.09.2026 5.04 %; der VIX schloss am 31.12.2026 bei 17.69 (Yahoo Finance, Kurse ohne Dividenden, eigene Rechnung). Einschätzung: Der Rückgang ist kein Grund, den Sparplan zu stoppen.",
+    "Fakt: Fed (09.12.2026), EZB (17.12.2026) und Bank of Japan (18.12.2026) erhöhten die Zinsen; die SNB blieb am 10.12.2026 bei 0 % (Zentralbanken, Reuters). Japans vorläufiger Composite-PMI stieg im Dezember auf 53.0 (S&P Global, 16.12.2026). Einschätzung: Neue Gelder weiterhin mit leichtem Japan-Schwerpunkt und ohne zusätzliches Europa-Gewicht anlegen.",
+    "Einschätzung: Im Dezember kam der Humanoid-Hype zurück (Kursanstieg und Berichte von Nikkei, 26.12.2026). Harmonic Drive, Energy Recovery und Teledyne sind aus den Ideen gestrichen; Organo, Daifuku, SMC und Stryker sind neu. Die Mehrheit des Geldes bleibt in breiten ETFs."
+  ],
+  "entscheidung": "Ja: Die Januar-Sparrate wie geplant investieren und die Regionen-Anpassungen nur über neues Geld vornehmen – hauptsächlich breite ETFs gemäss deinem Plan, den Japan-Zusatz beispielsweise über den SIX-ETF iShares Core MSCI Japan IMI (SJPA, IE00B4L5YX21; Kotierung laut ETF-Universum vom 06.12.2026). Bestehende Positionen nicht allein wegen des Marktrückgangs verkaufen. Handelslinie vor dem Kauf bei Saxo prüfen.",
+  "quellen": [
+    {
+      "quelle": "Yahoo Finance, Tagesschlüsse bis 31.12.2026",
+      "url": "https://finance.yahoo.com/quote/%5EGSPC/history/"
+    },
+    {
+      "quelle": "Federal Reserve, 09.12.2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+    },
+    {
+      "quelle": "SNB, 10.12.2026",
+      "url": "https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261210"
+    },
+    {
+      "quelle": "S&P Global, Japan flash PMI, 16.12.2026",
+      "url": "https://www.pmi.spglobal.com/Public/Home/PressRelease/9df5dd8487514234a229bc985ad3d694"
+    },
+    {
+      "quelle": "Nikkei, 26.12.2026",
+      "url": "https://www.nikkei.com/article/DGXZQOFL2487TTU6A221C2000000/"
+    }
+  ],
+  "disclaimer": "Keine Anlageberatung. Nur öffentliche Daten."
+}
